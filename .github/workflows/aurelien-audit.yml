@@ -18,11 +18,18 @@ env:
   HABS_TENANT_ID: 6fc0e479-449c-4700-b89c-7c4848058e30
   TRIAL_DATA: /tmp/trials
   SOURCE_JOB: ${{ inputs.source_job }}
+  OMP_NUM_THREADS: "1"
+  OPENBLAS_NUM_THREADS: "1"
+  MKL_NUM_THREADS: "1"
 
 jobs:
   audit_ml:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        stage: [linear_and_tsne, trees_rf, trees_xgb, gbdt_mlp, ablations]
     steps:
       - uses: actions/checkout@v5
       - uses: azure/login@v2
@@ -37,18 +44,13 @@ jobs:
       - run: pip install --quiet -r requirements.txt xgboost pyarrow "habs-hack[storage] @ git+https://github.com/HABS-BRAIN/habs-hack@main"
       - run: pip install --quiet --no-deps -e .
       - run: python tools/fetch_trial_table.py
-      - name: Run ML benchmark, Macro-F1, hyperparameter sweep, importances & t-SNE
+      - name: Run stage ${{ matrix.stage }}
         run: |
           mkdir -p out_audit
-          python tools/aurelien_audit.py --data "$TRIAL_DATA" --out out_audit 2>&1 | tee out_audit/run_audit.log
+          python tools/aurelien_audit.py --data "$TRIAL_DATA" --out out_audit --stage "${{ matrix.stage }}" 2>&1 | tee "out_audit/run_${{ matrix.stage }}.log"
       - uses: actions/upload-artifact@v4
         with:
-          name: aurelien-audit
+          name: aurelien-audit-${{ matrix.stage }}
           path: |
-            out_audit/aurelien_audit_metrics.json
-            out_audit/tsne_emotions_fr.pdf
-            out_audit/tsne_emotions_fr.png
-            out_audit/tsne_emotions_en.pdf
-            out_audit/tsne_emotions_en.png
-            out_audit/run_audit.log
+            out_audit/*
           retention-days: 30
