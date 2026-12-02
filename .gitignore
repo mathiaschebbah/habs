@@ -14,3 +14,9 @@ paper/*.fls
 paper/*.fdb_latexmk
 paper/*.bbl
 paper/*.blg
+
+# Video project: dependencies and review scratch
+video/node_modules/
+video/reviews/
+video/review*/
+video/qa_*/

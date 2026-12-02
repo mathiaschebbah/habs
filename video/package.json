@@ -1,0 +1,21 @@
+{
+  "name": "habs-video",
+  "private": true,
+  "scripts": {
+    "studio": "remotion studio",
+    "render": "CONC=8 GL=angle node tools/render.mjs ../out/video/ten_seconds_team12_en_raw.mp4"
+  },
+  "dependencies": {
+    "@remotion/cli": "^4.0.548",
+    "@remotion/google-fonts": "^4.0.548",
+    "@remotion/media-utils": "^4.0.548",
+    "@remotion/noise": "^4.0.548",
+    "@remotion/paths": "^4.0.548",
+    "@remotion/shapes": "^4.0.548",
+    "@types/react": "^19.3.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "remotion": "^4.0.548",
+    "typescript": "^7.0.2"
+  }
+}
