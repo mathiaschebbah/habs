@@ -77,11 +77,6 @@ def plot_models_and_sweep(fr: bool) -> None:
             False,
         ),
         (
-            "MLP ancien (non équilibré)" if fr else "Legacy MLP (unbalanced)",
-            m284["mlp_legacy_s07_unbalanced"]["metrics"],
-            False,
-        ),
-        (
             "Contrôle : pré-onset (<0 s)" if fr else "Control: pre-onset (<0 s)",
             san["pre_onset_strict_0s"]["logreg"],
             True,
