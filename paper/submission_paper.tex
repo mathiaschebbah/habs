@@ -1,234 +1,224 @@
 \documentclass[10pt,a4paper]{article}
-\usepackage[top=17mm,bottom=18mm,left=19mm,right=19mm]{geometry}
+\usepackage[top=18mm,bottom=19mm,left=20mm,right=20mm]{geometry}
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
 \usepackage{lmodern,microtype,graphicx,booktabs,xcolor,hyperref,amsmath,array}
-\definecolor{ink}{HTML}{184F76}
+\definecolor{ink}{HTML}{1B4F72}
 \hypersetup{
   colorlinks=true,
   urlcolor=ink,
   linkcolor=ink,
   citecolor=ink,
-  pdftitle={Multimodal acute stress detection over 10 seconds: organ dynamics, model generalization, and clinical perspectives},
+  pdftitle={Can physiological sensors detect acute stress over 10 seconds?},
   pdfauthor={Mathias Chebbah, Aurélien Saint-Grégoire, Ashley Russo}
 }
 \setlength{\parindent}{0pt}
-\setlength{\parskip}{4pt}
+\setlength{\parskip}{5pt}
 \newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
 
-\title{\vspace{-2.0em}\Large\bfseries\color{ink}
-Multimodal acute stress detection over 10 seconds\\[3pt]
-\large Organ dynamics, model generalization, and perspectives for pediatric pain}
+\title{\vspace{-1.8em}\Large\bfseries\color{ink}
+Can physiological sensors detect acute stress over 10 seconds?\\[4pt]
+\large Organ responses, leakage-free model comparison, and perspectives for pediatric pain}
 \author{\normalsize Mathias Chebbah \quad Aurélien Saint-Grégoire \quad Ashley Russo\\
 \small Team 12, Université Paris-Saclay $\times$ HABS Neuro-AI Hackathon \quad|\quad Mentor: Andrew Jeyathasan}
 \date{\small December 2026}
 
 \begin{document}
 \maketitle
-\vspace{-1.4em}
+\vspace{-1.2em}
 
 \begin{abstract}\noindent
-Detecting acute stress without verbal report requires physiological markers that transfer across both people and situations. We test this premise on 22,974 multimodal trials (62-channel EEG, ECG, electrodermal activity EDA, respiration) recorded in 314 healthy adults from the HABS corpus watching 252 ten-second audiovisual clips. The data first reveal a real, ordered physiological response across organs. Within one second, central EEG delta increases ($d=+0.129$) and occipital alpha drops reflexively ($d=-0.33$ to $-0.41$). Heart rate then slows between 1 and 2~s through pure sino-atrial vagal braking ($\mathrm{RR}=+5.1$~ms, $d=+0.116$), with no measurable shift in the PR segment, ultra-short \texttt{RMSSD}, RR-adjusted QTc, or heartbeat-evoked EEG potentials. Respiration dampens around 2--3~s and skin conductance rises late between 4 and 10~s ($d=+0.169$). Although fear, disgust, anger, and sadness exhibit distinct group-mean profiles, single-trial variance prevents any unsupervised clustering ($\mathrm{ARI}=0.0009$, 2D t-SNE 15-NN purity $15.0\%$ vs $14.3\%$ chance). Under strict nested cross-validation holding out both participant IDs and video themes (12,693 development trials, 284 strictly intra-clip features), simple strongly regularized models reach the generalization ceiling. Continuous valence--arousal \texttt{Ridge} regression achieves a within-ID \texttt{ROC-AUC} of $0.5673$ ($[0.5529; 0.5811]$) and a \texttt{Macro-F1} of $0.5367$, closely followed by shallow \texttt{Random Forest} ($0.5605$, \texttt{Macro-F1} $=0.5370$), \texttt{XGBoost} ($0.5509$), logistic regression ($0.5494$), \texttt{HistGBDT} ($0.5473$), and a class-balanced \texttt{MLP} ($0.5348$). Relaxing regularization or deepening trees uniformly degrades performance across all five model families, while non-classifying controls (trial index, pre-onset signals, shuffled labels) remain at chance. Permutation importances and modality ablations show that EEG spectral bands (early frontal and central delta) and EDA (nine features) carry almost all discriminative power, whereas all 35 ECG P-QRS-T morphological features are neutral. Together, these findings indicate that transferable 10-second stress signals are weak, additive, and insufficient for a standalone clinical alarm. Rather, this clean profile of pure emotional stress provides a physiological control baseline for isolating pure nociception in pediatric acute pain.
+In a newborn infant, an intensive-care patient, or someone under general anesthesia, clinicians cannot simply ask whether the patient feels stressed or distressed. Can multimodal physiological sensors (brain EEG, cardiac ECG, skin sweating, and breathing) fill this gap over short 10-second windows? We test this question on the HABS dataset, which combines 314 healthy adults and nearly 23,000 viewings of short emotional video clips.
+
+Our results tell a clear, grounded story. First, the body genuinely responds within 10 seconds in an orderly sequence: the brain reacts within one second, heart rate slows and breathing dampens between 1 and 3 seconds, and skin sweating rises late between 4 and 10 seconds. On the electrocardiogram, only vagal slowing of the heartbeat is measurable over such a brief window; short-term heart-rate variability (HRV) and fine waveform intervals (PR segment, QRS, rate-adjusted QTc) do not move. Second, although fear, disgust, anger, and sadness have different average profiles across thousands of trials, individual trial-to-trial variability is so large that all seven emotions completely overlap in a t-SNE map. As a result, when mainstream machine learning models are evaluated on entirely unseen people watching unseen video themes, accuracy remains modest: about 0.57 ROC-AUC and 0.54 Macro-F1 (where 0.50 is random chance). Strikingly, simple strongly constrained models (Ridge regression and shallow Random Forests) match or outperform complex learners (deep XGBoost, neural networks, and pretrained EEG foundation models), which overfit individual noise. Feature importances and ablations show that brain waves (early frontal and central EEG delta) and skin sweating carry almost all of the useful signal, while negative controls (before the video, trial order, shuffled labels) land cleanly at chance.
+
+In practice, a single 10-second snapshot is too noisy for a standalone clinical alarm, although averaging over one to two minutes substantially improves reliability (AUC around 0.68 to 0.70). More importantly, knowing exactly what pure emotional stress changes, and what it leaves untouched, opens a concrete avenue in pediatrics: using these markers as a physiological control to subtract emotional distress and isolate pure physical pain (nociception) in non-verbal children.
 \end{abstract}
 
 % ============================================================================
 \section{Objective and research questions}
 % ============================================================================
 
-Assessing acute distress without verbal report addresses a direct clinical need in pre-verbal pediatrics, intensive care, general anesthesia, and disorders of consciousness \cite{danel2025,roue2025,adama2025}. Clinicians in these settings already collect cortical and autonomic signals, yet turning those recordings into reliable state markers remains difficult. Affective computing studies often report high accuracies when the same individuals or stimuli appear in both training and evaluation, but performance drops sharply once models face unseen people and unseen contexts \cite{alshamrani2026,hinduja2023,li2026}.
+In everyday life, spotting acute stress relies on speech, facial expressions, and posture. In clinical care, those cues often vanish precisely when they matter most: in newborns and young children who cannot speak yet, in sedated intensive-care patients, during general anesthesia, or in locked-in syndrome \cite{danel2025,roue2025,adama2025}. In these settings, bedside sensors routinely track electrical brain activity (EEG), the heart (ECG), skin sweating (electrodermal activity, or EDA), and breathing.
 
-The HABS dataset \cite{habs}, which combines 314 healthy adults and nearly 23,000 synchronized trials, allows us to test the core premise at scale. Our main question is straightforward: are multimodal physiological signals (EEG, ECG, skin conductance, and respiration) relevant for detecting acute stress in unseen individuals facing unseen stimuli? To move beyond a single headline score, we structure the investigation around three secondary questions. First, do different negative emotions (fear, disgust, anger, sadness) represent distinct types of acute stress, and do they form separable physiological clusters? Second, which organs respond, at what latencies, and which extracted descriptors carry genuine signal rather than null effects or measurement artifacts? Third, at what latency does detection become workable, and what does comparing linear and nonlinear classifiers reveal about the true structure of the data?
+Many affective computing studies report high accuracies from these recordings. Yet when a classifier leaves the lab and faces new people in new situations, accuracy frequently drops sharply \cite{alshamrani2026,hinduja2023,li2026}. Before proposing any bedside monitor, we therefore need a plain answer to one central question: \textbf{are multimodal physiological signals genuinely informative for detecting acute stress in unseen individuals?}
+
+To understand both what works and where the limits lie, we break this overarching question into three concrete sub-questions:
+\begin{enumerate}
+  \item \textbf{Which organs respond, and on what timeline?} Which physiological markers truly change over a few seconds, and which ones remain silent despite theoretical expectations?
+  \item \textbf{Are there distinct types of stress?} Do fear, disgust, anger, and sadness produce separable bodily states, or do they blur together on individual episodes?
+  \item \textbf{At what latency and with which models can stress be detected?} Do simple or complex models work better, and what does that tell us about the real shape of the signal?
+\end{enumerate}
 
 % ============================================================================
 \section{Methods}
 % ============================================================================
 
-\subsection{HABS dataset and classification setup}
+\subsection{The HABS dataset and real-world evaluation rules}
 
-The HABS corpus records 64-channel EEG (62 canonical channels after excluding T9 and T10), bipolar subclavian Lead~I ECG, electrodermal activity (EDA, calibrated in microsiemens with out-of-range values masked, $72.7\%$ coverage), and thoracic respiration simultaneously at 1,000~Hz \cite{habs}. We retain all 22,974 trials whose event markers align with physiological recordings within 25~ms and carry zero outlier flags. This corpus covers 314 participant IDs across 508 recordings, 252 ten-second audiovisual clips, 84 themes, and 5 cohorts, including 169 IDs recorded on two days one week apart. One physical person could receive more than one ID across cohorts. We exclude eye-tracking streams because temporal misalignment prevented a detectable pupillary response at clip onset and yielded chance stress decoding ($\mathrm{AUC}=0.506$). Cohorts~1 and~2 presented clips in random order whereas cohorts~3 to~5 used randomized emotional blocks, a protocol difference that motivates explicit order controls \cite{li2020}.
+We analyze the HABS dataset \cite{habs}, which simultaneously records 62-channel EEG, ECG, skin conductance, and thoracic breathing in 314 healthy adults. Each participant watched dozens of 10-second video clips spanning 84 themes, yielding 22,974 clean, synchronized trials. In addition, 169 participants returned for a second session one week later, allowing us to measure how well sensors hold up over time. Eye-tracking recordings were excluded because a timing offset prevented reliable alignment with the videos.
 
-After each clip, viewers rated valence ($V$) and arousal ($A$) from 1 to 9. Cohorts~2 to~5 ($n=17,142$) also collected one to three categorical emotion choices from twelve options. We cast the task as binary classification by defining acute stress as $V\le 4$ and $A\ge 6$, yielding 5,510 positive trials ($24.0\%$ overall and $27.5\%$ in development). Among 3,938 positive trials with a rank-1 label, $89.2\%$ correspond to a genuine negative emotion (anger $25.7\%$, fear $23.9\%$, disgust $22.9\%$, sadness $14.9\%$, guilt $1.8\%$). Across all three ranked choices, $97.2\%$ include a negative emotion, and only $5.3\%$ report an incongruent first choice.
+After each clip, participants rated how pleasant or unpleasant they felt (valence, 1 to 9) and how activated they felt (arousal, 1 to 9). In most sessions, they also selected their main emotion from twelve labels. To cast this as a clear classification task, we define acute stress as feeling clearly unpleasant and activated (valence $\le 4$ and arousal $\ge 6$). Roughly one quarter of trials meet this rule ($24\%$). Checking the emotion labels confirms that the rule is sound: $89\%$ of positive trials name a genuine negative emotion first (mainly anger, fear, disgust, or sadness), and $97\%$ include one across their top three choices.
 
-To estimate realistic generalization without information leakage, all supervised comparisons run inside the development split (12,693 trials, 228 IDs, 66 themes, with 208 IDs contributing at least three trials per class) using $3\times 3$ outer cross-validation crossed on participant ID and video theme. Every test block evaluates unseen individuals watching unseen video themes (mean 5,641 training trials), a regime denoted \texttt{R4}. Every data-dependent step, including median imputation, standardization, optional principal component analysis, hyperparameter selection, and decision-threshold calibration, is fit strictly inside inner $2\times 2$ folds also blocked by ID and theme. This isolation prevents transductive per-subject centering leaks that borrow future trials to normalize the current trial.
+To reflect real-world deployment on a new patient facing an unfamiliar event, we enforce a strict data split. Across the 12,693 trials used for supervised model comparisons (228 participants, 66 themes), every classifier is evaluated exclusively on people it never saw during training and on video themes it never encountered. All preprocessing steps (handling missing values, scaling, selecting hyperparameters, and choosing decision thresholds) are fit strictly inside the training folds.
 
-\subsection{Feature engineering and physiological descriptor inventory}
+\subsection{Feature design and full ECG inventory}
 
-We designed the feature set from the short-window (5--10~s) autonomic and cortical literature summarized in Table~\ref{tab:lit_features}. Rather than using rigid 1-second bins that blur transient dynamics and inflate collinearity, we summarize each signal across physiological phases: pre-stimulus reference $[-3,0)$~s, early window $[0,5)$~s, late window $[5,10)$~s, and late-minus-early transitions. Because the self-report screen can appear between 10 and 12~s, our primary feature table excludes all 164 post-clip variables and keeps exactly 284 strictly intra-clip features ($[-3,10)$~s). We also evaluate the full 448-feature table to quantify how much each model family relies on the $[10,12)$~s window.
+Meaningful models require biologically grounded features. We mapped the literature on fast 5- to 10-second physiological responses onto the sensors available in HABS (Table~\ref{tab:lit}). Rather than slicing every second blindly, we compare each participant's pre-video baseline (the 3 seconds before onset) against two natural clip phases: the first half (0 to 5~s), the second half (5 to 10~s), and the shift between them. We deliberately exclude the two seconds after the video ends (10 to 12~s), when the rating screen can appear. This yields 284 features measured strictly inside the 10-second clip.
 
-Inspecting raw ECG traces revealed a hardware polarity inversion on Lead~I in $96.6\%$ of trials, which caused standard peak detectors to miss P and T waves. After aligning polarity against each recording's median beat template ($99.2\%$ median valid beats retained), we extract twelve ECG descriptors: heart rate (\texttt{HR}), \texttt{RR} interval, ultra-short \texttt{RMSSD}, \texttt{PR\_pk}, clinical PR interval (\texttt{PR\_on}), pure PR segment (\texttt{PR\_seg}, indexing atrioventricular node conduction), \texttt{QRS} duration, \texttt{QT}, Bazett and Fridericia \texttt{QTc}, \texttt{RT\_pk}, and T-wave amplitude (\texttt{T\_amp}). Testing this full list allows us to document negative ECG features alongside positive ones. In particular, ultra-short \texttt{RMSSD} is unstable over 10~s: across 10,263 task segments nested inside 60-second windows, its within-recording correlation with the parent window is only $r=0.425$ over 10~s and $0.274$ over 5~s, matching the limits reported by Schippers et al.\ \cite{schippers2018}.
+We examined the heart in particular detail. On an electrocardiogram, each heartbeat reflects two distinct neural controls: the vagus nerve (the parasympathetic brake), which acts almost immediately on the gap between beats (RR interval), and the sympathetic system (adrenaline), which acts more slowly on conduction between atria and ventricles (PR segment) and repolarization (QT interval). After correcting a hardware polarity inversion present in nearly all raw ECG traces ($97\%$), we extracted twelve distinct cardiac markers: heart rate, RR interval, short-term heart-rate variability (RMSSD), three PR measures (including the pure PR segment), QRS duration, raw QT, Bazett and Fridericia QTc, the R-to-T interval, and T-wave amplitude.
 
-For skin conductance (9 features) and respiration (9 features), we extract mean level, phasic rise, and slope across early, late, and transition phases. For EEG (225 intra-clip features), we combine regional log band power across 6 scalp regions and 5 frequency bands ($\delta,\theta,\alpha,\beta,\gamma$, 90 features), spatial homogeneity, entropy, and asymmetry (105 features), and within-phase temporal volatility (30 features). A separate analysis compares heartbeat-evoked EEG potentials (HEP, 250--600~ms locked to identical R peaks across 287 IDs) on raw non-ICA EEG versus ICA-cleaned EEG to test whether upstream artifact removal suppresses a brain--heart signal.
+Testing this full list lets us document both positive and negative ECG markers over 10 seconds. Consistent with prior work on ultra-short windows \cite{schippers2018}, heart-rate variability (RMSSD) is poorly reliable over 10 seconds: its correlation with a cleaner 60-second window is only $r = 0.43$ over 10~s (and $0.27$ over 5~s). Alongside the heart, we measure skin conductance (level, rise, and slope), breathing (amplitude and rate), and EEG power across six scalp regions and five frequency bands (slow delta and theta waves, visual-attention alpha, and fast beta and gamma), plus rapid temporal fluctuations of the brain signal.
 
 \begin{table}[t]
 \centering\footnotesize
-\setlength{\tabcolsep}{4pt}
-\caption{\textbf{Alignment between the short-window (5--10~s) physiology literature and our extracted features.} The 284 intra-clip features cover every reliable HABS sensor; 10-second physical limits and unavailable modalities are explicitly noted.}
-\label{tab:lit_features}
-\begin{tabular}{L{2.2cm} L{4.2cm} L{5.1cm} L{4.2cm}}
+\setlength{\tabcolsep}{4.5pt}
+\caption{\textbf{How our features align with the fast-response (5--10~s) physiology literature.} Every reliable HABS sensor is captured in biologically meaningful terms, while 10-second limits and missing modalities are stated plainly.}
+\label{tab:lit}
+\begin{tabular}{L{2.3cm} L{4.2cm} L{4.8cm} L{4.2cm}}
 \toprule
-Modality & Markers described in the literature & Extracted features (284 intra-clip) & Limits or absent sensors \\
+Sensor & What the literature highlights & What we measure (284 features) & Limits over 10 seconds \\
 \midrule
-ECG / Heart & Phasic deceleration, RR interval, HRV/RMSSD, sino-atrial vagal brake, AV conduction \cite{abercrombie2008,jennings1980,somsen2002,chen2014,coelli2026,schippers2018,qin2023} & 41 features: \texttt{HR}, \texttt{RR} (6) and 10 P-QRS-T descriptors (\texttt{PR\_pk}, \texttt{PR\_on}, \texttt{PR\_seg}, \texttt{QRS}, \texttt{QT}, Bazett and Fridericia \texttt{QTc}, \texttt{RT\_pk}, \texttt{T\_amp}; 35); \texttt{RMSSD} tested separately & \texttt{RMSSD} unreliable over 10~s ($r=0.425$); photometric skin blood flow and pulse transit time absent \cite{jennings1980} \\
-EDA (SCR) & Tonic level, phasic responses, longitudinal drift \cite{jennings1980,chen2014,coelli2026,sakimura2025,qin2023,collet1997} & 9 features: mean level, phasic rise, and slope in early, late, and transition phases & $72.7\%$ coverage after calibration masking; substantial cross-day variability \cite{sakimura2025} \\
-Respiration & Ventilatory amplitude and rate \cite{coelli2026,collet1997} & 9 features: amplitude, rate, and slope in early, late, and transition phases & A single breath lasts 4--5~s, limiting resolution across two 5-second halves \\
-EEG (62 ch.) & $\delta,\theta,\alpha,\beta,\gamma$ bands, occipital alpha suppression, within-clip dynamics \cite{codispoti2023,si2026,alasfour2025,engemann2018} & 225 features: 6-region $\times$ 5-band log power (90), spatial homogeneity, entropy, and asymmetry (105), temporal volatility (30); raw and ICA HEP & Full-recording filtering and ICA in preprocessed files, controlled on raw EEG in cardiac forecasting \\
-Other sensors & Pupillometry, facial EMG, nasal temperature \cite{stegmann2024,sato2020,cuve2023} & Not included in classifiers & Eye-tracking misaligned (excluded); facial EMG and thermography unavailable \\
+Heart (ECG) & Fast vagal slowing (RR), HRV, AV conduction (PR) \cite{abercrombie2008,somsen2002,schippers2018,coelli2026} & All 12 ECG descriptors (heart rate, RR, HRV/RMSSD, PR, QRS, QT/QTc, T-wave) & HRV unstable over 10~s; photometric blood flow absent in HABS \cite{jennings1980} \\
+Sweat (EDA) & Slower sympathetic rise, day-to-day drift \cite{chen2014,sakimura2025,qin2023} & Mean level, phasic rise, and slope (9 features) & Slow onset (peaks at clip end) and high week-to-week drift \\
+Breathing & Changes in breath depth and rate \cite{coelli2026,collet1997} & Amplitude, frequency, and slope (9 features) & One breath takes 4--5~s, leaving barely two cycles per clip \\
+Brain (EEG) & Delta appraisal shifts, occipital alpha attention drop \cite{codispoti2023,si2026,alasfour2025,jeong2026} & 5 bands across 6 regions, spatial spread, and rapid volatility (225 features) & Full-recording preprocessing upstream; verified separately on raw EEG \\
+Other sensors & Pupil size, facial EMG, nasal temperature \cite{stegmann2024,sato2020} & Not included & Eye-tracking misaligned (excluded); facial EMG unavailable \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\subsection{Models, hyperparameter selection, and evaluation metrics}
+\subsection{Models compared and honest classification metrics}
 
-To identify both the strongest model and the underlying geometry of the data, we evaluate six mainstream classifier families on the same 284 intra-clip features and \texttt{R4} splits, tuning hyperparameters strictly inside blocked inner folds:
+We benchmark six mainstream machine learning families on the exact same 284 features and unseen-person/unseen-video splits, tuning each model's settings inside the training folds: two simple linear models (continuous \texttt{Ridge} regression predicting valence and arousal, and logistic regression), three tree-based families (\texttt{Random Forest}, \texttt{XGBoost}, and \texttt{HistGBDT}), and a neural network (\texttt{MLP}). We also compare them against deep learning architectures trained directly on EEG waveforms (\texttt{EEGNet}, \texttt{REVE}, \texttt{EEGPT}, and \texttt{PhysioJEPA}).
+
+Because stress occurs in only one quarter of trials, raw accuracy is misleading: a model that always predicts ``calm'' already scores $75\%$ without learning anything. We therefore report two complementary metrics:
 \begin{itemize}
-  \item \textbf{Linear models.} Balanced $L_2$ logistic regression ($C\in\{10^{-4},\dots,1\}$, with and without 64-component PCA) and continuous \texttt{Ridge} regression ($\alpha\in\{10,10^2,10^3,10^4\}$) predicting person-centered valence and arousal separately inside each training fold, then combining standardized predictions ($\hat{A}/\sigma_A - \hat{V}/\sigma_V$).
-  \item \textbf{Tree ensembles.} \texttt{Random Forest} (200 trees, balanced subsample weights, depth $\{4,8,12,\infty\}$ and minimum leaf size $\{10,20,40\}$), balanced \texttt{HistGBDT} (depth $\{3,4,5\}$, learning rate $\{0.03,0.05,0.08\}$, $L_2\in\{1,10,20\}$), and \texttt{XGBoost} (180 trees, fold-internal class weighting, depth $\{2,3,4,5\}$, learning rate $\{0.03,0.05\}$, $\lambda\in\{10,20,50\}$).
-  \item \textbf{Neural networks and deep encoders.} A sample-weighted multilayer perceptron (\texttt{MLP}, hidden layers $(64)$, $(64,32)$, or $(128,64)$, $\alpha\in\{0.3,1,3,10\}$, early stopping). We compare these tabular models against deep encoders trained directly on $[0,10)$~s EEG waveforms (\texttt{EEGNet}, frozen \texttt{REVE-base}, \texttt{EEGPT}, \texttt{S-JEPA}) and the multimodal \texttt{PhysioJEPA} encoder.
+  \item \textbf{ROC-AUC} (computed per individual), where $0.50$ equals random guessing and $1.00$ is perfect separation. It measures how well a model ranks stressful moments above calm ones.
+  \item \textbf{Macro-F1}, which grades the actual binary call (``stress'' vs ``calm'') while weighting both classes equally. Values near $0.50$ indicate decisions close to chance.
 \end{itemize}
-
-Because positive stress trials account for roughly one quarter of the dataset, we evaluate every classifier on two complementary metrics. Within-ID \texttt{ROC-AUC} (averaged across the 208 eligible IDs with 95\% confidence intervals from 2,000 ID bootstraps) measures threshold-free ranking quality, alongside pooled \texttt{ROC-AUC}. \texttt{Macro-F1} measures binary classification quality under class imbalance using a decision threshold chosen exclusively on inner out-of-fold training scores to avoid leakage, complemented by balanced accuracy.
 
 % ============================================================================
 \section{Results}
 % ============================================================================
 
-\subsection{Organ dynamics, ECG profile, and emotion specificity}
+\subsection{What the body does in 10 seconds, and why emotions blur together}
 
-The sensors record a clear temporal progression over the 10-second clip (Figure~\ref{fig:time}A). The cortex responds first: central delta power rises within the first second ($d=+0.129$) while occipital alpha drops sharply ($d=-0.33$ to $-0.41$). Cardiorespiratory responses follow quickly, with heart-rate slowing emerging at 1--2~s ($d=-0.05$, reaching $-0.11$ over the clip) and respiratory amplitude dampening at 2--3~s ($d=-0.088$). Skin conductance reacts last, rising between 4 and 10~s to peak at clip offset ($d=+0.169$), while pre-stimulus intervals remain consistent with zero.
+Figure~\ref{fig:fig1}A traces how the four organs respond second by second during an acute stress clip. The brain moves first: within one second, slow delta waves rise over the central scalp while occipital alpha drops sharply at the back of the head. The heart and lungs follow between 1 and 3 seconds, with a mild drop in heart rate and shallower breathing. Skin sweating, which is biologically slower, only climbs noticeably between 4 and 10 seconds.
 
 \begin{figure}[t]
   \centering
-  \includegraphics[width=.96\textwidth]{figures/study11_time.pdf}
-  \caption{\textbf{Multi-organ chronology over 10~s and initial timing controls.} \textbf{A.} Within-ID standardized contrasts ($d$, pointwise 95\% CIs) per 1-second bin in development (shaded clip $[0,10)$~s; $N=208$ for EEG, HR, and respiration; $N=179$--$180$ for EDA). \textbf{B.} Out-of-fold comparison of current-clip signals against trial-index and previous-trial controls.}
-  \label{fig:time}
+  \includegraphics[width=.99\textwidth]{figures/fig1_chronology_ecg_en.pdf}
+  \caption{\textbf{What actually happens in the body over 10 seconds.} \textbf{A.} Second-by-second responses across the four organs during acute stress: cortical alert comes first, heart and breath slow next, and sweating rises last. \textbf{B.} Verdict across all 12 ECG markers: only heart-rate slowing (RR and HR) is genuine; PR, QRS, HRV, and T-wave stay flat, and apparent QT/QTc shifts disappear once adjusted for heart rate (black dots).}
+  \label{fig:fig1}
 \end{figure}
 
-Inspecting all twelve ECG descriptors clarifies the cardiac mechanism active over 10~s. Only two indices shift reliably under stress: heart rate decreases ($d=-0.108$, 95\% CI $[-0.152; -0.065]$) and the RR interval lengthens ($+5.1$~ms, $d=+0.116$, CI $[+0.071; +0.163]$). Six descriptors are strictly negative, with confidence intervals centered on zero: \texttt{RMSSD} ($d=+0.006$), \texttt{PR\_pk} ($-0.002$), \texttt{PR\_on} ($+0.010$), \texttt{PR\_seg} ($-0.005$, and $-0.014$ after RR adjustment), \texttt{QRS} ($+0.007$), and \texttt{T\_amp} ($+0.025$). The remaining four indices (Bazett \texttt{QTc} at $-0.092$, Fridericia \texttt{QTc} at $-0.066$, \texttt{QT} at $+0.047$, and \texttt{RT\_pk} at $+0.068$) are rate-driven artifacts that vanish once adjusted for $\Delta\mathrm{RR}$ (Bazett \texttt{QTc} $-0.007$, Fridericia $+0.014$, \texttt{RT\_pk} $+0.011$, \texttt{QT} $+0.034$ non-significant). Over 10~s, cardiac deceleration therefore reflects pure sino-atrial vagal braking without measurable adrenergic acceleration at the atrioventricular node \cite{somsen2002}. Likewise, heartbeat-evoked EEG potentials (HEP) do not depart from zero under stress on either raw non-ICA EEG ($d=+0.038$, CI $[-0.001; +0.077]$) or ICA-cleaned EEG ($d=+0.039$, CI $[-0.002; +0.078]$).
+Examining all twelve ECG markers (Figure~\ref{fig:fig1}B) delivers a clean physiological answer. Over 10 seconds, only heart-rate slowing is real: the interval between heartbeats lengthens by about 5 milliseconds. Six markers stay completely flat: short-term HRV (\texttt{RMSSD}), all three PR measures (including the pure PR segment), QRS duration, and T-wave amplitude. The four QT and QTc measures initially appear to move, but that apparent shift vanishes completely once we adjust for the slower heart rate (black dots in the figure). Over 10 seconds, the heart shows pure vagal braking without measurable sympathetic adrenaline drive \cite{somsen2002}. Similarly, brain potentials locked to each heartbeat (tested on both raw and cleaned EEG) show no stress effect.
 
-These physiological responses are not uniform reactions to aversive pictures; they depend on the specific emotion and on subjective appraisal. At the group-mean level, negative emotions diverge \cite{qin2023,collet1997}. Fear ($n=1,425$) recruits every sensor, combining bradycardia ($d=-0.20$), increased skin conductance ($+0.25$), shallower breathing ($-0.11$), and alpha suppression ($-0.12$). Disgust ($n=1,816$) slows the heart ($-0.20$) and raises early delta ($+0.15$) and late frontal gamma, yet produces no significant sweating. Anger ($n=1,453$) raises early delta ($+0.12$) and late EDA ($+0.10$), whereas sadness ($n=1,470$) stays physiologically quiet over 10~s, showing elevated occipital alpha ($+0.10$ to $+0.13$) and flat EDA. Directly contrasting fear against disgust ($N=116$--$160$) confirms that fear drives late EDA surges ($d=+0.303$ transition) and alpha suppression, while disgust drives early delta ($-0.098$) and late frontal gamma ($-0.178$, where residual facial muscle activity cannot be excluded). Moreover, viewers who remain calm during consensually distressing clips show neither cardiac slowing ($-0.49$~bpm) nor sweating ($+0.014\,\mu$S). Only occipital alpha drops in calm and distressed viewers alike ($d=-0.33$ to $-0.41$), supporting its interpretation as a visual attention reflex rather than a stress-specific marker \cite{codispoti2023,zumer2014}.
+Crucially, these bodily shifts are not automatic reflexes to disturbing images; they depend on how the person actually feels. Viewers who stay calm during clips that distress most people show neither cardiac slowing ($-0.5$ beats per minute, non-significant) nor sweating. Only the drop in occipital alpha occurs in calm and distressed viewers alike, confirming that it reflects visual attention rather than stress itself \cite{codispoti2023,zumer2014}. Autonomic arousal waits for subjective appraisal.
 
-Despite these group-mean differences, individual trials do not separate by emotion. On the 38 person-centered intra-clip physiological features (cohorts~2--5, $n=17,142$), unsupervised clustering fails to recover either the seven main emotions (\texttt{k-means} $k=7$: $\mathrm{ARI}=0.0009$, $\mathrm{NMI}=0.0022$) or binary stress ($k=2$: $\mathrm{ARI}=-0.0069$). The balanced t-SNE projection of 4,900 trials (700 per emotion, Figure~\ref{fig:tsne}) makes this overlap clear: all seven clouds and their medians sit on top of one another, with a negative silhouette score ($-0.026$ in both 10D PCA and 2D t-SNE) and a 15-nearest-neighbor purity of $15.0\%$, barely above the $14.3\%$ chance level. Over 10 seconds, trial-to-trial noise overwhelms mean differences between emotions.
+Do different negative emotions create distinct types of stress? On average across thousands of viewings, yes \cite{qin2023,collet1997}. Fear engages every sensor (slower heart, rising sweat, shallower breathing, lower alpha). Disgust slows the heart and shifts brain activity without triggering sweat. Anger raises early brain delta and late sweating. Sadness remains largely silent across all sensors over 10 seconds. Yet when individual trials are plotted in two dimensions using t-SNE and colored by reported emotion (Figure~\ref{fig:fig2}), no clusters emerge. All seven emotions and their medians sit directly on top of one another. Around any given trial, only $15\%$ of its fifteen nearest neighbors share the same emotion, compared with $14.3\%$ by pure chance. Group-average differences exist, but trial-to-trial variability overwhelms them on single clips.
 
 \begin{figure}[t]
   \centering
   \includegraphics[width=.98\textwidth]{figures/tsne_emotions_en.pdf}
-  \caption{\textbf{Physiological t-SNE of 38 person-centered intra-clip features (cohorts~2--5, total $n=17,142$, balanced subsample $7\times 700=4,900$ trials).} \textbf{A.} Colored by rank-1 reported emotion: all seven states overlap without discrete clusters ($\mathrm{ARI}=0.0009$, 15-NN purity $15.0\%$ vs $14.3\%$ chance). \textbf{B.} Same embedding colored by Stress ($V\le 4, A\ge 6$) versus Non-stress ($\mathrm{ARI}=-0.0069$). Diamonds mark class medians.}
-  \label{fig:tsne}
+  \caption{\textbf{Do emotions form separate physiological clusters over 10 seconds?} Two-dimensional t-SNE map of bodily responses (4,900 balanced trials across seven emotions after removing each person's baseline). \textbf{A.} Colored by reported emotion: all seven clouds overlap completely (local purity $15.0\%$ vs $14.3\%$ chance). \textbf{B.} Same map colored by Stress versus Non-stress: both classes mix throughout.}
+  \label{fig:fig2}
 \end{figure}
 
-\subsection{Model comparison and relative feature weights}
+\subsection{Model comparison and which sensors truly drive detection}
 
-Supervised learning extracts a consistent yet modest signal from this noisy space (Table~\ref{tab:models} and Figure~\ref{fig:models}A). On the 284 strictly intra-clip features under \texttt{R4}, continuous valence--arousal \texttt{Ridge} achieves the strongest overall results, reaching a within-ID \texttt{ROC-AUC} of $0.5673$ (CI $[0.5529; 0.5811]$), a pooled \texttt{ROC-AUC} of $0.5534$, and a \texttt{Macro-F1} of $0.5367$ (CI $[0.5246; 0.5475]$). \texttt{Random Forest} follows closely ($0.5583$ with nested tuning, and $0.5605$ with \texttt{Macro-F1} $=0.5370$ when restricted to depth~3). The remaining tabular classifiers sit slightly lower: \texttt{XGBoost} ($0.5509$, \texttt{Macro-F1} $=0.5257$), $L_2$ logistic regression ($0.5494$, \texttt{Macro-F1} $=0.5298$), \texttt{HistGBDT} ($0.5473$, \texttt{Macro-F1} $=0.5265$), and balanced \texttt{MLP} ($0.5348$, \texttt{Macro-F1} $=0.5234$). Deep models trained on $[0,10)$~s EEG waveforms plateau in the same range: $0.572$ for \texttt{EEGNet}, $0.561$ for frozen \texttt{REVE-base}, $0.560$ for \texttt{EEGPT}, $0.557$ for \texttt{PhysioJEPA}, and $0.526$ for \texttt{S-JEPA}.
+When supervised models try to separate stress from calm in unseen people watching unseen videos, every model beats chance, yet all plateau at a modest level (Table~\ref{tab:models} and Figure~\ref{fig:fig3}A).
 
-\begin{table}[t]
-\centering\scriptsize
-\setlength{\tabcolsep}{3.0pt}
-\caption{\textbf{Model comparison under strict \texttt{R4} cross-validation (unseen IDs and themes, $N=208$ eligible, 12,693 trials).} Top: unified benchmark on 284 intra-clip features ($[-3,10)$~s). Middle: sensitivity to including the $[10,12)$~s post-clip window (448 features). Bottom: deep and foundation models on EEG or multimodal waveforms.}
-\label{tab:models}
-\begin{tabular}{lccccc}
-\toprule
-Model (\texttt{R4} Cold-Start) & Feat. / Window & Within-ID AUC [95\% CI] & Pool. AUC & Macro-F1 [95\% CI] & Bal.Acc. \\
-\midrule
-\textbf{Nested Ridge V\&A (no PCA)} & 284 / $[-3,10)$~s & \textbf{0.5673} [0.5529; 0.5811] & \textbf{0.5534} & \textbf{0.5367} [0.5246; 0.5475] & 0.5372 \\
-Nested Ridge V\&A (PCA 64) & 284 / $[-3,10)$~s & 0.5644 [0.5500; 0.5781] & 0.5507 & 0.5309 [0.5199; 0.5413] & 0.5313 \\
-\textbf{Nested Random Forest} & 284 / $[-3,10)$~s & 0.5583 [0.5413; 0.5744] & 0.5486 & 0.5352 [0.5228; 0.5460] & \textbf{0.5386} \\
-\quad \emph{Shallow RF (depth 3, leaf 40)} & 284 / $[-3,10)$~s & \emph{0.5605} [0.5447; 0.5764] & \emph{0.5505} & \emph{0.5370} [0.5263; 0.5477] & \emph{0.5396} \\
-Nested XGBoost (\texttt{hist}) & 284 / $[-3,10)$~s & 0.5509 [0.5361; 0.5660] & 0.5466 & 0.5257 [0.5147; 0.5357] & 0.5260 \\
-Nested LogReg $L_2$ (PCA 64) & 284 / $[-3,10)$~s & 0.5494 [0.5343; 0.5646] & 0.5363 & 0.5298 [0.5168; 0.5408] & 0.5294 \\
-Nested HistGBDT & 284 / $[-3,10)$~s & 0.5473 [0.5331; 0.5622] & 0.5400 & 0.5265 [0.5157; 0.5364] & 0.5292 \\
-Nested Balanced MLP & 284 / $[-3,10)$~s & 0.5348 [0.5194; 0.5494] & 0.5298 & 0.5234 [0.5130; 0.5340] & 0.5232 \\
-\midrule
-Ridge V\&A (with post-clip) & 448 / $[-3,12)$~s & 0.5709 [0.5565; 0.5854] & 0.5543 & 0.5358 [0.5255; 0.5447] & 0.5373 \\
-XGBoost (with post-clip) & 448 / $[-3,12)$~s & 0.5706 [0.5565; 0.5844] & 0.5588 & 0.5323 [0.5217; 0.5424] & 0.5319 \\
-Random Forest (with post-clip) & 448 / $[-3,12)$~s & 0.5599 [0.5452; 0.5746] & 0.5434 & 0.5343 [0.5233; 0.5444] & 0.5372 \\
-\midrule
-EEGNet (EEG only, 3-seed ens.) & raw / $[0,10)$~s & 0.572 [0.557; 0.586] & --- & --- & --- \\
-Frozen REVE-base / EEGPT (EEG) & EEG / $[0,10)$~s & 0.561 / 0.560 & --- & --- & --- \\
-PhysioJEPA (multimodal) / S-JEPA & $[-3,12)$ / $[-3,11)$~s & 0.557 / 0.526 & --- & --- & --- \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-Comparing the 284-feature and 448-feature tables reveals an asymmetric sensitivity to the post-clip window. Adding the 164 features from $[10,12)$~s barely moves \texttt{Ridge} ($+0.0036$) or \texttt{Random Forest} ($+0.0016$), yet boosts \texttt{XGBoost} by $+0.0197$ ($0.5509$ to $0.5706$) and logistic regression by $+0.0150$. Dropping $[10,12)$~s therefore prevents boosted trees from exploiting late cues that may coincide with the rating prompt.
-
-Out-of-fold permutation importances from \texttt{XGBoost} and \texttt{Random Forest} assign consistent exploratory weights to each physiological family (Figure~\ref{fig:imp}A). Permuting EEG spectral bands causes the largest AUC drop ($+0.0222$ in \texttt{XGBoost} and $+0.0276$ in \texttt{Random Forest}), followed by skin conductance ($+0.0070$ and $+0.0042$, a high information density for only nine features), EEG spatial structure ($+0.0051$ and $+0.0058$), and EEG temporal volatility ($+0.0038$ and $+0.0045$). At the single-feature level, the same markers top \texttt{XGBoost}, \texttt{Random Forest}, and \texttt{Ridge}: early frontal delta change (first in permutation drop for both \texttt{XGBoost} at $+0.0074$ and \texttt{Random Forest} at $+0.0057$), late skin-conductance rise (first in \texttt{Ridge} weight and second in \texttt{XGBoost} permutation at $+0.0032$), early central delta and its maximum jump, and early RR lengthening, the only cardiac feature entering the top ten.
-
-\begin{figure}[t]
-  \centering
-  \includegraphics[width=.98\textwidth]{figures/audit_models_sweep_en.pdf}
-  \caption{\textbf{Model benchmark, negative controls, and hyperparameter sensitivity (284 intra-clip features, \texttt{R4}).} \textbf{A.} Within-ID \texttt{ROC-AUC} and leak-free \texttt{Macro-F1} with 95\% CIs. All models trained on clip physiology clearly exceed non-classifying controls ($\approx 0.50$). \textbf{B.} Systematic hyperparameter sweep across five families: relaxing regularization or deepening trees uniformly degrades generalization.}
-  \label{fig:models}
-\end{figure}
-
-\subsection{Validity checks and generalization limits}
-
-Three sets of sanity checks verify that these modest scores reflect a genuine data ceiling rather than poor tuning or residual leakage.
-
-\textbf{Hyperparameter variation.} Sweeping key complexity parameters across all five families produces a unanimous pattern (Figure~\ref{fig:models}B): every reduction in regularization or increase in depth lowers out-of-fold AUC. \texttt{Ridge} declines from $0.5673$ ($\alpha=10^4$) to $0.5512$ ($\alpha=1$). \texttt{Random Forest} drops from $0.5605$ (depth~3, leaf~40) to $0.5268$ (unbounded depth, leaf~5). \texttt{XGBoost} falls from $0.5547$ (depth~2, $\lambda=10$) to $0.5354$ (depth~7, $\lambda=1$). Logistic regression drops from $0.5542$ ($C=10^{-4}$) to $0.5333$ ($C=10$), and the \texttt{MLP} falls from $0.5536$ ($\alpha=10$) to chance at $0.5059$ ($\alpha=0.1$). The $0.56$--$0.57$ ceiling is therefore not an artifact of mis-specified hyperparameters.
-
-\textbf{Feature removal and unimodal baselines.} Direct modality ablations (Figure~\ref{fig:imp}B) corroborate the exploratory tree importances. Removing EEG costs $-0.0186$ in \texttt{Ridge} ($0.5487$) and $-0.0200$ in \texttt{XGBoost} ($0.5309$). Removing EDA costs $-0.0189$ in \texttt{Ridge} ($0.5484$). Used alone, the nine EDA features reach $0.5628$ with \texttt{Ridge}, whereas \texttt{XGBoost} drops to $0.5127$ on those same nine variables, indicating a near-linear relationship between conductance rise and stress. Conversely, removing all 35 ECG P-QRS-T morphological variables has zero cost ($0.5678$ for \texttt{Ridge} and $0.5505$ for \texttt{XGBoost}). Alone, ECG ($0.5120$ in \texttt{Ridge}, $0.5064$ in \texttt{XGBoost}) and respiration ($0.5179$ and $0.5128$) stay close to chance on single trials.
-
-\begin{figure}[t]
-  \centering
-  \includegraphics[width=.98\textwidth]{figures/audit_importance_ablation_en.pdf}
-  \caption{\textbf{Exploratory feature importances and modality ablations (284 intra-clip features, \texttt{R4}).} \textbf{A.} Out-of-fold permutation AUC drops by feature family for \texttt{XGBoost} and \texttt{Random Forest} (native \texttt{XGBoost} gain shares annotated on the right). \textbf{B.} Modality removals and single-sensor models: EEG and EDA carry the signal, while dropping all 35 ECG P-QRS-T features leaves performance unchanged.}
-  \label{fig:imp}
-\end{figure}
-
-\textbf{Non-classifying controls and deployment constraints.} Every negative control falls cleanly to chance in both \texttt{ROC-AUC} and \texttt{Macro-F1} (Table~\ref{tab:sanity}): session trial index ($0.497$ for logistic regression, $0.492$ for \texttt{XGBoost}), raw pre-onset signals truncated strictly at $t=0$~s ($0.499$ and $0.496$), pre-clip reference summaries from $[-3,0)$~s ($0.491$ and $0.474$), and shuffled training labels ($0.514$ and $0.511$). Restricting evaluation to trial pairs scored by the same fitted model also sets any fold-prevalence baseline to exactly $0.500$.
-
-Three additional deployment checks bound practical transfer. First, at matched training sample size, moving from random pooling to double-unseen \texttt{R4} lowers \texttt{Ridge} AUC by $-0.0072$ (CI $[-0.0138; -0.0003]$). Second, across 103 eligible IDs recorded one week apart, EDA alone drops significantly from Day~1 to Day~2 ($-0.039$, CI $[-0.073; -0.009]$), whereas EEG ($+0.025$, non-significant) and multimodal decoding ($+0.004$) remain stable, consistent with Sakimura et al.\ \cite{sakimura2025}. Third, naive individual retraining stays below the population Cold-Start model through $k=40$ labeled trials ($-0.053$, CI $[-0.087; -0.021]$), confirming small-sample personalization limits \cite{khan2026}, while unsupervised \texttt{CORAL} domain alignment \cite{mihirette2025} remains neutral ($-0.001$).
+The strongest model on the clean 10-second window is also the simplest: continuous \texttt{Ridge} regression on valence and arousal reaches an ROC-AUC of $0.57$ and a Macro-F1 of $0.54$. \texttt{Random Forest} comes virtually tied ($0.56$ AUC and $0.54$ Macro-F1), especially when trees are kept very shallow (depth 3). \texttt{XGBoost} ($0.55$), logistic regression ($0.55$), \texttt{HistGBDT} ($0.55$), and the balanced neural network (\texttt{MLP}, $0.53$) trail slightly behind. Deep learning encoders trained directly on EEG waveforms (\texttt{EEGNet} at $0.57$, \texttt{REVE} and \texttt{EEGPT} at $0.56$) hit the exact same ceiling. Notably, adding the two post-clip seconds (10 to 12~s) lifts \texttt{XGBoost} by two full AUC points ($0.57$) while leaving \texttt{Ridge} and \texttt{Random Forest} virtually unchanged, confirming why restricting features to 0--10~s prevents boosted trees from picking up rating-screen cues.
 
 \begin{table}[t]
 \centering\footnotesize
-\setlength{\tabcolsep}{4.5pt}
-\caption{\textbf{Sanity checks on non-classifying control conditions (\texttt{R4}, 12,693 trials).} Every control sits at chance ($0.50$) in both \texttt{ROC-AUC} and \texttt{Macro-F1} for linear and nonlinear classifiers alike.}
-\label{tab:sanity}
-\begin{tabular}{lccccc}
+\setlength{\tabcolsep}{6pt}
+\caption{\textbf{Model performance on unseen people and unseen videos (10 seconds, 284 features).} Simple constrained models reach the generalization ceiling, while all non-classifying controls sit cleanly at chance ($0.50$).}
+\label{tab:models}
+\begin{tabular}{lccc}
 \toprule
-Control condition & Feat. & LogReg AUC [95\% CI] & LogReg F1 & XGB AUC [95\% CI] & XGB F1 \\
+Model or control & ROC-AUC [95\% CI] & Macro-F1 & Practical takeaway \\
 \midrule
-Trial index (\emph{epoch number}) & 2 & 0.4966 [0.478; 0.515] & 0.4997 & 0.4920 [0.474; 0.511] & 0.4829 \\
-Strict pre-onset raw ($<0$~s) & 34 & 0.4991 [0.484; 0.515] & 0.4963 & 0.4964 [0.481; 0.512] & 0.5078 \\
-Pre-clip reference $[-3,0)$~s & 110 & 0.4906 [0.475; 0.506] & 0.4975 & 0.4744 [0.458; 0.490] & 0.4920 \\
-Shuffled training labels & 284 & 0.5139 [0.497; 0.530] & 0.4967 & 0.5112 [0.496; 0.527] & 0.4823 \\
+\textbf{Ridge regression (Valence \& Arousal)} & \textbf{0.57} [0.55; 0.58] & \textbf{0.54} & Best tabular model (simple and stable) \\
+\textbf{Random Forest (shallow, depth 3)} & \textbf{0.56} [0.54; 0.58] & \textbf{0.54} & Virtually tied with the linear model \\
+XGBoost (boosted trees) & 0.55 [0.54; 0.57] & 0.53 & Valuable for ranking feature weights \\
+Logistic regression & 0.55 [0.53; 0.56] & 0.53 & Standard binary linear baseline \\
+Gradient Boosting (HistGBDT) & 0.55 [0.53; 0.56] & 0.53 & Similar to XGBoost \\
+Neural network (balanced MLP) & 0.53 [0.52; 0.55] & 0.52 & Highly sensitive to overfitting \\
+\midrule
+EEGNet / REVE / EEGPT (deep EEG) & 0.56 to 0.57 & --- & Same ceiling as simple tabular models \\
+\midrule
+Control: before video onset ($<0$~s) & 0.50 [0.48; 0.52] & 0.50 & Pure chance (no pre-clip leakage) \\
+Control: trial order alone & 0.50 [0.48; 0.52] & 0.50 & Pure chance (no session-order bias) \\
+Control: shuffled labels & 0.51 [0.50; 0.53] & 0.48 & Pure chance (clean evaluation pipeline) \\
 \bottomrule
 \end{tabular}
 \end{table}
 
+A key advantage of \texttt{XGBoost} and \texttt{Random Forest} is that they reveal which sensors actually matter when we scramble each feature group one by one on test data (Figure~\ref{fig:fig4}A). Both methods agree closely: \textbf{EEG brain waves} (especially early frontal and central delta shifts) and \textbf{skin sweating (EDA)} carry the bulk of the signal. Sweating is strikingly compact: its nine features alone achieve $0.56$ AUC with \texttt{Ridge}, nearly matching the full multimodal model. By contrast, ECG alone ($0.51$) and breathing alone ($0.52$) hover near chance on single 10-second clips.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=.99\textwidth]{figures/fig3_models_checks_en.pdf}
+  \caption{\textbf{Model comparison and common-sense checks.} \textbf{A.} Performance on unseen people and unseen videos (ROC-AUC in blue, Macro-F1 in red). Every model trained on the clip beats the chance zone ($0.50$), whereas all three negative controls sit squarely at chance. \textbf{B.} Hyperparameter sweep across five families: making any model more complex uniformly hurts generalization.}
+  \label{fig:fig3}
+\end{figure}
+
+\subsection{Three common-sense checks that confirm the diagnosis}
+
+Three validation checks ensure that this $0.57$ ceiling reflects real biology rather than a modeling mistake:
+\begin{enumerate}
+  \item \textbf{Varying model complexity (hyperparameters).} Across all five families (Ridge, Random Forest, XGBoost, logistic regression, and MLP), weakening regularization or letting trees grow deeper consistently lowers out-of-sample accuracy (Figure~\ref{fig:fig3}B). A depth-3 Random Forest scores $0.56$, but drops to $0.53$ when trees grow unrestricted; the neural network drops from $0.55$ down to $0.51$ when its weight penalty is relaxed. Models were not under-tuned; extra flexibility actively hurts them.
+  \item \textbf{Removing sensors one by one.} Dropping EEG or sweating removes roughly 2 AUC points. By contrast, deleting all 35 fine ECG waveform features (PR, QRS, QT/QTc, T-wave) costs zero accuracy ($0.57$ before and after), confirming that ECG morphology adds nothing over 10 seconds.
+  \item \textbf{Testing inputs that should predict nothing.} Trial order in the session, raw signals before the video starts, and models trained on shuffled labels all score right around $0.50$ in both AUC and Macro-F1 (Table~\ref{tab:models}). The 10-second signal is modest, but genuine.
+\end{enumerate}
+
+Two longitudinal checks add practical caution: one week later, sweating alone loses nearly 4 AUC points while EEG stays stable \cite{sakimura2025}, and retraining a personalized model on a new person's first trials hurts accuracy through 40 labeled examples \cite{khan2026}.
+
 % ============================================================================
-\section{Discussion}
+\section{Discussion: what these results mean in real life}
 % ============================================================================
 
-\subsection{What linear performance reveals about data geometry}
+\subsection{Why simple models win: what the data actually look like}
 
-The observation that strongly regularized \texttt{Ridge} ($0.5673$) and depth-3 \texttt{Random Forest} ($0.5605$) match or outperform more flexible learners, while relaxing regularization consistently hurts generalization (Figure~\ref{fig:models}B), points directly to the geometry of the problem. Two factors operate together. First, transferable cross-subject relationships over 10~s are largely monotonic and additive: higher late skin conductance, stronger early delta, and cardiac slowing add linearly along the valence--arousal plane without high-order nonlinear interactions that transfer across individuals. The gap on EDA alone ($0.5628$ for \texttt{Ridge} vs $0.5127$ for \texttt{XGBoost}) illustrates this linearity directly.
+In many machine learning domains, complex nonlinear architectures eventually beat simple regressions. Here, the opposite happens: tightly regularized \texttt{Ridge} and shallow depth-3 trees lead, and every step toward higher complexity degrades generalization. That pattern tells us two concrete things about short-term stress physiology.
 
-Second, single-trial signal-to-noise ratio is inherently low for biological rather than purely algorithmic reasons. Varimax principal component analysis across all 16,276 complete trials separates three orthogonal axes (EDA, EEG--cardiorespiratory responses, and subjective ratings, accounting for $53.3\%$ of variance), and $21.0\%$ of the 314 IDs show zero or negative neuro-autonomic correlation \cite{brown2019,cuve2023,nguyen2026}. In this regime, deep trees and weakly regularized networks fit individual noise and training themes rather than generalizable affective boundaries.
+First, the transferable cross-subject signal over 10 seconds is mostly simple and additive: slightly higher sweating, stronger early delta waves, and mild heart slowing add together along one direction, without intricate hidden interactions across sensors. Second, biological noise from trial to trial is large. Factor analysis shows that physiological responses and self-reported feelings vary along largely separate axes, and roughly one participant in five shows no positive correlation between their ratings and autonomic signals \cite{brown2019,cuve2023,nguyen2026}. Under heavy individual noise, complex models memorize the quirks of training subjects and clips instead of generalizable stress rules.
 
-\subsection{Follow-up analyses: temporal aggregation and brain--heart forecasting}
+\subsection{Observing longer, and testing brain-to-heart prediction}
 
-These results motivate two follow-up checks. The first evaluates how much temporal averaging is needed to overcome single-trial noise. Averaging ten known-class episodes offline per individual (verified on disjoint blocks up to five episodes) raises \texttt{ROC-AUC} from $0.569$ to $0.680$ on the standard target, $0.692$ for threat versus calm, and $0.698$ for strict distress ($V\le 3, A\ge 7$) versus relaxation, doubling sensitivity at $90\%$ specificity ($21.0\%$ to $41.8\%$, up to $52.8\%$). While offline averaging does not validate a real-time alarm, it places feasible passive monitoring at the scale of an aggregated 1--2 minute trend indicator rather than a single 10-second verdict.
+If a single 10-second snapshot is too noisy, what happens when we observe someone longer? Simulating cumulative observation from one clip (10 seconds) up to ten episodes of the same state (100 seconds, nearly two minutes) steadily lifts discrimination from $0.57$ to $0.68$--$0.70$ AUC (Figure~\ref{fig:fig4}B), doubling sensitivity at low false-alarm rates. Realistic passive monitoring therefore looks less like an instant second-by-second trigger and more like a trend indicator averaged over one to two minutes.
 
-The second analysis tests whether early raw EEG (truncated strictly at 5~s prior to filtering, $N=203$) predicts future heart rate over $[5,10)$~s beyond prior body dynamics. After lagged ECG regression, raw \texttt{REVE} reduces forecasting RMSE by $0.1085$~bpm (CI $[0.048; 0.197]$) relative to an enriched linear body baseline ($6.27$ to $6.16$~bpm). Against the strongest nonlinear tree-based body baseline ($5.308$~bpm), however, the reduction narrows to $0.0139$~bpm (CI $[-0.0084; +0.0370]$), consistent with no improvement, and scalp ECG--EEG coupling does not decrease after regression ($0.128$ to $0.131$ \cite{dirlich1997}). Whether short-term scalp EEG carries genuine cortical predictive information for future heart rate therefore remains open, highlighting the importance of nonlinear body comparators.
+We also tested a natural follow-up question: can brain activity during the first five seconds predict how the heart will behave over the next five seconds? Against a simple linear body baseline, adding raw EEG appears to shave about $0.11$ beats per minute off cardiac forecasting error. Yet once we predict the heart from its own past using nonlinear tree models, the EEG gain disappears ($0.01$ bpm, indistinguishable from zero), and residual cardiac field leakage on the scalp cannot be ruled out \cite{dirlich1997}. Apparent cross-organ gains must therefore always be tested against strong nonlinear baselines.
 
-\subsection{Limitations and the 10-second epoch trade-off}
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=.99\textwidth]{figures/fig4_sensors_latency_en.pdf}
+  \caption{\textbf{Which sensors matter most, and how much longer observation helps.} \textbf{A.} Accuracy lost when scrambling each sensor family in XGBoost and Random Forest: EEG brain waves and skin sweating (only 9 features) dominate. \textbf{B.} Cumulative observation time (offline simulation from 1 to 10 episodes): ROC-AUC climbs from roughly $0.57$ over 10~s to $0.68$--$0.70$ over nearly two minutes.}
+  \label{fig:fig4}
+\end{figure}
 
-The most fundamental limitation of this paradigm is the fixed 10-second clip duration, which creates a double physiological mismatch. Ten seconds are too long for rapid cortical dynamics: affective semantic appraisal occurs within 300--600~ms \cite{jeong2026} and occipital alpha gating starts within the first second \cite{codispoti2023,zumer2014}, so 5- to 10-second averages dilute transient cortical events. At the same time, 10 seconds are too short for slow autonomic responses: heart-rate variability (\texttt{RMSSD}) remains noisy \cite{schippers2018}, skin conductance barely begins to climb without recovering, and atrioventricular conduction (PR segment) shows no measurable sympathetic shift.
+\subsection{A central limitation: are 10-second clips really stress?}
 
-This timescale trade-off also raises an ecological question about whether a 10-second clip truly induces clinical stress. Viewing a 10-second aversive video triggers vagal orienting bradycardia ($-0.5$ to $-3$~bpm \cite{abercrombie2008,stegmann2024}), the opposite of the sympathetic tachycardia seen during sustained clinical stress or procedural pain. Ten-second audiovisual clips thus measure brief threat appraisal and orienting rather than an established stress state. Additional limitations include excluded misaligned eye-tracking streams, block-ordered trials in cohorts~3--5, full-recording upstream preprocessing in the distributed EEG files, and laboratory testing in healthy adults.
+The core limitation of this design is the fixed 10-second window, which sits awkwardly between two biological clocks. Ten seconds are \textbf{too long for the brain}, whose initial emotional appraisal and visual attention shifts unfold in under a second \cite{jeong2026,codispoti2023}. At the same time, ten seconds are \textbf{too short for the body}: heart-rate variability (HRV) cannot stabilize \cite{schippers2018}, sweating barely begins to rise without recovering, and sympathetic cardiac drive never develops.
 
-\subsection{Clinical perspective: isolating pure nociception in pediatric acute pain}
+This raises an essential question about real-world validity: does a 10-second clip truly capture clinical stress? Sustained clinical stress or acute pain typically speeds the heart up through sympathetic activation. Watching a brief 10-second aversive video does the opposite: the heart slows slightly through a vagal orienting reflex tied to vigilance \cite{abercrombie2008,stegmann2024}. Short video protocols therefore probe brief threat appraisal and orienting rather than sustained stress. Excluded eye-tracking data and healthy adults sitting in a lab further bound direct clinical transfer.
 
-Even though 10-second multimodal features do not support a standalone bedside stress detector, they point to a sharper clinical application in pre-verbal pediatric acute pain \cite{roue2025,danel2025}. In neonates and young children, acute pain combines two intertwined components: a nociceptive component triggered by tissue stimulation, and an emotional component reflecting acute stress and distress. Current physiological monitors struggle to separate these two layers in patients who cannot speak \cite{danel2025}.
+\subsection{Real-world clinical perspective: isolating pure pain in pediatrics}
 
-By defining the multimodal signature produced purely by emotional stress without nociception (early cortical delta increase, attentional alpha suppression, delayed skin conductance rise, sino-atrial vagal slowing with null PR and HRV shifts, and cross-day EDA drift), our study supplies a physiological reference for the emotional layer alone. In pediatric monitoring, controlling multimodal signals against these known emotional-stress biomarkers could allow clinicians and models to subtract emotional distress and isolate a specific biomarker of pure nociception. Directly comparing non-painful distress (such as restraint or separation) against standardized nociceptive procedures in pediatric cohorts is the natural next step, with parallel relevance in intensive care and locked-in syndrome \cite{adama2025}.
+While 10-second signals cannot power a standalone bedside stress alarm, they open a compelling clinical application in \textbf{pre-verbal pediatric acute pain} \cite{roue2025,danel2025}.
+
+In newborns and young children, acute pain always blends two intertwined layers: \textbf{nociception} (the physical injury signal traveling from tissues during a painful procedure) and an \textbf{emotional layer} (fear, restraint, and acute distress). When an infant's brain, heart, and skin react, current physiological monitors cannot tell how much comes from fear and how much comes from physical pain itself \cite{danel2025}.
+
+This is where our findings become directly useful. By mapping on a large cohort what \textbf{pure emotional stress} produces with zero painful stimulation (early brain delta rise, attentional alpha drop, late sweating, vagal heart slowing with flat PR and HRV), we establish a concrete physiological profile of the emotional component alone. In pediatric monitoring, controlling multimodal signals against these known emotional-stress biomarkers could allow clinicians and models to subtract distress and \textbf{isolate a specific biomarker of pure nociception}. Testing this subtraction strategy directly in pediatric cohorts comparing non-painful distress (such as restraint or separation) against standardized painful procedures is the clear next step, with parallel relevance in intensive care and non-communicating patients \cite{adama2025}.
 
 \medskip
-{\sloppy\noindent\textbf{Data and reproducibility.} Access to raw recordings is managed by HABS \cite{habs}. Analysis scripts, verified aggregate results, and figure code are archived in the \href{https://github.com/mathiaschebbah/habs}{team repository}.\par}
+{\sloppy\noindent\textbf{Reproducibility.} Raw recordings are available upon request through HABS \cite{habs}. Analysis code, verified aggregates, and figure scripts are archived in the \href{https://github.com/mathiaschebbah/habs}{team repository}.\par}
 
-\begin{thebibliography}{31}\scriptsize
-\setlength{\itemsep}{0.7pt}
+\begin{thebibliography}{28}\scriptsize
+\setlength{\itemsep}{0.6pt}
 \bibitem{habs} HABS NeuroAI team. \emph{A large EEG dataset with ECG, skin conductance, respiration, gaze and pupillometry for emotion decoding}. 2026. \href{https://huggingface.co/datasets/HABSteam/multimodal-eeg-emotion}{Dataset}.
 \bibitem{abercrombie2008} H.~C. Abercrombie et al. Orienting, emotion, and memory: Phasic and tonic variation in heart rate predicts memory for emotional pictures in men. \emph{Neurobiol. Learn. Mem.} 90(4), 644--650 (2008).
 \bibitem{jennings1980} J.~R. Jennings, J.~Schrot, C.~C. Wood. Cardiovascular response patterns during choice reaction time. \emph{Physiol. Psychol.} 8, 127--133 (1980).
@@ -240,9 +230,7 @@ By defining the multimodal signature produced purely by emotional stress without
 \bibitem{qin2023} X.~Qin et al. Different affective arousal and adaptation pattern between core and moral disgust. \emph{J. Psychol. Sci.} 46(2), 320 (2023).
 \bibitem{collet1997} C.~Collet et al. Autonomic nervous system response patterns specificity to basic emotions. \emph{J. Auton. Nerv. Syst.} 62(1--2), 45--57 (1997).
 \bibitem{hinduja2023} S.~Hinduja et al. Multimodal temporal modeling of emotion using physiological signals. \emph{ACII} (2023).
-\bibitem{engemann2018} D.~A. Engemann et al. Robust EEG-based cross-site and cross-protocol classification of states of consciousness. \emph{Brain} 141(11), 3179--3192 (2018).
 \bibitem{alshamrani2026} M.~Alshamrani. Cross-subject generalization in wearable physiological monitoring: Real-time four-class state classification. \emph{J. Eng. Res.} (2026).
-\bibitem{mihirette2025} A.~Mihirette et al. Cross-contextual stress prediction: Simple methodology for comparing features and sample domain adaptation. \emph{Appl. Intell.} (2025).
 \bibitem{si2026} X.~Si et al. Time-resolved EEG characteristics track within-clip emotion dynamics. \emph{SSRN Preprint} (2026).
 \bibitem{alasfour2025} A.~Alasfour, A.~AlSabah. EEG-based prediction of stress responses to naturalistic decision-making stimuli in police cadets. \emph{Sensors} 25(18), 5925 (2025).
 \bibitem{jeong2026} J.~Jeong et al. Time-resolved EEG decoding reveals altered neural dynamics of affective semantic evaluation. \emph{Commun. Biol.} (2026).
@@ -251,7 +239,6 @@ By defining the multimodal signature produced purely by emotional stress without
 \bibitem{zumer2014} J.~M. Zumer et al. Occipital alpha activity during stimulus processing gates the information flow to object-selective cortex. \emph{PLOS Biol.} 12(10), e1001965 (2014).
 \bibitem{khan2026} A.~Khan, T.~Ishikawa. Deployment limits of cross-subject EEG emotion recognition: A multimodal baseline study. \emph{IEEE PerCom Workshops} (2026).
 \bibitem{li2026} J.~Li et al. Cross-subject generalization for EEG emotion recognition: A review of methods, challenges, and future trends. \emph{Front. Comput. Neurosci.} (2026).
-\bibitem{li2020} R.~Li et al. The perils and pitfalls of block design for EEG classification experiments. \emph{IEEE TPAMI} (2020).
 \bibitem{brown2019} C.~L. Brown et al. Coherence between subjective experience and physiology in emotion: Individual differences and well-being. \emph{Emotion} 20(5), 818--829 (2020).
 \bibitem{cuve2023} H.~C. Cuve et al. Coherence and divergence in autonomic-subjective affective space. \emph{Psychophysiology} 60, e14262 (2023).
 \bibitem{nguyen2026} T.~Nguyen et al. Individual differences in emotional reactivity: A multidimensional systematic review across the Big Five. \emph{PLOS One} (2026).
