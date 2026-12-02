@@ -255,7 +255,7 @@ def plot_fig3_models_and_checks(fr: bool) -> None:
     ax.set_ylim(-0.6, len(entries) - 0.35)
     ax.set_xlabel("Performance sur nouvelles personnes et nouvelles vidéos" if fr else "Score on unseen people and unseen videos")
     ax.set_title(
-        "A. Comparaison des modèles et contrôles de bon sens"
+        "A. Comparaison des modèles et contrôles négatifs"
         if fr
         else "A. Model comparison and negative controls",
         fontsize=9.6,
