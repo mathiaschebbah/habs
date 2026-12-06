@@ -273,11 +273,11 @@ def process(data_dir: Path, out_dir: Path) -> None:
     x_l4 = torch.empty((n, 54, 1024), dtype=torch.float16, device=device)
     for s in range(0, n, 128):
         e = min(n, s + 128)
-        sc = torch.from_numpy(data["eeg_scale"][s:e, keep_idx]).to(device, dtype=torch.float32)[:, :, None, None]
-        raw_e = torch.from_numpy(data["eeg"][s:e, keep_idx, 3:7, :]).to(device, dtype=torch.float32) * sc * 1e-3
-        raw_l = torch.from_numpy(data["eeg"][s:e, keep_idx, 8:12, :]).to(device, dtype=torch.float32) * sc * 1e-3
-        x_e4[s:e] = TAF.resample(raw_e.reshape(e - s, 54, -1), 128, 256)[..., :1024].to(torch.float16)
-        x_l4[s:e] = TAF.resample(raw_l.reshape(e - s, 54, -1), 128, 256)[..., :1024].to(torch.float16)
+        sc = torch.from_numpy(data["eeg_scale"][s:e][:, keep_idx].copy()).to(device, dtype=torch.float32)[:, :, None, None]
+        raw_e = torch.from_numpy(data["eeg"][s:e][:, keep_idx, 3:7, :].copy()).to(device, dtype=torch.float32) * sc * 1e-3
+        raw_l = torch.from_numpy(data["eeg"][s:e][:, keep_idx, 8:12, :].copy()).to(device, dtype=torch.float32) * sc * 1e-3
+        x_e4[s:e] = TAF.resample(raw_e.reshape(e - s, 54, -1).contiguous(), 128, 256)[..., :1024].to(torch.float16)
+        x_l4[s:e] = TAF.resample(raw_l.reshape(e - s, 54, -1).contiguous(), 128, 256)[..., :1024].to(torch.float16)
     del data
     gc.collect()
 
