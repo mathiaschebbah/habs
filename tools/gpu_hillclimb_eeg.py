@@ -290,30 +290,29 @@ def _gpu_dual_krr_cv(
     x_test: torch.Tensor,
     *,
     kernel: str = "linear",
-    alphas: tuple[float, ...] = (1.0, 3.0, 10.0, 30.0, 100.0, 300.0, 1000.0),
+    alphas: tuple[float, ...] = (0.3, 1.0, 3.0, 10.0, 30.0, 100.0, 300.0),
     gammas: tuple[float, ...] = (0.05, 0.15, 0.40),
 ) -> tuple[dict[str, np.ndarray], dict[str, np.ndarray]]:
-    """Exact GPU Dual Linear or RBF Kernel Multi-Task Ridge with inner 3x3 CV."""
+    """Exact GPU Dual Linear or RBF Kernel Multi-Task Ridge via float64 Cholesky (invincible to degenerate eigenvalues)."""
     device = x_tr.device
     mu = x_tr.mean(dim=0, keepdim=True)
     sd = x_tr.std(dim=0, unbiased=False, keepdim=True).clamp(min=1e-4)
     z_tr = ((x_tr - mu) / sd).clamp(-6.0, 6.0)
     z_ev = ((x_ev - mu) / sd).clamp(-6.0, 6.0)
     z_te = ((x_test - mu) / sd).clamp(-6.0, 6.0)
-    # Normalize each row by global RMS norm so linear & RBF scales are O(1)
     rms = z_tr.pow(2).sum(dim=1).mean().sqrt().clamp(min=1e-4)
     z_tr, z_ev, z_te = z_tr / rms, z_ev / rms, z_te / rms
 
     def _kmat(a: torch.Tensor, b: torch.Tensor, g: float) -> torch.Tensor:
-        gram = a @ b.T
+        gram = (a @ b.T).double()
         if kernel == "linear":
             return gram
-        na = a.pow(2).sum(dim=1, keepdim=True)
-        nb = b.pow(2).sum(dim=1, keepdim=True).T
+        na = a.pow(2).sum(dim=1, keepdim=True).double()
+        nb = b.pow(2).sum(dim=1, keepdim=True).T.double()
         return torch.exp(-g * (na + nb - 2.0 * gram).clamp(min=0.0))
 
     ipf, itf = inner_blocked_folds(df_tr, k=3, salt=f"gkrr-{kernel}")
-    y_mat = torch.from_numpy(np.column_stack([y_s - y_s.mean(), y_v, y_a])).to(device=device, dtype=torch.float32)
+    y_mat = torch.from_numpy(np.column_stack([y_s - y_s.mean(), y_v, y_a])).to(device=device, dtype=torch.float64)
     y_bin = y_s.astype(int)
     pc = df_tr["participant_id"].astype("category").cat.codes.to_numpy(np.int64)
 
@@ -332,12 +331,12 @@ def _gpu_dual_krr_cv(
                 ev_t = torch.from_numpy(ev_i).to(device)
                 k_sub = k_tr.index_select(0, tr_t).index_select(1, tr_t)
                 k_cross = k_tr.index_select(0, ev_t).index_select(1, tr_t)
-                evals, evecs = torch.linalg.eigh(k_sub)
-                evals = evals.clamp(min=0.0)
-                uy = evecs.T @ y_mat.index_select(0, tr_t)
-                ku = k_cross @ evecs
+                y_sub = y_mat.index_select(0, tr_t)
+                eye_sub = torch.eye(k_sub.shape[0], device=device, dtype=torch.float64)
                 for a in alphas:
-                    oof_in[a][ev_i] = (ku @ (uy / (evals + a).unsqueeze(1))).cpu().numpy()
+                    chol = torch.linalg.cholesky(k_sub + float(a) * eye_sub)
+                    coef_sub = torch.cholesky_solve(y_sub, chol)
+                    oof_in[a][ev_i] = (k_cross @ coef_sub).float().cpu().numpy()
         for a in alphas:
             pv, pa = oof_in[a][:, 1], oof_in[a][:, 2]
             sc = pa / max(float(np.std(pa)), 1e-6) - pv / max(float(np.std(pv)), 1e-6)
@@ -347,12 +346,12 @@ def _gpu_dual_krr_cv(
 
     g_opt, a_opt = best_cfg
     k_full = _kmat(z_tr, z_tr, g_opt)
-    evals, evecs = torch.linalg.eigh(k_full)
-    evals = evals.clamp(min=0.0)
-    coef = evecs @ ((evecs.T @ y_mat) / (evals + a_opt).unsqueeze(1))
+    eye_full = torch.eye(k_full.shape[0], device=device, dtype=torch.float64)
+    chol_full = torch.linalg.cholesky(k_full + float(a_opt) * eye_full)
+    coef = torch.cholesky_solve(y_mat, chol_full)
 
-    ev_raw = (_kmat(z_ev, z_tr, g_opt) @ coef).cpu().numpy()
-    te_raw = (_kmat(z_te, z_tr, g_opt) @ coef).cpu().numpy()
+    ev_raw = (_kmat(z_ev, z_tr, g_opt) @ coef).float().cpu().numpy()
+    te_raw = (_kmat(z_te, z_tr, g_opt) @ coef).float().cpu().numpy()
 
     # Standardize strictly using inner OOF train stats (zero fold offset!)
     mu_d, sd_d = float(np.mean(best_in[:, 0])), max(float(np.std(best_in[:, 0])), 1e-6)
