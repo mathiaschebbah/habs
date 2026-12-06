@@ -2,6 +2,11 @@ name: GPU JEPA Emotion-Specific Cross-Modal Coupling
 
 on:
   workflow_dispatch:
+    inputs:
+      fetch_job:
+        description: "Optional existing job suffix to also download gpu_multimodal_ft.json from"
+        required: false
+        default: ""
 
 permissions:
   contents: read
@@ -64,10 +69,15 @@ jobs:
       - name: Download public aggregate JSON
         env:
           JOB_SUFFIX: ${{ needs.build.outputs.job }}
+          FETCH_JOB: ${{ inputs.fetch_job }}
         run: |
-          az storage blob download --auth-mode login --account-name "$HABS_STORAGE" --container-name "$HABS_KEY" --name "out/${HABS_KEY}--${JOB_SUFFIX}/public/gpu_jepa_emotion_coupling.json" --file gpu_jepa_emotion_coupling.json --no-progress
+          mkdir -p out_jepa
+          az storage blob download --auth-mode login --account-name "$HABS_STORAGE" --container-name "$HABS_KEY" --name "out/${HABS_KEY}--${JOB_SUFFIX}/public/gpu_jepa_emotion_coupling.json" --file out_jepa/gpu_jepa_emotion_coupling.json --no-progress
+          if [ -n "$FETCH_JOB" ]; then
+            az storage blob download --auth-mode login --account-name "$HABS_STORAGE" --container-name "$HABS_KEY" --name "out/${HABS_KEY}--${FETCH_JOB}/public/gpu_multimodal_ft.json" --file out_jepa/gpu_multimodal_ft.json --no-progress || true
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: gpu-jepa-coupling
-          path: gpu_jepa_emotion_coupling.json
+          path: out_jepa/*.json
           retention-days: 30
