@@ -187,8 +187,8 @@ def _targets_multitask(df_tr: pd.DataFrame) -> np.ndarray:
     ys_s = ((df_tr["rating_valence"] <= 3.0) & (df_tr["rating_arousal"] >= 7.0)).to_numpy(np.float64)
     yv = (df_tr["rating_valence"] - df_tr["rating_valence"].groupby(ppl).transform("mean")).to_numpy(np.float64)
     ya = (df_tr["rating_arousal"] - df_tr["rating_arousal"].groupby(ppl).transform("mean")).to_numpy(np.float64)
-    yv /= max(float(np.std(yv)), 1e-4)
-    ya /= max(float(np.std(ya)), 1e-4)
+    yv = yv / max(float(np.std(yv)), 1e-4)
+    ya = ya / max(float(np.std(ya)), 1e-4)
     ys_c = (ys - ys.mean()) / max(float(np.std(ys)), 1e-4)
     yss_c = (ys_s - ys_s.mean()) / max(float(np.std(ys_s)), 1e-4)
     return np.column_stack([ys_c, yss_c, yv, ya])
@@ -432,14 +432,14 @@ def run_r4_zstd_model(
                 for it in range(3):
                     im_tr = (ipf != ip) & (itf != it)
                     im_ev = (ipf == ip) & (itf == it)
-                    xt, xe = _preprocess_fit_transform(x_raw[tr_m][im_tr], x_raw[tr_m][im_ev], pca_k=pca_k)
+                    xt, xe = _preprocess_fit_transform(x_raw[tr_m][im_tr], x_raw[tr_m][im_ev], max_pca=pca_k)
                     in_oof[im_ev] = _fit_one(xt, df_tr.loc[im_tr], xe, cfg)
             pmap = _wp_auc_map(ppl_tr, y_tr, in_oof)
             auc = float(np.mean(list(pmap.values()))) if pmap else 0.5
             if auc > best_auc:
                 best_auc, best_cfg, best_in = auc, cfg, in_oof
 
-        xt, xe = _preprocess_fit_transform(x_raw[tr_m], x_raw[ev_m], pca_k=pca_k)
+        xt, xe = _preprocess_fit_transform(x_raw[tr_m], x_raw[ev_m], max_pca=pca_k)
         ev_pred = _fit_one(xt, df_tr, xe, best_cfg)
         # Strict training-fold z-standardization eliminates theme-fold offset!
         mu_s, sd_s = float(np.nanmean(best_in)), max(float(np.nanstd(best_in)), 1e-6)
