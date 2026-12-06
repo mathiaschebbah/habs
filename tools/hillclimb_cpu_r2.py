@@ -216,6 +216,24 @@ def _dual_kernel_matrix(
     return np.exp(-gamma * sq)
 
 
+def _nystrom_rbf_features(
+    x_tr: np.ndarray, x_ev: np.ndarray, *, gamma: float, n_comp: int = 1200, seed: int = 42
+) -> tuple[np.ndarray, np.ndarray]:
+    """Strictly fold-isolated Nystrom RBF feature map fitted on x_tr ONLY."""
+    n = len(x_tr)
+    m = min(n_comp, n)
+    rng = np.random.default_rng(seed)
+    idx = rng.choice(n, size=m, replace=False)
+    lm = x_tr[idx]
+    k_mm = _dual_kernel_matrix(lm, lm, kernel="rbf", gamma=gamma)
+    evals, evecs = sp_eigh(k_mm, driver="evd", check_finite=False)
+    keep = evals > 1e-6
+    inv_sqrt = (evecs[:, keep] / np.sqrt(evals[keep])[None, :]).astype(np.float64)
+    phi_tr = _dual_kernel_matrix(x_tr, lm, kernel="rbf", gamma=gamma) @ inv_sqrt
+    phi_ev = _dual_kernel_matrix(x_ev, lm, kernel="rbf", gamma=gamma) @ inv_sqrt
+    return phi_tr, phi_ev
+
+
 def run_r4_dual_kernel(
     dev_df: pd.DataFrame,
     x_full: np.ndarray,
@@ -225,11 +243,43 @@ def run_r4_dual_kernel(
     alphas: tuple[float, ...] = (3.0, 10.0, 30.0, 100.0, 300.0, 1000.0),
     gammas: tuple[float, ...] = (0.08, 0.25),
     standardize_cols: bool = False,
+    nystrom_comp: int = 1200,
 ) -> tuple[np.ndarray, dict[tuple[int, int], tuple[np.ndarray, np.ndarray]]]:
-    """Exact full-rank Primal/Dual Kernel Multi-Task Ridge under nested 3x3 person x theme CV."""
+    """Fast exact Primal Linear / fold-isolated Nystrom RBF Multi-Task Ridge under nested 3x3 CV."""
     pf = dev_df["person_fold"].to_numpy(int)
     tf = dev_df["theme_fold"].to_numpy(int)
     x_arr = np.nan_to_num(x_full.astype(np.float32), nan=0.0, posinf=0.0, neginf=0.0)
+
+    def _primal_cv_fit(
+        f_tr: np.ndarray, f_ev: np.ndarray, y_mt: np.ndarray, y_bin: np.ndarray, ppl_tr: np.ndarray, ipf: np.ndarray, itf: np.ndarray
+    ) -> tuple[float, float, np.ndarray, np.ndarray]:
+        oof_by_a = {a: np.zeros((len(f_tr), 4), dtype=np.float64) for a in alphas}
+        for ip in range(3):
+            for it in range(3):
+                itr = np.where((ipf != ip) & (itf != it))[0]
+                iev = np.where((ipf == ip) & (itf == it))[0]
+                xs, xe_i = f_tr[itr], f_tr[iev]
+                gram = xs.T @ xs
+                evals, evecs = sp_eigh(gram, driver="evd", check_finite=False)
+                evals = np.maximum(evals, 0.0)
+                v_xty = evecs.T @ (xs.T @ y_mt[itr])
+                xv = xe_i @ evecs
+                for a in alphas:
+                    oof_by_a[a][iev] = xv @ (v_xty / (evals + a)[:, None])
+        best_a, best_auc = alphas[len(alphas) // 2], -1.0
+        best_in = oof_by_a[best_a]
+        for a in alphas:
+            sc_in = _combine_mt_preds(oof_by_a[a], oof_by_a[a])
+            pmap = _wp_auc_map(ppl_tr, y_bin, sc_in)
+            auc = float(np.mean(list(pmap.values()))) if pmap else 0.5
+            if auc > best_auc:
+                best_auc, best_a, best_in = auc, a, oof_by_a[a]
+        gram = f_tr.T @ f_tr
+        evals, evecs = sp_eigh(gram, driver="evd", check_finite=False)
+        evals = np.maximum(evals, 0.0)
+        w_mat = evecs @ ((evecs.T @ (f_tr.T @ y_mt)) / (evals + best_a)[:, None])
+        ev_raw = f_ev @ w_mat
+        return best_auc, best_a, best_in, ev_raw
 
     def _run_outer(p: int, t: int) -> tuple[int, int, np.ndarray, np.ndarray, np.ndarray]:
         tr_m = (pf != p) & (tf != t)
@@ -257,71 +307,49 @@ def run_r4_dual_kernel(
         ppl_tr = df_tr["participant_id"].astype(str).to_numpy()
         ipf, itf = inner_blocked_folds(df_tr, k=3, salt=f"krr-{kernel}-{p}-{t}")
 
-        # Fast exact primal path when linear and D < N_inner (~2500)
-        use_primal = kernel == "linear" and x_tr.shape[1] <= 2600
-        g_grid = (0.0,) if kernel == "linear" else gammas
-        best_cfg = (g_grid[0], alphas[len(alphas) // 2])
-        best_auc = -1.0
-        best_inner_oof = np.zeros((len(df_tr), 4), dtype=np.float64)
-
-        if use_primal:
-            oof_by_a = {a: np.zeros((len(df_tr), 4), dtype=np.float64) for a in alphas}
-            x_tr64 = x_tr.astype(np.float64)
-            x_ev64 = x_ev.astype(np.float64)
-            for ip in range(3):
-                for it in range(3):
-                    itr = np.where((ipf != ip) & (itf != it))[0]
-                    iev = np.where((ipf == ip) & (itf == it))[0]
-                    xs, xe_i = x_tr64[itr], x_tr64[iev]
-                    gram = xs.T @ xs
-                    evals, evecs = sp_eigh(gram, driver="evd", check_finite=False)
-                    evals = np.maximum(evals, 0.0)
-                    v_xty = evecs.T @ (xs.T @ y_tr_mt[itr])
-                    xv = xe_i @ evecs
-                    for a in alphas:
-                        oof_by_a[a][iev] = xv @ (v_xty / (evals + a)[:, None])
-            for a in alphas:
-                sc_in = _combine_mt_preds(oof_by_a[a], oof_by_a[a])
-                pmap = _wp_auc_map(ppl_tr, y_tr_bin, sc_in)
-                auc = float(np.mean(list(pmap.values()))) if pmap else 0.5
-                if auc > best_auc:
-                    best_auc, best_cfg, best_inner_oof = auc, (0.0, a), oof_by_a[a]
-            _, a_opt = best_cfg
-            gram = x_tr64.T @ x_tr64
-            evals, evecs = sp_eigh(gram, driver="evd", check_finite=False)
-            evals = np.maximum(evals, 0.0)
-            w_mat = evecs @ ((evecs.T @ (x_tr64.T @ y_tr_mt)) / (evals + a_opt)[:, None])
-            ev_raw = x_ev64 @ w_mat
-        else:
-            for g in g_grid:
-                k_tr = _dual_kernel_matrix(x_tr, x_tr, kernel=kernel, gamma=g)
+        if kernel == "linear":
+            if x_tr.shape[1] <= 2600:
+                _, _, best_inner_oof, ev_raw = _primal_cv_fit(
+                    x_tr.astype(np.float64), x_ev.astype(np.float64), y_tr_mt, y_tr_bin, ppl_tr, ipf, itf
+                )
+            else:
+                # Dual exact linear for wide concatenated 5-FM (>2600 dims)
+                k_tr = _dual_kernel_matrix(x_tr, x_tr, kernel="linear")
+                k_ev = _dual_kernel_matrix(x_ev, x_tr, kernel="linear")
                 oof_by_a = {a: np.zeros((len(df_tr), 4), dtype=np.float64) for a in alphas}
                 for ip in range(3):
                     for it in range(3):
                         itr = np.where((ipf != ip) & (itf != it))[0]
                         iev = np.where((ipf == ip) & (itf == it))[0]
-                        k_sub = k_tr[np.ix_(itr, itr)]
-                        k_cross = k_tr[np.ix_(iev, itr)]
-                        evals, evecs = sp_eigh(k_sub, driver="evd", check_finite=False)
+                        evals, evecs = sp_eigh(k_tr[np.ix_(itr, itr)], driver="evd", check_finite=False)
                         evals = np.maximum(evals, 0.0)
                         uy = evecs.T @ y_tr_mt[itr]
-                        ku = k_cross @ evecs
+                        ku = k_tr[np.ix_(iev, itr)] @ evecs
                         for a in alphas:
                             oof_by_a[a][iev] = ku @ (uy / (evals + a)[:, None])
+                best_a, best_auc = alphas[len(alphas) // 2], -1.0
+                best_inner_oof = oof_by_a[best_a]
                 for a in alphas:
                     sc_in = _combine_mt_preds(oof_by_a[a], oof_by_a[a])
                     pmap = _wp_auc_map(ppl_tr, y_tr_bin, sc_in)
                     auc = float(np.mean(list(pmap.values()))) if pmap else 0.5
                     if auc > best_auc:
-                        best_auc, best_cfg, best_inner_oof = auc, (g, a), oof_by_a[a]
-
-            g_opt, a_opt = best_cfg
-            k_full = _dual_kernel_matrix(x_tr, x_tr, kernel=kernel, gamma=g_opt)
-            k_ev = _dual_kernel_matrix(x_ev, x_tr, kernel=kernel, gamma=g_opt)
-            evals, evecs = sp_eigh(k_full, driver="evd", check_finite=False)
-            evals = np.maximum(evals, 0.0)
-            coef = evecs @ ((evecs.T @ y_tr_mt) / (evals + a_opt)[:, None])
-            ev_raw = k_ev @ coef
+                        best_auc, best_a, best_inner_oof = auc, a, oof_by_a[a]
+                evals, evecs = sp_eigh(k_tr, driver="evd", check_finite=False)
+                evals = np.maximum(evals, 0.0)
+                coef = evecs @ ((evecs.T @ y_tr_mt) / (evals + best_a)[:, None])
+                ev_raw = k_ev @ coef
+        else:
+            best_auc = -1.0
+            best_inner_oof = np.zeros((len(df_tr), 4), dtype=np.float64)
+            ev_raw = np.zeros((len(x_ev), 4), dtype=np.float64)
+            for gi, g in enumerate(gammas):
+                phi_tr, phi_ev = _nystrom_rbf_features(
+                    x_tr, x_ev, gamma=g, n_comp=nystrom_comp, seed=100 * p + 10 * t + gi
+                )
+                auc, _, in_o, ev_o = _primal_cv_fit(phi_tr, phi_ev, y_tr_mt, y_tr_bin, ppl_tr, ipf, itf)
+                if auc > best_auc:
+                    best_auc, best_inner_oof, ev_raw = auc, in_o, ev_o
 
         in_sc = _combine_mt_preds(best_inner_oof, best_inner_oof)
         ev_sc = _combine_mt_preds(ev_raw, best_inner_oof)
@@ -646,13 +674,17 @@ def main() -> None:
             zr = df_fm[cr].to_numpy(np.float32)
             ze = df_fm[ce].to_numpy(np.float32)
             zl = df_fm[cl].to_numpy(np.float32)
-            # 5-phase L2-normalized causal trajectory (each block unit-norm -> balanced variance!)
-            p5 = np.hstack([_l2_rows(ze), _l2_rows(zl), _l2_rows(zl - ze), _l2_rows(ze - zr), _l2_rows(zl - zr)])
-            fm_phase5[f"{name}_p5"] = p5.astype(np.float32)
+            # Clean intra-clip 3-phase L2-normalized [early, late, late-early] (no noisy ref padding!)
+            v3 = np.hstack([_l2_rows(ze), _l2_rows(zl), _l2_rows(zl - ze)]).astype(np.float32)
+            fm_phase5[f"{name}_v3"] = v3
+            if name == "reve":
+                # REVE also excels with 5-phase causal ref deltas (same_fit=0.5709!)
+                p5 = np.hstack([_l2_rows(ze), _l2_rows(zl), _l2_rows(zl - ze), _l2_rows(ze - zr), _l2_rows(zl - zr)])
+                fm_phase5["reve_p5"] = p5.astype(np.float32)
             fm_delta[f"{name}_delta"] = np.hstack([_l2_rows(ze - zr), _l2_rows(zl - zr), _l2_rows(zl - ze)]).astype(np.float32)
-            joint_fm_parts.append(p5 / math.sqrt(5.0))
+            joint_fm_parts.append(v3 / math.sqrt(3.0))
     if joint_fm_parts:
-        fm_phase5["joint_5fm_p5"] = np.hstack(joint_fm_parts).astype(np.float32)
+        fm_phase5["joint_5fm_v3"] = np.hstack(joint_fm_parts).astype(np.float32)
 
     # STRICTLY CLEAN [0, 10) s GPU OOFs ONLY (ZERO physio_jepa 15-s!)
     gpu_oofs: dict[str, np.ndarray] = {}
@@ -740,15 +772,15 @@ def main() -> None:
         oof, pf_d = run_r4_dual_kernel(dev_df, blk, y, kernel="rbf", standardize_cols=True)
         _log_base(name, oof, pf_d)
 
-    # B. Full-Rank Dual Linear & Cosine-RBF Kernel Ridge over ALL 5 Foundation Models ([-3, 10) s!)
+    # B. Full-Rank Primal Linear & Nystrom-RBF Kernel Ridge over ALL 5 Foundation Models ([-3, 10) s!)
     for fm_name, x_fm in fm_phase5.items():
         oof_l, pf_l = run_r4_dual_kernel(dev_df, x_fm, y, kernel="linear")
-        _log_base(f"{fm_name}_dual_lin", oof_l, pf_l)
-        if fm_name in ("reve_p5", "eegpt_p5", "cbramod_p5", "joint_5fm_p5", "reve_cs10"):
-            oof_r, pf_r = run_r4_dual_kernel(dev_df, x_fm, y, kernel="rbf")
-            _log_base(f"{fm_name}_dual_rbf", oof_r, pf_r)
+        _log_base(f"{fm_name}_lin", oof_l, pf_l)
+        if fm_name in ("reve_cs10", "reve_p5", "reve_v3", "eegpt_v3", "cbramod_v3", "joint_5fm_v3"):
+            oof_r, pf_r = run_r4_dual_kernel(dev_df, x_fm, y, kernel="rbf", nystrom_comp=1200)
+            _log_base(f"{fm_name}_rbf", oof_r, pf_r)
 
-    # C. Within-Person Ranking + RF on FM Delta Representations (orthogonal objective!)
+    # C. Within-Person Ranking + RF on FM Representations (orthogonal objective!)
     for fm_name in ("reve_delta", "eegpt_delta", "cbramod_delta", "labram_delta"):
         if fm_name in fm_delta:
             oof_rk, pf_rk = run_r4_zstd_model(dev_df, fm_delta[fm_name], 128, y, "rank_linear", g_rank)
@@ -770,7 +802,6 @@ def main() -> None:
         ],
         "fam_tab_eeg_xmodal": [
             "eeg_tc_rich_multitask",
-            "eeg_tc_rich_rank",
             "xmodal_multitask",
             "xmodal_rank",
             "xmodal_rbf_krr",
@@ -781,14 +812,15 @@ def main() -> None:
         "fam_fm_linear_rank": [
             m
             for m in (
-                "reve_p5_dual_lin",
-                "reve_cs10_dual_lin",
-                "reve_ac2_interior46_dual_lin",
-                "eegpt_p5_dual_lin",
-                "cbramod_p5_dual_lin",
-                "labram_p5_dual_lin",
-                "sjepa_p5_dual_lin",
-                "joint_5fm_p5_dual_lin",
+                "reve_cs10_lin",
+                "reve_p5_lin",
+                "reve_v3_lin",
+                "reve_ac2_interior46_lin",
+                "eegpt_v3_lin",
+                "cbramod_v3_lin",
+                "labram_v3_lin",
+                "sjepa_v3_lin",
+                "joint_5fm_v3_lin",
                 "reve_delta_rank128",
                 "eegpt_delta_rank128",
                 "cbramod_delta_rank128",
@@ -799,11 +831,12 @@ def main() -> None:
         "fam_fm_nonlinear": [
             m
             for m in (
-                "reve_p5_dual_rbf",
-                "reve_cs10_dual_rbf",
-                "eegpt_p5_dual_rbf",
-                "cbramod_p5_dual_rbf",
-                "joint_5fm_p5_dual_rbf",
+                "reve_cs10_rbf",
+                "reve_p5_rbf",
+                "reve_v3_rbf",
+                "eegpt_v3_rbf",
+                "cbramod_v3_rbf",
+                "joint_5fm_v3_rbf",
                 "reve_delta_rf",
                 "eegpt_delta_rf",
             )
@@ -854,13 +887,16 @@ def main() -> None:
                     "eegnet_ens_stress",
                     "eeg_conformer_ens_stress",
                     "reve_mt_frozen_rank_ens_stress_va",
-                    "joint_5fm_p5_dual_lin",
-                    "joint_5fm_p5_dual_rbf",
-                    "reve_p5_dual_lin",
-                    "reve_p5_dual_rbf",
-                    "eegpt_p5_dual_lin",
-                    "eegpt_p5_dual_rbf",
-                    "cbramod_p5_dual_lin",
+                    "joint_5fm_v3_lin",
+                    "joint_5fm_v3_rbf",
+                    "reve_cs10_lin",
+                    "reve_cs10_rbf",
+                    "reve_p5_lin",
+                    "reve_p5_rbf",
+                    "eegpt_v3_lin",
+                    "eegpt_v3_rbf",
+                    "cbramod_v3_lin",
+                    "cbramod_v3_rbf",
                     "reve_delta_rank128",
                     "eegpt_delta_rank128",
                     "eda_rich_multitask",
@@ -868,6 +904,7 @@ def main() -> None:
                     "body_rich_multitask",
                     "body_rich_rbf_krr",
                     "xmodal_multitask",
+                    "xmodal_rank",
                     "xmodal_rbf_krr",
                     "tab_284_rank",
                     "tab_284_prior_emo_risk",
