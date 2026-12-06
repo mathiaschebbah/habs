@@ -1,38 +1,45 @@
-# HABS Team 12 · Distress decoding and raw cardiac forecasting
+# Can physiological sensors detect acute stress over 10 seconds?
 
-Mathias Chebbah, Aurélien Saint-Grégoire and Ashley Russo. Université Paris-Saclay × HABS Neuro-AI Hackathon, Multimodal AI track. Mentor: Andrew Jeyathasan.
+**Team 12 — Université Paris-Saclay × HABS Neuro-AI Hackathon**  
+Mathias Chebbah, Aurélien Saint-Grégoire, Ashley Russo · Mentor: Andrew Jeyathasan
 
-The publication revision studies 22,974 emotional-video trials from 314 participant IDs. It separates ranking self-reported distress from forecasting heart-rate change. A single person could receive several IDs across cohorts.
+**Paper:** [paper/submission_paper.pdf](paper/submission_paper.pdf) ([LaTeX source](paper/submission_paper.tex))
 
-| Manuscript | English | Français |
-| --- | --- | --- |
-| Main article | [Paper](paper/submission_paper.pdf) | [Article](paper/submission_paper_fr.pdf) |
-| Secondary analyses | [Supplement](paper/supplement.pdf) | [Annexe](paper/supplement_fr.pdf) |
+## Key findings (strict causal `[-3, 10) s` window, unseen people × unseen videos)
 
-## Findings
+- **10-second organ sequence:** Cortical delta rise and occipital alpha drop occur in `< 1 s`, heart rate slows (vagal braking, `~5 ms` RR lengthening) and breathing dampens in `1–3 s`, and skin conductance (EDA) climbs late in `4–10 s`. Short-term HRV (`RMSSD`), PR, QRS, T-wave, and rate-adjusted QTc stay flat.
+- **Emotion overlap & JEPA coupling:** All seven emotions overlap completely in 2D t-SNE (`15.0%` 15-NN purity vs `14.3%` chance) and in 12-pair multimodal JEPA latent space (Linear CKA `p = 0.11–0.79`, ARI `<= 0.002`). One coupling shift replicates on 62 unseen subjects: acute fear strengthens `{EEG, ECG, breathing} -> EDA` coupling (`+0.046` to `+0.050` vs neutral).
+- **Tabular vs multimodal deep learning:** On the 284 engineered tabular features alone, tightly regularized `Ridge` leads (`0.566` within-person ROC-AUC, Macro-F1 `0.54`), while full-weight fine-tuning of EEG foundation models (`13M` params, `0.520–0.555`) or large raw peripheral encoders (`0.525–0.541`) overfits. Combining full-rank frozen EEG foundation probes (`0.588`), compact raw-EEG/multimodal CNNs (`0.573` / `0.564`), causal Riemannian geometry (`0.563`), and peripheral physiology by equal-weight late z-averaging reaches **`0.606 [0.591, 0.621]`** (Macro-F1 `0.56`, paired gain **`+0.040`** over `Ridge`), replicated on locked unseen-person (`0.587`, `+0.025`) and unseen-video (`0.667`, `+0.035`) holdouts (`test_new_both`: `0.554`, `n = 30`).
+- **Clinical horizon:** Averaging over 1–2 minutes lifts discrimination to `0.68–0.70`, and the clean emotional-stress profile provides a control for isolating pure physical nociception in pediatric monitoring.
 
-- For multimodal Ridge, the paired R4 minus R1 within-ID AUC contrast was −0.0072 [−0.0138, −0.0003] at equal training size and −0.0153 [−0.0226, −0.0087] with full training pools on the same test cells. REVE logistic regression changed by +0.0258 [+0.0137, +0.0382] under the matched design, but +0.0004 [−0.0088, +0.0104] when both trials in an AUC pair had to share the same fitted model. On that same sensitivity measure the multimodal Ridge contrast was −0.0129 [−0.0214, −0.0047].
-- Removing the 164 explicit post-clip features changed the multimodal Ridge AUC from 0.5694 to 0.5655. The paired gain from retaining these features was +0.0039 [−0.0042, +0.0129]. A linear session-index predictor scored 0.5009 [0.4822, 0.5203].
-- On 10,031 common trials from 205 IDs (203 evaluable for within-ID metrics), the raw EEG model after ECG regression reduced RMSE by 0.1085 bpm [0.0476, 0.1971] versus enriched linear Ridge, but by only 0.0139 bpm [−0.0084, 0.0370] versus the best body-only model, boosted trees. The linear enrichment itself worsened baseline RMSE. Held-out median absolute scalp ECG–EEG coupling did not decrease (0.1276 → 0.1311). A cortical origin is unresolved.
+## Repository layout
 
-## Reproduce the artifacts
+```text
+paper/
+  submission_paper.tex          # English manuscript
+  submission_paper.pdf          # Compiled PDF
+  figures/fig1..fig5_*.pdf      # The 5 paper figures
+results/                        # 7 verified public aggregate JSON files backing Figs 1, 3, 4, 5
+scripts/build_figures.py        # Regenerates Figs 1, 3, 4, 5 deterministically from results/*.json
+src/habs_stress/                # Core zero-leakage splits, CV protocol, and feature helpers
+experiments/                    # 6 final experiment pipelines (tabular, raw GPU, 6-family stack, FT, JEPA)
+tests/test_reproduce.py         # Protocol, aggregate integrity, and figure reproduction tests
+```
 
-The source table for each finding, its population, its code revision and workflow are documented in the [Study 11 protocol](docs/study11_protocol.md) and [provenance manifest](results/study11/provenance.json). Publication-safe aggregates are versioned; the repository does not contain private trial matrices.
+## Reproduce figures, tests, and PDF
 
 ```sh
-python -m venv .venv
-source .venv/bin/activate
+python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 pip install --no-deps -e .
-python scripts/study11_tables.py
-python scripts/study11_figures.py
+python scripts/build_figures.py
 pytest -q
 ```
 
-Use Python 3.12+ and a LaTeX installation with Latin Modern, microtype, booktabs, graphicx and hyperref. In `paper/`, compile each of `submission_paper.tex`, `submission_paper_fr.tex`, `supplement.tex`, and `supplement_fr.tex` twice with `pdflatex`.
+To recompile the PDF (requires `pdflatex` with `lmodern`, `microtype`, `booktabs`, `hyperref`):
 
-The experimental workflows use the team's authorized HABS GitHub identity and private data storage. The GPU job reads CURATED EEG. Its private outputs stay in team storage; the scoring job exports aggregate results. Reproduction from the original human recordings requires access granted by HABS. [Dataset and access conditions](https://huggingface.co/datasets/HABSteam/multimodal-eeg-emotion)
+```sh
+cd paper && pdflatex submission_paper.tex && pdflatex submission_paper.tex
+```
 
-## Historical material
-
-The [team synthesis](docs/SYNTHESE_EQUIPE12.md) and [notebook](notebooks/results_walkthrough.ipynb) document studies 01–10. `python scripts/reproduce.py` regenerates their four original graphics and summaries. The production analysis sources for those studies are preserved at commit `501d24b`. The pre-Study-11 paper is available at [abd9d69](https://github.com/mathiaschebbah/habs/tree/abd9d6970ed79825d72eec780d349b180cd3b398/paper). The local sample contains resting-state and artefact recordings; `process.py` remains the sample signal-audit entry point.
+Running the raw-signal experiments under `experiments/` requires authorized access to the HABS recordings ([dataset access](https://huggingface.co/datasets/HABSteam/multimodal-eeg-emotion)). Private subject-level tables are not stored in this repository.

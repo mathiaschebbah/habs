@@ -5,9 +5,9 @@ on:
     paths:
       - "src/**"
       - "scripts/**"
+      - "experiments/**"
       - "tests/**"
       - "results/**"
-      - "process.py"
       - "pyproject.toml"
       - "requirements.txt"
       - ".github/workflows/check.yml"
@@ -29,5 +29,5 @@ jobs:
           cache: pip
       - run: pip install --quiet ruff setuptools -r requirements.txt
       - run: pip install --quiet --no-deps --no-build-isolation -e .
-      - run: ruff check src scripts tests process.py
+      - run: ruff check src scripts experiments tests
       - run: pytest -q
