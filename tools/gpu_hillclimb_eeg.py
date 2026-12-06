@@ -141,6 +141,7 @@ def _evaluate_score(
             thr = _best_macro_f1_threshold(y[tr_m], scores[tr_m])
             pred_cal[ev_m] = (scores[ev_m] >= thr).astype(int)
     valid = np.isfinite(scores)
+    res["within_id_auc"] = res["stress"]["auc"]
     res["same_fit"] = _same_fit_within_id_auc(dev_df, scores)
     res["macro_f1_calibrated"] = round(
         float(f1_score(y[valid], pred_cal[valid], average="macro", zero_division=0)), 4
