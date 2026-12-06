@@ -1016,7 +1016,7 @@ def run_reve_continued_jepa(
         trainable_layers=True,
         multimodal=True,
         periph_init_by_fold=adapted_periph_by_fold if cross_modal else None,
-        epochs=12,
+        epochs=9,
         lr_top=4e-5,
         lr_head=6e-4,
         ref_pp=ref_pp,
@@ -1506,7 +1506,7 @@ def process(data_dir: Path, out_dir: Path) -> None:
     torch.cuda.empty_cache()
 
     # 5. Continued SSL Pretraining from REVE-base weights (EEG-only DAPT-JEPA)
-    print("=== 5/7: reve_dapt_jepa_eeg ===", flush=True)
+    print("=== 5/6: reve_dapt_jepa_eeg ===", flush=True)
     report["models"]["reve_dapt_jepa_eeg"] = run_reve_continued_jepa(
         "reve_dapt_jepa_eeg",
         dev_df,
@@ -1524,12 +1524,12 @@ def process(data_dir: Path, out_dir: Path) -> None:
         device,
         cross_modal=False,
         ref_pp=ref_pp,
-        ssl_epochs=18,
+        ssl_epochs=9,
     )
     _ckpt()
 
     # 6. Foundation-Initialized Cross-Modal Multimodal JEPA Pretraining (REVE + ECG/EDA/Resp)
-    print("=== 6/7: reve_crossmodal_jepa ===", flush=True)
+    print("=== 6/6: reve_crossmodal_jepa ===", flush=True)
     report["models"]["reve_crossmodal_jepa"] = run_reve_continued_jepa(
         "reve_crossmodal_jepa",
         dev_df,
@@ -1547,25 +1547,8 @@ def process(data_dir: Path, out_dir: Path) -> None:
         device,
         cross_modal=True,
         ref_pp=ref_pp,
-        ssl_epochs=18,
+        ssl_epochs=9,
     )
     _ckpt()
 
-    # Free REVE caches before EEGPT
-    del h16_early, h16_late, h16_full, rest_h16_a, rest_h16_b, rest_body_gpu
-    gc.collect()
-    torch.cuda.empty_cache()
-
-    # 7. Second foundation model: EEGPT (frozen, full-weight top-50% FT EEG, & FT MM)
-    print("=== 7/7: eegpt_suite ===", flush=True)
-    report["models"]["eegpt_suite"] = run_eegpt_suite(
-        dev_df,
-        data["eeg"],
-        data["eeg_scale"],
-        body_gpu,
-        device,
-        ref_pp,
-        t_all,
-    )
-    _ckpt()
     print(f"GPU Job A COMPLETE in {report['total_elapsed_seconds']}s!", flush=True)
