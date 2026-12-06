@@ -50,10 +50,8 @@ from habs_stress.pub_revision import (
     stress_label,
 )
 from tools.hillclimb_cpu_r1 import (
+    _fit_target_model,
     build_rich_intraclip_blocks,
-    fit_predict_rank_linear,
-    fit_predict_ridge_multitask,
-    fit_predict_ridge_va,
 )
 
 MAJOR_EMOTIONS = ("fear", "disgust", "anger", "sadness", "joy", "relaxation", "neutral")
@@ -398,12 +396,8 @@ def run_r4_zstd_model(
     tf = dev_df["theme_fold"].to_numpy(int)
 
     def _fit_one(x_tr: np.ndarray, df_tr: pd.DataFrame, x_ev: np.ndarray, cfg: dict[str, Any]) -> np.ndarray:
-        if model_kind == "ridge_va":
-            return fit_predict_ridge_va(x_tr, df_tr, x_ev, alpha=cfg["alpha"])
-        if model_kind == "ridge_multitask":
-            return fit_predict_ridge_multitask(x_tr, df_tr, x_ev, alpha=cfg["alpha"])
-        if model_kind == "rank_linear":
-            return fit_predict_rank_linear(x_tr, df_tr, x_ev, reg_c=cfg["C"])
+        if model_kind in ("ridge_va", "ridge_multitask", "rank_linear"):
+            return _fit_target_model(model_kind, cfg, x_tr, df_tr, stress_label(df_tr).to_numpy(int), x_ev)
         if model_kind == "prior_emotion_risk":
             return _fit_predict_prior_emotion_risk(x_tr, df_tr, x_ev, cfg)
         if model_kind == "hgb_va":

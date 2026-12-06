@@ -42,6 +42,7 @@ jobs:
       - run: python tools/fetch_trial_table.py
       - name: Run CPU Hill-Climb Round 2
         run: |
+          set -o pipefail
           mkdir -p out_hc2
           PYTHONPATH=. python tools/hillclimb_cpu_r2.py --data "$TRIAL_DATA" --out out_hc2 2>&1 | tee out_hc2/hillclimb_cpu_r2.log
       - uses: actions/upload-artifact@v4
