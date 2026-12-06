@@ -13,14 +13,22 @@ from habs_stress.protocol import assign_splits
 
 
 def main(destination: Path) -> None:
-    """Download trials.parquet and attach canonical Study-08/09/11 splits + emotion labels."""
+    """Download trials.parquet + timecourse.parquet and attach canonical splits + emotion labels."""
     team = os.environ["HABS_KEY"]
     container = BlobStore(os.environ["HABS_STORAGE"]).service.get_container_client(team)
-    local = Path(os.environ["RUNNER_TEMP"]) / "trials.parquet"
-    blob = container.get_blob_client(f"out/{team}--20261119T195319-d95b8d/features/trials.parquet")
-    with local.open("wb") as f:
-        blob.download_blob().readinto(f)
-    base = pd.read_parquet(local)
+    tmp = Path(os.environ["RUNNER_TEMP"])
+    for suffix, name in (
+        ("20261119T195319-d95b8d", "trials"),
+        ("20261119T230123-4e5f45", "timecourse"),
+    ):
+        local = tmp / f"{name}.parquet"
+        blob = container.get_blob_client(f"out/{team}--{suffix}/features/{name}.parquet")
+        with local.open("wb") as f:
+            blob.download_blob().readinto(f)
+    base = pd.read_parquet(tmp / "trials.parquet")
+    tc = pd.read_parquet(tmp / "timecourse.parquet")
+    tc_cols = [c for c in ("trial_id", "self_reported_emotion_1", "final_emotion_label") if c in tc.columns]
+    base = base.merge(tc[tc_cols], on="trial_id", how="left", validate="1:1")
     keep = [
         c
         for c in (
@@ -37,12 +45,15 @@ def main(destination: Path) -> None:
             "rating_valence",
             "rating_arousal",
             "self_reported_emotion_1",
+            "final_emotion_label",
         )
         if c in base.columns
     ]
     table = assign_splits(base[keep])
     if "start_marker" not in table.columns:
         raise ValueError("trials.parquet must contain start_marker for physical_id matching")
+    if "self_reported_emotion_1" not in table.columns:
+        raise ValueError("timecourse.parquet must contain self_reported_emotion_1")
     dev = table.loc[table["split"] == "dev"]
     if (len(dev), dev["participant_id"].nunique(), dev["theme"].nunique()) != (12693, 228, 66):
         raise ValueError(
