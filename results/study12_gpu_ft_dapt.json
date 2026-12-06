@@ -1,0 +1,2645 @@
+{
+  "study": "study12_gpu_foundation_ft_and_dapt_jepa",
+  "window_policy": "strict_causal_[-3,10)s_only",
+  "reve_ft_dapt_run_id": 47675582574,
+  "eegpt_ft_run_id": 47671549701,
+  "reve_suite": {
+    "study": "12_gpu_multimodal_ft_and_dapt",
+    "gpu_name": "NVIDIA H100 NVL",
+    "n_dev_trials": 12693,
+    "n_dev_people": 228,
+    "n_dev_themes": 66,
+    "n_dev_resting_windows": 2268,
+    "window_policy": "strictly_intra_clip_0_10s_and_pre_ref_m3_0s_zero_post_clip",
+    "load_seconds": 134.6,
+    "models": {
+      "reve_frozen_eeg_head": {
+        "stress_direct": {
+          "stress": {
+            "auc": 0.563,
+            "ci95": [
+              0.5467,
+              0.5796
+            ],
+            "people": 208
+          },
+          "strict": {
+            "auc": 0.5723,
+            "ci95": [
+              0.5521,
+              0.5921
+            ],
+            "people": 172
+          },
+          "vs_excitement": {
+            "auc": 0.5552,
+            "ci95": [
+              0.5351,
+              0.5765
+            ],
+            "people": 195
+          },
+          "vs_calm_negative": {
+            "auc": 0.5543,
+            "ci95": [
+              0.526,
+              0.583
+            ],
+            "people": 125
+          },
+          "vs_relaxed": {
+            "auc": 0.5845,
+            "ci95": [
+              0.5599,
+              0.6097
+            ],
+            "people": 173
+          },
+          "same_video": {
+            "auc_weighted": 0.5373,
+            "ci95_weighted": [
+              0.5191,
+              0.5551
+            ],
+            "auc_unweighted": 0.5249,
+            "ci95_unweighted": [
+              0.5072,
+              0.5418
+            ],
+            "videos": 117,
+            "pairs": 118663
+          },
+          "same_video_vs_calm": {
+            "auc_weighted": 0.4913,
+            "ci95_weighted": [
+              0.4584,
+              0.5361
+            ],
+            "auc_unweighted": 0.5081,
+            "ci95_unweighted": [
+              0.4527,
+              0.5588
+            ],
+            "videos": 37,
+            "pairs": 4250
+          },
+          "pooled_auc": 0.5493,
+          "average_precision": 0.3164,
+          "n_trials": 12693,
+          "macro_f1_calibrated": 0.5262,
+          "balanced_accuracy": 0.5265
+        },
+        "stress_va": {
+          "stress": {
+            "auc": 0.5204,
+            "ci95": [
+              0.5033,
+              0.5379
+            ],
+            "people": 208
+          },
+          "strict": {
+            "auc": 0.5241,
+            "ci95": [
+              0.5034,
+              0.5461
+            ],
+            "people": 172
+          },
+          "vs_excitement": {
+            "auc": 0.5538,
+            "ci95": [
+              0.531,
+              0.5766
+            ],
+            "people": 195
+          },
+          "vs_calm_negative": {
+            "auc": 0.5295,
+            "ci95": [
+              0.4992,
+              0.5588
+            ],
+            "people": 125
+          },
+          "vs_relaxed": {
+            "auc": 0.494,
+            "ci95": [
+              0.4683,
+              0.5196
+            ],
+            "people": 173
+          },
+          "same_video": {
+            "auc_weighted": 0.5367,
+            "ci95_weighted": [
+              0.5146,
+              0.556
+            ],
+            "auc_unweighted": 0.5295,
+            "ci95_unweighted": [
+              0.5082,
+              0.5493
+            ],
+            "videos": 117,
+            "pairs": 118663
+          },
+          "same_video_vs_calm": {
+            "auc_weighted": 0.5205,
+            "ci95_weighted": [
+              0.4686,
+              0.5741
+            ],
+            "auc_unweighted": 0.536,
+            "ci95_unweighted": [
+              0.4877,
+              0.5838
+            ],
+            "videos": 37,
+            "pairs": 4250
+          },
+          "pooled_auc": 0.519,
+          "average_precision": 0.2857,
+          "n_trials": 12693,
+          "macro_f1_calibrated": 0.4933,
+          "balanced_accuracy": 0.4951
+        },
+        "affect": {
+          "valence": {
+            "within_person_rho": 0.0137,
+            "rho_ci95": [
+              -0.008,
+              0.0367
+            ],
+            "rho_people": 228,
+            "within_person_auc": 0.5065,
+            "auc_ci95": [
+              0.4927,
+              0.5204
+            ],
+            "auc_people": 228,
+            "pooled_gt5_auc": 0.5022
+          },
+          "arousal": {
+            "within_person_rho": 0.0516,
+            "rho_ci95": [
+              0.0255,
+              0.0772
+            ],
+            "rho_people": 228,
+            "within_person_auc": 0.5268,
+            "auc_ci95": [
+              0.5095,
+              0.545
+            ],
+            "auc_people": 218,
+            "pooled_gt5_auc": 0.5232
+          },
+          "mean_rho": 0.0326
+        },
+        "n_trainable_params": 135171,
+        "trainable_backbone": false,
+        "multimodal": false,
+        "gpu_seconds": 20.84,
+        "peak_vram_gb": 34.01
+      },
+      "reve_frozen_mm_encoders": {
+        "stress_direct": {
+          "stress": {
+            "auc": 0.5213,
+            "ci95": [
+              0.5056,
+              0.5361
+            ],
+            "people": 208
+          },
+          "strict": {
+            "auc": 0.5268,
+            "ci95": [
+              0.5066,
+              0.5462
+            ],
+            "people": 172
+          },
+          "vs_excitement": {
+            "auc": 0.5274,
+            "ci95": [
+              0.5057,
+              0.5489
+            ],
+            "people": 195
+          },
+          "vs_calm_negative": {
+            "auc": 0.5131,
+            "ci95": [
+              0.4847,
+              0.5419
+            ],
+            "people": 125
+          },
+          "vs_relaxed": {
+            "auc": 0.5243,
+            "ci95": [
+              0.5032,
+              0.5477
+            ],
+            "people": 173
+          },
+          "same_video": {
+            "auc_weighted": 0.5036,
+            "ci95_weighted": [
+              0.4902,
+              0.518
+            ],
+            "auc_unweighted": 0.5023,
+            "ci95_unweighted": [
+              0.4872,
+              0.5178
+            ],
+            "videos": 117,
+            "pairs": 118663
+          },
+          "same_video_vs_calm": {
+            "auc_weighted": 0.4834,
+            "ci95_weighted": [
+              0.432,
+              0.5371
+            ],
+            "auc_unweighted": 0.5033,
+            "ci95_unweighted": [
+              0.4534,
+              0.5509
+            ],
+            "videos": 37,
+            "pairs": 4250
+          },
+          "pooled_auc": 0.5167,
+          "average_precision": 0.2968,
+          "n_trials": 12693,
+          "macro_f1_calibrated": 0.5075,
+          "balanced_accuracy": 0.5093
+        },
+        "stress_va": {
+          "stress": {
+            "auc": 0.5248,
+            "ci95": [
+              0.5099,
+              0.5396
+            ],
+            "people": 208
+          },
+          "strict": {
+            "auc": 0.5251,
+            "ci95": [
+              0.5061,
+              0.5428
+            ],
+            "people": 172
+          },
+          "vs_excitement": {
+            "auc": 0.5085,
+            "ci95": [
+              0.4906,
+              0.5285
+            ],
+            "people": 195
+          },
+          "vs_calm_negative": {
+            "auc": 0.5264,
+            "ci95": [
+              0.5016,
+              0.5523
+            ],
+            "people": 125
+          },
+          "vs_relaxed": {
+            "auc": 0.5317,
+            "ci95": [
+              0.5116,
+              0.5523
+            ],
+            "people": 173
+          },
+          "same_video": {
+            "auc_weighted": 0.5089,
+            "ci95_weighted": [
+              0.4897,
+              0.5275
+            ],
+            "auc_unweighted": 0.5067,
+            "ci95_unweighted": [
+              0.488,
+              0.525
+            ],
+            "videos": 117,
+            "pairs": 118663
+          },
+          "same_video_vs_calm": {
+            "auc_weighted": 0.4779,
+            "ci95_weighted": [
+              0.408,
+              0.5415
+            ],
+            "auc_unweighted": 0.4661,
+            "ci95_unweighted": [
+              0.4137,
+              0.5173
+            ],
+            "videos": 37,
+            "pairs": 4250
+          },
+          "pooled_auc": 0.5236,
+          "average_precision": 0.2999,
+          "n_trials": 12693,
+          "macro_f1_calibrated": 0.5215,
+          "balanced_accuracy": 0.5212
+        },
+        "affect": {
+          "valence": {
+            "within_person_rho": 0.0303,
+            "rho_ci95": [
+              0.008,
+              0.0525
+            ],
+            "rho_people": 228,
+            "within_person_auc": 0.5094,
+            "auc_ci95": [
+              0.4958,
+              0.5226
+            ],
+            "auc_people": 228,
+            "pooled_gt5_auc": 0.5082
+          },
+          "arousal": {
+            "within_person_rho": 0.0636,
+            "rho_ci95": [
+              0.0438,
+              0.084
+            ],
+            "rho_people": 228,
+            "within_person_auc": 0.541,
+            "auc_ci95": [
+              0.5273,
+              0.5556
+            ],
+            "auc_people": 218,
+            "pooled_gt5_auc": 0.5307
+          },
+          "mean_rho": 0.047
+        },
+        "paired_va_vs_reve_frozen": {
+          "gain": 0.0044,
+          "ci95": [
+            -0.0176,
+            0.0268
+          ],
+          "n": 208
+        },
+        "paired_direct_vs_reve_frozen": {
+          "gain": 0.0008,
+          "ci95": [
+            -0.0183,
+            0.0207
+          ],
+          "n": 208
+        },
+        "n_trainable_params": 774020,
+        "trainable_backbone": false,
+        "multimodal": true,
+        "gpu_seconds": 92.94,
+        "peak_vram_gb": 34.05
+      },
+      "reve_ft_top4_eeg": {
+        "stress_direct": {
+          "stress": {
+            "auc": 0.5541,
+            "ci95": [
+              0.5369,
+              0.5707
+            ],
+            "people": 208
+          },
+          "strict": {
+            "auc": 0.562,
+            "ci95": [
+              0.5414,
+              0.5816
+            ],
+            "people": 172
+          },
+          "vs_excitement": {
+            "auc": 0.5439,
+            "ci95": [
+              0.5218,
+              0.5651
+            ],
+            "people": 195
+          },
+          "vs_calm_negative": {
+            "auc": 0.5399,
+            "ci95": [
+              0.5111,
+              0.5712
+            ],
+            "people": 125
+          },
+          "vs_relaxed": {
+            "auc": 0.5579,
+            "ci95": [
+              0.5327,
+              0.5833
+            ],
+            "people": 173
+          },
+          "same_video": {
+            "auc_weighted": 0.5353,
+            "ci95_weighted": [
+              0.5161,
+              0.5529
+            ],
+            "auc_unweighted": 0.5225,
+            "ci95_unweighted": [
+              0.5043,
+              0.5406
+            ],
+            "videos": 117,
+            "pairs": 118663
+          },
+          "same_video_vs_calm": {
+            "auc_weighted": 0.5307,
+            "ci95_weighted": [
+              0.4775,
+              0.5944
+            ],
+            "auc_unweighted": 0.5375,
+            "ci95_unweighted": [
+              0.4824,
+              0.5921
+            ],
+            "videos": 37,
+            "pairs": 4250
+          },
+          "pooled_auc": 0.5471,
+          "average_precision": 0.3043,
+          "n_trials": 12693,
+          "macro_f1_calibrated": 0.5259,
+          "balanced_accuracy": 0.5289
+        },
+        "stress_va": {
+          "stress": {
+            "auc": 0.5294,
+            "ci95": [
+              0.5133,
+              0.5448
+            ],
+            "people": 208
+          },
+          "strict": {
+            "auc": 0.5309,
+            "ci95": [
+              0.5128,
+              0.5495
+            ],
+            "people": 172
+          },
+          "vs_excitement": {
+            "auc": 0.5276,
+            "ci95": [
+              0.5052,
+              0.5495
+            ],
+            "people": 195
+          },
+          "vs_calm_negative": {
+            "auc": 0.5268,
+            "ci95": [
+              0.4983,
+              0.5556
+            ],
+            "people": 125
+          },
+          "vs_relaxed": {
+            "auc": 0.5232,
+            "ci95": [
+              0.4987,
+              0.5476
+            ],
+            "people": 173
+          },
+          "same_video": {
+            "auc_weighted": 0.5295,
+            "ci95_weighted": [
+              0.514,
+              0.545
+            ],
+            "auc_unweighted": 0.5316,
+            "ci95_unweighted": [
+              0.5116,
+              0.551
+            ],
+            "videos": 117,
+            "pairs": 118663
+          },
+          "same_video_vs_calm": {
+            "auc_weighted": 0.5209,
+            "ci95_weighted": [
+              0.4645,
+              0.5879
+            ],
+            "auc_unweighted": 0.5391,
+            "ci95_unweighted": [
+              0.478,
+              0.5996
+            ],
+            "videos": 37,
+            "pairs": 4250
+          },
+          "pooled_auc": 0.526,
+          "average_precision": 0.297,
+          "n_trials": 12693,
+          "macro_f1_calibrated": 0.5131,
+          "balanced_accuracy": 0.5177
+        },
+        "affect": {
+          "valence": {
+            "within_person_rho": 0.0265,
+            "rho_ci95": [
+              0.0031,
+              0.0505
+            ],
+            "rho_people": 228,
+            "within_person_auc": 0.5123,
+            "auc_ci95": [
+              0.4981,
+              0.5265
+            ],
+            "auc_people": 228,
+            "pooled_gt5_auc": 0.5011
+          },
+          "arousal": {
+            "within_person_rho": 0.0473,
+            "rho_ci95": [
+              0.0229,
+              0.0717
+            ],
+            "rho_people": 228,
+            "within_person_auc": 0.5236,
+            "auc_ci95": [
+              0.5072,
+              0.5382
+            ],
+            "auc_people": 218,
+            "pooled_gt5_auc": 0.5165
+          },
+          "mean_rho": 0.0369
+        },
+        "paired_va_vs_reve_frozen": {
+          "gain": 0.009,
+          "ci95": [
+            -0.0078,
+            0.0249
+          ],
+          "n": 208
+        },
+        "paired_direct_vs_reve_frozen": {
+          "gain": 0.0336,
+          "ci95": [
+            0.0149,
+            0.0515
+          ],
+          "n": 208
+        },
+        "n_trainable_params": 12695555,
+        "trainable_backbone": true,
+        "multimodal": false,
+        "gpu_seconds": 295.44,
+        "peak_vram_gb": 38.16
+      },
+      "reve_ft_top4_mm_encoders": {
+        "stress_direct": {
+          "stress": {
+            "auc": 0.5199,
+            "ci95": [
+              0.503,
+              0.5359
+            ],
+            "people": 208
+          },
+          "strict": {
+            "auc": 0.5257,
+            "ci95": [
+              0.5057,
+              0.5451
+            ],
+            "people": 172
+          },
+          "vs_excitement": {
+            "auc": 0.5295,
+            "ci95": [
+              0.5092,
+              0.5502
+            ],
+            "people": 195
+          },
+          "vs_calm_negative": {
+            "auc": 0.5056,
+            "ci95": [
+              0.4778,
+              0.5326
+            ],
+            "people": 125
+          },
+          "vs_relaxed": {
+            "auc": 0.5248,
+            "ci95": [
+              0.5026,
+              0.5475
+            ],
+            "people": 173
+          },
+          "same_video": {
+            "auc_weighted": 0.5151,
+            "ci95_weighted": [
+              0.5019,
+              0.5287
+            ],
+            "auc_unweighted": 0.5131,
+            "ci95_unweighted": [
+              0.4953,
+              0.5307
+            ],
+            "videos": 117,
+            "pairs": 118663
+          },
+          "same_video_vs_calm": {
+            "auc_weighted": 0.4865,
+            "ci95_weighted": [
+              0.4289,
+              0.5561
+            ],
+            "auc_unweighted": 0.5175,
+            "ci95_unweighted": [
+              0.4545,
+              0.5815
+            ],
+            "videos": 37,
+            "pairs": 4250
+          },
+          "pooled_auc": 0.5217,
+          "average_precision": 0.2893,
+          "n_trials": 12693,
+          "macro_f1_calibrated": 0.5085,
+          "balanced_accuracy": 0.5085
+        },
+        "stress_va": {
+          "stress": {
+            "auc": 0.5301,
+            "ci95": [
+              0.5161,
+              0.544
+            ],
+            "people": 208
+          },
+          "strict": {
+            "auc": 0.5316,
+            "ci95": [
+              0.5118,
+              0.5506
+            ],
+            "people": 172
+          },
+          "vs_excitement": {
+            "auc": 0.5362,
+            "ci95": [
+              0.5188,
+              0.5538
+            ],
+            "people": 195
+          },
+          "vs_calm_negative": {
+            "auc": 0.5334,
+            "ci95": [
+              0.5053,
+              0.56
+            ],
+            "people": 125
+          },
+          "vs_relaxed": {
+            "auc": 0.5427,
+            "ci95": [
+              0.5218,
+              0.5623
+            ],
+            "people": 173
+          },
+          "same_video": {
+            "auc_weighted": 0.5184,
+            "ci95_weighted": [
+              0.5039,
+              0.5323
+            ],
+            "auc_unweighted": 0.5264,
+            "ci95_unweighted": [
+              0.5086,
+              0.544
+            ],
+            "videos": 117,
+            "pairs": 118663
+          },
+          "same_video_vs_calm": {
+            "auc_weighted": 0.4925,
+            "ci95_weighted": [
+              0.4317,
+              0.557
+            ],
+            "auc_unweighted": 0.5207,
+            "ci95_unweighted": [
+              0.4569,
+              0.5831
+            ],
+            "videos": 37,
+            "pairs": 4250
+          },
+          "pooled_auc": 0.5306,
+          "average_precision": 0.3085,
+          "n_trials": 12693,
+          "macro_f1_calibrated": 0.5249,
+          "balanced_accuracy": 0.5275
+        },
+        "affect": {
+          "valence": {
+            "within_person_rho": 0.0408,
+            "rho_ci95": [
+              0.0179,
+              0.0639
+            ],
+            "rho_people": 228,
+            "within_person_auc": 0.521,
+            "auc_ci95": [
+              0.5073,
+              0.5343
+            ],
+            "auc_people": 228,
+            "pooled_gt5_auc": 0.5206
+          },
+          "arousal": {
+            "within_person_rho": 0.0117,
+            "rho_ci95": [
+              -0.0105,
+              0.0334
+            ],
+            "rho_people": 228,
+            "within_person_auc": 0.5107,
+            "auc_ci95": [
+              0.495,
+              0.5266
+            ],
+            "auc_people": 218,
+            "pooled_gt5_auc": 0.508
+          },
+          "mean_rho": 0.0263
+        },
+        "paired_va_vs_reve_frozen": {
+          "gain": 0.0097,
+          "ci95": [
+            -0.0129,
+            0.0315
+          ],
+          "n": 208
+        },
+        "paired_direct_vs_reve_frozen": {
+          "gain": -0.0005,
+          "ci95": [
+            -0.0217,
+            0.0198
+          ],
+          "n": 208
+        },
+        "n_trainable_params": 13334404,
+        "trainable_backbone": true,
+        "multimodal": true,
+        "gpu_seconds": 320.96,
+        "peak_vram_gb": 38.17
+      },
+      "reve_dapt_jepa_eeg": {
+        "ssl_seconds": 382.2,
+        "ssl_fold_stats": [
+          {
+            "fold": [
+              0,
+              0
+            ],
+            "n_rest_windows": 1644,
+            "loss_start": 0.2482,
+            "loss_end": 0.2572,
+            "erank": 28.36
+          },
+          {
+            "fold": [
+              0,
+              1
+            ],
+            "n_rest_windows": 1644,
+            "loss_start": 0.2475,
+            "loss_end": 0.2646,
+            "erank": 6.62
+          },
+          {
+            "fold": [
+              0,
+              2
+            ],
+            "n_rest_windows": 1644,
+            "loss_start": 0.2439,
+            "loss_end": 0.2623,
+            "erank": 31.61
+          },
+          {
+            "fold": [
+              1,
+              0
+            ],
+            "n_rest_windows": 1494,
+            "loss_start": 0.2871,
+            "loss_end": 0.255,
+            "erank": 24.51
+          },
+          {
+            "fold": [
+              1,
+              1
+            ],
+            "n_rest_windows": 1494,
+            "loss_start": 0.2355,
+            "loss_end": 0.2619,
+            "erank": 34.7
+          },
+          {
+            "fold": [
+              1,
+              2
+            ],
+            "n_rest_windows": 1494,
+            "loss_start": 0.2775,
+            "loss_end": 0.2401,
+            "erank": 22.43
+          },
+          {
+            "fold": [
+              2,
+              0
+            ],
+            "n_rest_windows": 1398,
+            "loss_start": 0.2594,
+            "loss_end": 0.2502,
+            "erank": 21.96
+          },
+          {
+            "fold": [
+              2,
+              1
+            ],
+            "n_rest_windows": 1398,
+            "loss_start": 0.2499,
+            "loss_end": 0.2539,
+            "erank": 23.44
+          },
+          {
+            "fold": [
+              2,
+              2
+            ],
+            "n_rest_windows": 1398,
+            "loss_start": 0.2741,
+            "loss_end": 0.2412,
+            "erank": 5.89
+          }
+        ],
+        "frozen_linear_probe": {
+          "stress_direct": {
+            "stress": {
+              "auc": 0.5606,
+              "ci95": [
+                0.5446,
+                0.5761
+              ],
+              "people": 208
+            },
+            "strict": {
+              "auc": 0.5676,
+              "ci95": [
+                0.5488,
+                0.5861
+              ],
+              "people": 172
+            },
+            "vs_excitement": {
+              "auc": 0.5533,
+              "ci95": [
+                0.5322,
+                0.5738
+              ],
+              "people": 195
+            },
+            "vs_calm_negative": {
+              "auc": 0.5639,
+              "ci95": [
+                0.534,
+                0.5932
+              ],
+              "people": 125
+            },
+            "vs_relaxed": {
+              "auc": 0.5777,
+              "ci95": [
+                0.5586,
+                0.5983
+              ],
+              "people": 173
+            },
+            "same_video": {
+              "auc_weighted": 0.526,
+              "ci95_weighted": [
+                0.5107,
+                0.5415
+              ],
+              "auc_unweighted": 0.5245,
+              "ci95_unweighted": [
+                0.5035,
+                0.5453
+              ],
+              "videos": 117,
+              "pairs": 118663
+            },
+            "same_video_vs_calm": {
+              "auc_weighted": 0.5311,
+              "ci95_weighted": [
+                0.4835,
+                0.5828
+              ],
+              "auc_unweighted": 0.5544,
+              "ci95_unweighted": [
+                0.5002,
+                0.607
+              ],
+              "videos": 37,
+              "pairs": 4250
+            },
+            "pooled_auc": 0.5439,
+            "average_precision": 0.3082,
+            "n_trials": 12693,
+            "macro_f1_calibrated": 0.5305,
+            "balanced_accuracy": 0.5305
+          },
+          "stress_va": {
+            "stress": {
+              "auc": 0.5588,
+              "ci95": [
+                0.5425,
+                0.576
+              ],
+              "people": 208
+            },
+            "strict": {
+              "auc": 0.5718,
+              "ci95": [
+                0.5515,
+                0.5921
+              ],
+              "people": 172
+            },
+            "vs_excitement": {
+              "auc": 0.5501,
+              "ci95": [
+                0.5283,
+                0.5717
+              ],
+              "people": 195
+            },
+            "vs_calm_negative": {
+              "auc": 0.568,
+              "ci95": [
+                0.5391,
+                0.5975
+              ],
+              "people": 125
+            },
+            "vs_relaxed": {
+              "auc": 0.5684,
+              "ci95": [
+                0.5453,
+                0.5915
+              ],
+              "people": 173
+            },
+            "same_video": {
+              "auc_weighted": 0.5376,
+              "ci95_weighted": [
+                0.5182,
+                0.5548
+              ],
+              "auc_unweighted": 0.5429,
+              "ci95_unweighted": [
+                0.5253,
+                0.5602
+              ],
+              "videos": 117,
+              "pairs": 118663
+            },
+            "same_video_vs_calm": {
+              "auc_weighted": 0.5188,
+              "ci95_weighted": [
+                0.4664,
+                0.572
+              ],
+              "auc_unweighted": 0.5707,
+              "ci95_unweighted": [
+                0.5225,
+                0.6246
+              ],
+              "videos": 37,
+              "pairs": 4250
+            },
+            "pooled_auc": 0.5551,
+            "average_precision": 0.3212,
+            "n_trials": 12693,
+            "macro_f1_calibrated": 0.5371,
+            "balanced_accuracy": 0.5371
+          },
+          "affect": {
+            "valence": {
+              "within_person_rho": 0.0707,
+              "rho_ci95": [
+                0.0477,
+                0.0936
+              ],
+              "rho_people": 228,
+              "within_person_auc": 0.5441,
+              "auc_ci95": [
+                0.5299,
+                0.5579
+              ],
+              "auc_people": 228,
+              "pooled_gt5_auc": 0.5403
+            },
+            "arousal": {
+              "within_person_rho": 0.0663,
+              "rho_ci95": [
+                0.0416,
+                0.0903
+              ],
+              "rho_people": 228,
+              "within_person_auc": 0.5437,
+              "auc_ci95": [
+                0.5268,
+                0.561
+              ],
+              "auc_people": 218,
+              "pooled_gt5_auc": 0.5344
+            },
+            "mean_rho": 0.0685
+          },
+          "paired_va_vs_reve_frozen": {
+            "gain": 0.0383,
+            "ci95": [
+              0.0216,
+              0.0555
+            ],
+            "n": 208
+          },
+          "paired_direct_vs_reve_frozen": {
+            "gain": 0.0401,
+            "ci95": [
+              0.0221,
+              0.0581
+            ],
+            "n": 208
+          }
+        },
+        "finetuned_multimodal": {
+          "stress_direct": {
+            "stress": {
+              "auc": 0.5402,
+              "ci95": [
+                0.526,
+                0.5543
+              ],
+              "people": 208
+            },
+            "strict": {
+              "auc": 0.5363,
+              "ci95": [
+                0.5184,
+                0.554
+              ],
+              "people": 172
+            },
+            "vs_excitement": {
+              "auc": 0.5389,
+              "ci95": [
+                0.5192,
+                0.5582
+              ],
+              "people": 195
+            },
+            "vs_calm_negative": {
+              "auc": 0.5268,
+              "ci95": [
+                0.5013,
+                0.552
+              ],
+              "people": 125
+            },
+            "vs_relaxed": {
+              "auc": 0.5439,
+              "ci95": [
+                0.5233,
+                0.564
+              ],
+              "people": 173
+            },
+            "same_video": {
+              "auc_weighted": 0.5056,
+              "ci95_weighted": [
+                0.491,
+                0.5208
+              ],
+              "auc_unweighted": 0.5088,
+              "ci95_unweighted": [
+                0.4899,
+                0.5286
+              ],
+              "videos": 117,
+              "pairs": 118663
+            },
+            "same_video_vs_calm": {
+              "auc_weighted": 0.4916,
+              "ci95_weighted": [
+                0.4498,
+                0.5359
+              ],
+              "auc_unweighted": 0.5234,
+              "ci95_unweighted": [
+                0.4599,
+                0.5853
+              ],
+              "videos": 37,
+              "pairs": 4250
+            },
+            "pooled_auc": 0.522,
+            "average_precision": 0.2929,
+            "n_trials": 12693,
+            "macro_f1_calibrated": 0.5085,
+            "balanced_accuracy": 0.5098
+          },
+          "stress_va": {
+            "stress": {
+              "auc": 0.5417,
+              "ci95": [
+                0.5274,
+                0.5563
+              ],
+              "people": 208
+            },
+            "strict": {
+              "auc": 0.5427,
+              "ci95": [
+                0.5247,
+                0.5611
+              ],
+              "people": 172
+            },
+            "vs_excitement": {
+              "auc": 0.538,
+              "ci95": [
+                0.5191,
+                0.5576
+              ],
+              "people": 195
+            },
+            "vs_calm_negative": {
+              "auc": 0.5382,
+              "ci95": [
+                0.512,
+                0.5642
+              ],
+              "people": 125
+            },
+            "vs_relaxed": {
+              "auc": 0.5506,
+              "ci95": [
+                0.5297,
+                0.571
+              ],
+              "people": 173
+            },
+            "same_video": {
+              "auc_weighted": 0.5109,
+              "ci95_weighted": [
+                0.4983,
+                0.5253
+              ],
+              "auc_unweighted": 0.5151,
+              "ci95_unweighted": [
+                0.4971,
+                0.5333
+              ],
+              "videos": 117,
+              "pairs": 118663
+            },
+            "same_video_vs_calm": {
+              "auc_weighted": 0.5141,
+              "ci95_weighted": [
+                0.4751,
+                0.5599
+              ],
+              "auc_unweighted": 0.561,
+              "ci95_unweighted": [
+                0.5059,
+                0.6195
+              ],
+              "videos": 37,
+              "pairs": 4250
+            },
+            "pooled_auc": 0.5279,
+            "average_precision": 0.2984,
+            "n_trials": 12693,
+            "macro_f1_calibrated": 0.5042,
+            "balanced_accuracy": 0.506
+          },
+          "affect": {
+            "valence": {
+              "within_person_rho": 0.0606,
+              "rho_ci95": [
+                0.0388,
+                0.0814
+              ],
+              "rho_people": 228,
+              "within_person_auc": 0.5347,
+              "auc_ci95": [
+                0.521,
+                0.5483
+              ],
+              "auc_people": 228,
+              "pooled_gt5_auc": 0.5272
+            },
+            "arousal": {
+              "within_person_rho": 0.01,
+              "rho_ci95": [
+                -0.0113,
+                0.032
+              ],
+              "rho_people": 228,
+              "within_person_auc": 0.5027,
+              "auc_ci95": [
+                0.4877,
+                0.518
+              ],
+              "auc_people": 218,
+              "pooled_gt5_auc": 0.4997
+            },
+            "mean_rho": 0.0353
+          },
+          "paired_va_vs_reve_frozen": {
+            "gain": 0.0213,
+            "ci95": [
+              0.0017,
+              0.0421
+            ],
+            "n": 208
+          },
+          "paired_direct_vs_reve_frozen": {
+            "gain": 0.0198,
+            "ci95": [
+              -0.0007,
+              0.0406
+            ],
+            "n": 208
+          },
+          "n_trainable_params": 19614596,
+          "trainable_backbone": true,
+          "multimodal": true,
+          "gpu_seconds": 345.17,
+          "peak_vram_gb": 23.95
+        }
+      },
+      "reve_crossmodal_jepa": {
+        "ssl_seconds": 493.68,
+        "ssl_fold_stats": [
+          {
+            "fold": [
+              0,
+              0
+            ],
+            "n_rest_windows": 1644,
+            "loss_start": 0.2487,
+            "loss_end": 0.2393,
+            "erank": 28.25
+          },
+          {
+            "fold": [
+              0,
+              1
+            ],
+            "n_rest_windows": 1644,
+            "loss_start": 0.2479,
+            "loss_end": 0.2477,
+            "erank": 6.61
+          },
+          {
+            "fold": [
+              0,
+              2
+            ],
+            "n_rest_windows": 1644,
+            "loss_start": 0.2433,
+            "loss_end": 0.243,
+            "erank": 31.6
+          },
+          {
+            "fold": [
+              1,
+              0
+            ],
+            "n_rest_windows": 1494,
+            "loss_start": 0.2866,
+            "loss_end": 0.2387,
+            "erank": 24.43
+          },
+          {
+            "fold": [
+              1,
+              1
+            ],
+            "n_rest_windows": 1494,
+            "loss_start": 0.2339,
+            "loss_end": 0.2451,
+            "erank": 34.63
+          },
+          {
+            "fold": [
+              1,
+              2
+            ],
+            "n_rest_windows": 1494,
+            "loss_start": 0.2755,
+            "loss_end": 0.2243,
+            "erank": 22.46
+          },
+          {
+            "fold": [
+              2,
+              0
+            ],
+            "n_rest_windows": 1398,
+            "loss_start": 0.2575,
+            "loss_end": 0.2355,
+            "erank": 22.0
+          },
+          {
+            "fold": [
+              2,
+              1
+            ],
+            "n_rest_windows": 1398,
+            "loss_start": 0.2477,
+            "loss_end": 0.2372,
+            "erank": 23.41
+          },
+          {
+            "fold": [
+              2,
+              2
+            ],
+            "n_rest_windows": 1398,
+            "loss_start": 0.2728,
+            "loss_end": 0.2242,
+            "erank": 5.91
+          }
+        ],
+        "frozen_linear_probe": {
+          "stress_direct": {
+            "stress": {
+              "auc": 0.5394,
+              "ci95": [
+                0.5252,
+                0.5545
+              ],
+              "people": 208
+            },
+            "strict": {
+              "auc": 0.5489,
+              "ci95": [
+                0.531,
+                0.567
+              ],
+              "people": 172
+            },
+            "vs_excitement": {
+              "auc": 0.5222,
+              "ci95": [
+                0.5018,
+                0.5444
+              ],
+              "people": 195
+            },
+            "vs_calm_negative": {
+              "auc": 0.5255,
+              "ci95": [
+                0.5005,
+                0.5516
+              ],
+              "people": 125
+            },
+            "vs_relaxed": {
+              "auc": 0.5636,
+              "ci95": [
+                0.5409,
+                0.5859
+              ],
+              "people": 173
+            },
+            "same_video": {
+              "auc_weighted": 0.5066,
+              "ci95_weighted": [
+                0.4909,
+                0.5221
+              ],
+              "auc_unweighted": 0.4935,
+              "ci95_unweighted": [
+                0.4741,
+                0.5119
+              ],
+              "videos": 117,
+              "pairs": 118663
+            },
+            "same_video_vs_calm": {
+              "auc_weighted": 0.5181,
+              "ci95_weighted": [
+                0.4657,
+                0.5704
+              ],
+              "auc_unweighted": 0.5526,
+              "ci95_unweighted": [
+                0.5015,
+                0.6023
+              ],
+              "videos": 37,
+              "pairs": 4250
+            },
+            "pooled_auc": 0.5235,
+            "average_precision": 0.2931,
+            "n_trials": 12693,
+            "macro_f1_calibrated": 0.5082,
+            "balanced_accuracy": 0.5082
+          },
+          "stress_va": {
+            "stress": {
+              "auc": 0.5541,
+              "ci95": [
+                0.5395,
+                0.5693
+              ],
+              "people": 208
+            },
+            "strict": {
+              "auc": 0.5668,
+              "ci95": [
+                0.5477,
+                0.5862
+              ],
+              "people": 172
+            },
+            "vs_excitement": {
+              "auc": 0.536,
+              "ci95": [
+                0.5153,
+                0.5573
+              ],
+              "people": 195
+            },
+            "vs_calm_negative": {
+              "auc": 0.5481,
+              "ci95": [
+                0.5228,
+                0.5718
+              ],
+              "people": 125
+            },
+            "vs_relaxed": {
+              "auc": 0.5842,
+              "ci95": [
+                0.5641,
+                0.6037
+              ],
+              "people": 173
+            },
+            "same_video": {
+              "auc_weighted": 0.5234,
+              "ci95_weighted": [
+                0.5069,
+                0.5419
+              ],
+              "auc_unweighted": 0.5232,
+              "ci95_unweighted": [
+                0.508,
+                0.5397
+              ],
+              "videos": 117,
+              "pairs": 118663
+            },
+            "same_video_vs_calm": {
+              "auc_weighted": 0.5059,
+              "ci95_weighted": [
+                0.4418,
+                0.5779
+              ],
+              "auc_unweighted": 0.5454,
+              "ci95_unweighted": [
+                0.4936,
+                0.5941
+              ],
+              "videos": 37,
+              "pairs": 4250
+            },
+            "pooled_auc": 0.5482,
+            "average_precision": 0.3138,
+            "n_trials": 12693,
+            "macro_f1_calibrated": 0.5295,
+            "balanced_accuracy": 0.5295
+          },
+          "affect": {
+            "valence": {
+              "within_person_rho": 0.0695,
+              "rho_ci95": [
+                0.0479,
+                0.0922
+              ],
+              "rho_people": 228,
+              "within_person_auc": 0.5432,
+              "auc_ci95": [
+                0.5287,
+                0.5582
+              ],
+              "auc_people": 228,
+              "pooled_gt5_auc": 0.5348
+            },
+            "arousal": {
+              "within_person_rho": 0.0882,
+              "rho_ci95": [
+                0.0676,
+                0.1093
+              ],
+              "rho_people": 228,
+              "within_person_auc": 0.5503,
+              "auc_ci95": [
+                0.5378,
+                0.5641
+              ],
+              "auc_people": 218,
+              "pooled_gt5_auc": 0.5319
+            },
+            "mean_rho": 0.0789
+          },
+          "paired_va_vs_reve_frozen": {
+            "gain": 0.0337,
+            "ci95": [
+              0.0151,
+              0.0529
+            ],
+            "n": 208
+          },
+          "paired_direct_vs_reve_frozen": {
+            "gain": 0.019,
+            "ci95": [
+              0.0012,
+              0.0376
+            ],
+            "n": 208
+          }
+        },
+        "finetuned_multimodal": {
+          "stress_direct": {
+            "stress": {
+              "auc": 0.5487,
+              "ci95": [
+                0.5338,
+                0.5638
+              ],
+              "people": 208
+            },
+            "strict": {
+              "auc": 0.5514,
+              "ci95": [
+                0.533,
+                0.5696
+              ],
+              "people": 172
+            },
+            "vs_excitement": {
+              "auc": 0.5523,
+              "ci95": [
+                0.533,
+                0.5719
+              ],
+              "people": 195
+            },
+            "vs_calm_negative": {
+              "auc": 0.5351,
+              "ci95": [
+                0.5093,
+                0.5613
+              ],
+              "people": 125
+            },
+            "vs_relaxed": {
+              "auc": 0.5703,
+              "ci95": [
+                0.5508,
+                0.5886
+              ],
+              "people": 173
+            },
+            "same_video": {
+              "auc_weighted": 0.5008,
+              "ci95_weighted": [
+                0.4838,
+                0.519
+              ],
+              "auc_unweighted": 0.5027,
+              "ci95_unweighted": [
+                0.4839,
+                0.521
+              ],
+              "videos": 117,
+              "pairs": 118663
+            },
+            "same_video_vs_calm": {
+              "auc_weighted": 0.5054,
+              "ci95_weighted": [
+                0.4456,
+                0.5547
+              ],
+              "auc_unweighted": 0.5175,
+              "ci95_unweighted": [
+                0.4511,
+                0.581
+              ],
+              "videos": 37,
+              "pairs": 4250
+            },
+            "pooled_auc": 0.5297,
+            "average_precision": 0.3127,
+            "n_trials": 12693,
+            "macro_f1_calibrated": 0.5278,
+            "balanced_accuracy": 0.5274
+          },
+          "stress_va": {
+            "stress": {
+              "auc": 0.547,
+              "ci95": [
+                0.5326,
+                0.5616
+              ],
+              "people": 208
+            },
+            "strict": {
+              "auc": 0.5503,
+              "ci95": [
+                0.5318,
+                0.5685
+              ],
+              "people": 172
+            },
+            "vs_excitement": {
+              "auc": 0.5525,
+              "ci95": [
+                0.5324,
+                0.5732
+              ],
+              "people": 195
+            },
+            "vs_calm_negative": {
+              "auc": 0.5343,
+              "ci95": [
+                0.51,
+                0.56
+              ],
+              "people": 125
+            },
+            "vs_relaxed": {
+              "auc": 0.564,
+              "ci95": [
+                0.5443,
+                0.5838
+              ],
+              "people": 173
+            },
+            "same_video": {
+              "auc_weighted": 0.5114,
+              "ci95_weighted": [
+                0.493,
+                0.53
+              ],
+              "auc_unweighted": 0.5199,
+              "ci95_unweighted": [
+                0.5012,
+                0.5387
+              ],
+              "videos": 117,
+              "pairs": 118663
+            },
+            "same_video_vs_calm": {
+              "auc_weighted": 0.528,
+              "ci95_weighted": [
+                0.4737,
+                0.5789
+              ],
+              "auc_unweighted": 0.5405,
+              "ci95_unweighted": [
+                0.4806,
+                0.5987
+              ],
+              "videos": 37,
+              "pairs": 4250
+            },
+            "pooled_auc": 0.5346,
+            "average_precision": 0.3068,
+            "n_trials": 12693,
+            "macro_f1_calibrated": 0.5221,
+            "balanced_accuracy": 0.522
+          },
+          "affect": {
+            "valence": {
+              "within_person_rho": 0.0678,
+              "rho_ci95": [
+                0.0466,
+                0.0892
+              ],
+              "rho_people": 228,
+              "within_person_auc": 0.5403,
+              "auc_ci95": [
+                0.5273,
+                0.5532
+              ],
+              "auc_people": 228,
+              "pooled_gt5_auc": 0.5287
+            },
+            "arousal": {
+              "within_person_rho": 0.0223,
+              "rho_ci95": [
+                0.0007,
+                0.0441
+              ],
+              "rho_people": 228,
+              "within_person_auc": 0.5112,
+              "auc_ci95": [
+                0.4953,
+                0.5267
+              ],
+              "auc_people": 218,
+              "pooled_gt5_auc": 0.5071
+            },
+            "mean_rho": 0.045
+          },
+          "paired_va_vs_reve_frozen": {
+            "gain": 0.0266,
+            "ci95": [
+              0.0072,
+              0.0453
+            ],
+            "n": 208
+          },
+          "paired_direct_vs_reve_frozen": {
+            "gain": 0.0283,
+            "ci95": [
+              0.0082,
+              0.0488
+            ],
+            "n": 208
+          },
+          "n_trainable_params": 19614596,
+          "trainable_backbone": true,
+          "multimodal": true,
+          "gpu_seconds": 342.12,
+          "peak_vram_gb": 23.96
+        }
+      }
+    },
+    "reve_precompute_seconds": 33.9,
+    "total_elapsed_seconds": 2734.0
+  },
+  "eegpt_suite": {
+    "study": "12_gpu_eegpt_finetuning",
+    "gpu_name": "NVIDIA H100 NVL",
+    "n_dev_trials": 12693,
+    "load_seconds": 196.6,
+    "models": {
+      "eegpt_frozen_head": {
+        "stress_direct": {
+          "stress": {
+            "auc": 0.5533,
+            "ci95": [
+              0.5387,
+              0.5681
+            ],
+            "people": 208
+          },
+          "strict": {
+            "auc": 0.5678,
+            "ci95": [
+              0.5489,
+              0.5878
+            ],
+            "people": 172
+          },
+          "vs_excitement": {
+            "auc": 0.5626,
+            "ci95": [
+              0.545,
+              0.581
+            ],
+            "people": 195
+          },
+          "vs_calm_negative": {
+            "auc": 0.563,
+            "ci95": [
+              0.5371,
+              0.59
+            ],
+            "people": 125
+          },
+          "vs_relaxed": {
+            "auc": 0.5703,
+            "ci95": [
+              0.547,
+              0.5923
+            ],
+            "people": 173
+          },
+          "same_video": {
+            "auc_weighted": 0.5069,
+            "ci95_weighted": [
+              0.4898,
+              0.5248
+            ],
+            "auc_unweighted": 0.5138,
+            "ci95_unweighted": [
+              0.4962,
+              0.5326
+            ],
+            "videos": 117,
+            "pairs": 118663
+          },
+          "same_video_vs_calm": {
+            "auc_weighted": 0.4995,
+            "ci95_weighted": [
+              0.4639,
+              0.5313
+            ],
+            "auc_unweighted": 0.5068,
+            "ci95_unweighted": [
+              0.4685,
+              0.5438
+            ],
+            "videos": 37,
+            "pairs": 4250
+          },
+          "pooled_auc": 0.5373,
+          "average_precision": 0.3086,
+          "n_trials": 12693,
+          "macro_f1_calibrated": 0.5131,
+          "balanced_accuracy": 0.5151
+        },
+        "stress_va": {
+          "stress": {
+            "auc": 0.5404,
+            "ci95": [
+              0.5245,
+              0.5562
+            ],
+            "people": 208
+          },
+          "strict": {
+            "auc": 0.5501,
+            "ci95": [
+              0.5294,
+              0.5699
+            ],
+            "people": 172
+          },
+          "vs_excitement": {
+            "auc": 0.5474,
+            "ci95": [
+              0.5286,
+              0.566
+            ],
+            "people": 195
+          },
+          "vs_calm_negative": {
+            "auc": 0.5466,
+            "ci95": [
+              0.5209,
+              0.5728
+            ],
+            "people": 125
+          },
+          "vs_relaxed": {
+            "auc": 0.5409,
+            "ci95": [
+              0.5166,
+              0.5645
+            ],
+            "people": 173
+          },
+          "same_video": {
+            "auc_weighted": 0.51,
+            "ci95_weighted": [
+              0.4919,
+              0.5295
+            ],
+            "auc_unweighted": 0.5267,
+            "ci95_unweighted": [
+              0.5082,
+              0.5451
+            ],
+            "videos": 117,
+            "pairs": 118663
+          },
+          "same_video_vs_calm": {
+            "auc_weighted": 0.4887,
+            "ci95_weighted": [
+              0.4509,
+              0.5242
+            ],
+            "auc_unweighted": 0.504,
+            "ci95_unweighted": [
+              0.4645,
+              0.541
+            ],
+            "videos": 37,
+            "pairs": 4250
+          },
+          "pooled_auc": 0.5306,
+          "average_precision": 0.304,
+          "n_trials": 12693,
+          "macro_f1_calibrated": 0.5126,
+          "balanced_accuracy": 0.5134
+        },
+        "affect": {
+          "valence": {
+            "within_person_rho": 0.0094,
+            "rho_ci95": [
+              -0.0125,
+              0.0305
+            ],
+            "rho_people": 228,
+            "within_person_auc": 0.5034,
+            "auc_ci95": [
+              0.4891,
+              0.5178
+            ],
+            "auc_people": 228,
+            "pooled_gt5_auc": 0.5042
+          },
+          "arousal": {
+            "within_person_rho": 0.0484,
+            "rho_ci95": [
+              0.0249,
+              0.0719
+            ],
+            "rho_people": 228,
+            "within_person_auc": 0.5394,
+            "auc_ci95": [
+              0.5234,
+              0.5549
+            ],
+            "auc_people": 218,
+            "pooled_gt5_auc": 0.533
+          },
+          "mean_rho": 0.0289
+        },
+        "n_trainable_params": 200195,
+        "unfreeze_top_frac": 0.0,
+        "multimodal": false,
+        "gpu_seconds": 17.12
+      },
+      "eegpt_frozen_mm_encoders": {
+        "stress_direct": {
+          "stress": {
+            "auc": 0.5406,
+            "ci95": [
+              0.5266,
+              0.5543
+            ],
+            "people": 208
+          },
+          "strict": {
+            "auc": 0.5456,
+            "ci95": [
+              0.5264,
+              0.5652
+            ],
+            "people": 172
+          },
+          "vs_excitement": {
+            "auc": 0.5488,
+            "ci95": [
+              0.5311,
+              0.5676
+            ],
+            "people": 195
+          },
+          "vs_calm_negative": {
+            "auc": 0.5229,
+            "ci95": [
+              0.497,
+              0.5499
+            ],
+            "people": 125
+          },
+          "vs_relaxed": {
+            "auc": 0.5693,
+            "ci95": [
+              0.5463,
+              0.5923
+            ],
+            "people": 173
+          },
+          "same_video": {
+            "auc_weighted": 0.4958,
+            "ci95_weighted": [
+              0.4825,
+              0.5089
+            ],
+            "auc_unweighted": 0.5043,
+            "ci95_unweighted": [
+              0.4863,
+              0.5224
+            ],
+            "videos": 117,
+            "pairs": 118663
+          },
+          "same_video_vs_calm": {
+            "auc_weighted": 0.5006,
+            "ci95_weighted": [
+              0.4454,
+              0.5531
+            ],
+            "auc_unweighted": 0.5183,
+            "ci95_unweighted": [
+              0.4687,
+              0.5658
+            ],
+            "videos": 37,
+            "pairs": 4250
+          },
+          "pooled_auc": 0.5267,
+          "average_precision": 0.2968,
+          "n_trials": 12693,
+          "macro_f1_calibrated": 0.519,
+          "balanced_accuracy": 0.5194
+        },
+        "stress_va": {
+          "stress": {
+            "auc": 0.5349,
+            "ci95": [
+              0.5186,
+              0.5509
+            ],
+            "people": 208
+          },
+          "strict": {
+            "auc": 0.536,
+            "ci95": [
+              0.5152,
+              0.5573
+            ],
+            "people": 172
+          },
+          "vs_excitement": {
+            "auc": 0.533,
+            "ci95": [
+              0.5132,
+              0.5533
+            ],
+            "people": 195
+          },
+          "vs_calm_negative": {
+            "auc": 0.5142,
+            "ci95": [
+              0.4893,
+              0.5401
+            ],
+            "people": 125
+          },
+          "vs_relaxed": {
+            "auc": 0.5563,
+            "ci95": [
+              0.5303,
+              0.5819
+            ],
+            "people": 173
+          },
+          "same_video": {
+            "auc_weighted": 0.5057,
+            "ci95_weighted": [
+              0.4932,
+              0.5188
+            ],
+            "auc_unweighted": 0.5105,
+            "ci95_unweighted": [
+              0.4942,
+              0.527
+            ],
+            "videos": 117,
+            "pairs": 118663
+          },
+          "same_video_vs_calm": {
+            "auc_weighted": 0.5031,
+            "ci95_weighted": [
+              0.449,
+              0.5517
+            ],
+            "auc_unweighted": 0.5279,
+            "ci95_unweighted": [
+              0.477,
+              0.5792
+            ],
+            "videos": 37,
+            "pairs": 4250
+          },
+          "pooled_auc": 0.5291,
+          "average_precision": 0.2993,
+          "n_trials": 12693,
+          "macro_f1_calibrated": 0.5332,
+          "balanced_accuracy": 0.5326
+        },
+        "affect": {
+          "valence": {
+            "within_person_rho": 0.0574,
+            "rho_ci95": [
+              0.0364,
+              0.0794
+            ],
+            "rho_people": 228,
+            "within_person_auc": 0.5304,
+            "auc_ci95": [
+              0.5173,
+              0.5444
+            ],
+            "auc_people": 228,
+            "pooled_gt5_auc": 0.5195
+          },
+          "arousal": {
+            "within_person_rho": 0.0451,
+            "rho_ci95": [
+              0.0234,
+              0.0673
+            ],
+            "rho_people": 228,
+            "within_person_auc": 0.5321,
+            "auc_ci95": [
+              0.5159,
+              0.5484
+            ],
+            "auc_people": 218,
+            "pooled_gt5_auc": 0.5106
+          },
+          "mean_rho": 0.0513
+        },
+        "paired_va_vs_eegpt_frozen": {
+          "gain": -0.0055,
+          "ci95": [
+            -0.024,
+            0.0121
+          ],
+          "n": 208
+        },
+        "paired_direct_vs_eegpt_frozen": {
+          "gain": 0.0002,
+          "ci95": [
+            -0.0181,
+            0.0176
+          ],
+          "n": 208
+        },
+        "n_trainable_params": 839044,
+        "unfreeze_top_frac": 0.0,
+        "multimodal": true,
+        "gpu_seconds": 86.14
+      },
+      "eegpt_ft_top50_eeg": {
+        "stress_direct": {
+          "stress": {
+            "auc": 0.5549,
+            "ci95": [
+              0.5385,
+              0.5709
+            ],
+            "people": 208
+          },
+          "strict": {
+            "auc": 0.5705,
+            "ci95": [
+              0.5513,
+              0.5896
+            ],
+            "people": 172
+          },
+          "vs_excitement": {
+            "auc": 0.5715,
+            "ci95": [
+              0.5534,
+              0.5907
+            ],
+            "people": 195
+          },
+          "vs_calm_negative": {
+            "auc": 0.5572,
+            "ci95": [
+              0.5285,
+              0.5848
+            ],
+            "people": 125
+          },
+          "vs_relaxed": {
+            "auc": 0.5771,
+            "ci95": [
+              0.5535,
+              0.6
+            ],
+            "people": 173
+          },
+          "same_video": {
+            "auc_weighted": 0.5094,
+            "ci95_weighted": [
+              0.4925,
+              0.5268
+            ],
+            "auc_unweighted": 0.5153,
+            "ci95_unweighted": [
+              0.4972,
+              0.5331
+            ],
+            "videos": 117,
+            "pairs": 118663
+          },
+          "same_video_vs_calm": {
+            "auc_weighted": 0.4972,
+            "ci95_weighted": [
+              0.454,
+              0.5407
+            ],
+            "auc_unweighted": 0.5125,
+            "ci95_unweighted": [
+              0.4699,
+              0.5501
+            ],
+            "videos": 37,
+            "pairs": 4250
+          },
+          "pooled_auc": 0.5362,
+          "average_precision": 0.3036,
+          "n_trials": 12693,
+          "macro_f1_calibrated": 0.5078,
+          "balanced_accuracy": 0.5088
+        },
+        "stress_va": {
+          "stress": {
+            "auc": 0.5025,
+            "ci95": [
+              0.4858,
+              0.5185
+            ],
+            "people": 208
+          },
+          "strict": {
+            "auc": 0.5085,
+            "ci95": [
+              0.4876,
+              0.5295
+            ],
+            "people": 172
+          },
+          "vs_excitement": {
+            "auc": 0.5414,
+            "ci95": [
+              0.5205,
+              0.561
+            ],
+            "people": 195
+          },
+          "vs_calm_negative": {
+            "auc": 0.5082,
+            "ci95": [
+              0.4799,
+              0.5361
+            ],
+            "people": 125
+          },
+          "vs_relaxed": {
+            "auc": 0.4787,
+            "ci95": [
+              0.4561,
+              0.4995
+            ],
+            "people": 173
+          },
+          "same_video": {
+            "auc_weighted": 0.5068,
+            "ci95_weighted": [
+              0.4884,
+              0.5256
+            ],
+            "auc_unweighted": 0.5114,
+            "ci95_unweighted": [
+              0.4909,
+              0.5293
+            ],
+            "videos": 117,
+            "pairs": 118663
+          },
+          "same_video_vs_calm": {
+            "auc_weighted": 0.5002,
+            "ci95_weighted": [
+              0.4629,
+              0.5369
+            ],
+            "auc_unweighted": 0.5066,
+            "ci95_unweighted": [
+              0.4587,
+              0.5507
+            ],
+            "videos": 37,
+            "pairs": 4250
+          },
+          "pooled_auc": 0.4967,
+          "average_precision": 0.2715,
+          "n_trials": 12693,
+          "macro_f1_calibrated": 0.4797,
+          "balanced_accuracy": 0.4797
+        },
+        "affect": {
+          "valence": {
+            "within_person_rho": -0.0013,
+            "rho_ci95": [
+              -0.0237,
+              0.0202
+            ],
+            "rho_people": 228,
+            "within_person_auc": 0.4949,
+            "auc_ci95": [
+              0.48,
+              0.5087
+            ],
+            "auc_people": 228,
+            "pooled_gt5_auc": 0.4929
+          },
+          "arousal": {
+            "within_person_rho": -0.043,
+            "rho_ci95": [
+              -0.0646,
+              -0.0213
+            ],
+            "rho_people": 228,
+            "within_person_auc": 0.4783,
+            "auc_ci95": [
+              0.4611,
+              0.4941
+            ],
+            "auc_people": 218,
+            "pooled_gt5_auc": 0.4956
+          },
+          "mean_rho": -0.0221
+        },
+        "paired_va_vs_eegpt_frozen": {
+          "gain": -0.038,
+          "ci95": [
+            -0.0543,
+            -0.022
+          ],
+          "n": 208
+        },
+        "paired_direct_vs_eegpt_frozen": {
+          "gain": 0.0145,
+          "ci95": [
+            0.0011,
+            0.0286
+          ],
+          "n": 208
+        },
+        "n_trainable_params": 12818947,
+        "unfreeze_top_frac": 0.5,
+        "multimodal": false,
+        "gpu_seconds": 892.87
+      },
+      "eegpt_ft_top50_mm_encoders": {
+        "stress_direct": {
+          "stress": {
+            "auc": 0.5408,
+            "ci95": [
+              0.5261,
+              0.5556
+            ],
+            "people": 208
+          },
+          "strict": {
+            "auc": 0.5479,
+            "ci95": [
+              0.5304,
+              0.5659
+            ],
+            "people": 172
+          },
+          "vs_excitement": {
+            "auc": 0.5475,
+            "ci95": [
+              0.5291,
+              0.5671
+            ],
+            "people": 195
+          },
+          "vs_calm_negative": {
+            "auc": 0.5389,
+            "ci95": [
+              0.5102,
+              0.5686
+            ],
+            "people": 125
+          },
+          "vs_relaxed": {
+            "auc": 0.5532,
+            "ci95": [
+              0.5317,
+              0.575
+            ],
+            "people": 173
+          },
+          "same_video": {
+            "auc_weighted": 0.5057,
+            "ci95_weighted": [
+              0.4907,
+              0.5199
+            ],
+            "auc_unweighted": 0.502,
+            "ci95_unweighted": [
+              0.4826,
+              0.5217
+            ],
+            "videos": 117,
+            "pairs": 118663
+          },
+          "same_video_vs_calm": {
+            "auc_weighted": 0.4909,
+            "ci95_weighted": [
+              0.4518,
+              0.531
+            ],
+            "auc_unweighted": 0.5191,
+            "ci95_unweighted": [
+              0.4763,
+              0.5662
+            ],
+            "videos": 37,
+            "pairs": 4250
+          },
+          "pooled_auc": 0.5265,
+          "average_precision": 0.2902,
+          "n_trials": 12693,
+          "macro_f1_calibrated": 0.5058,
+          "balanced_accuracy": 0.5084
+        },
+        "stress_va": {
+          "stress": {
+            "auc": 0.5163,
+            "ci95": [
+              0.4993,
+              0.5329
+            ],
+            "people": 208
+          },
+          "strict": {
+            "auc": 0.519,
+            "ci95": [
+              0.4979,
+              0.5393
+            ],
+            "people": 172
+          },
+          "vs_excitement": {
+            "auc": 0.5155,
+            "ci95": [
+              0.4947,
+              0.5365
+            ],
+            "people": 195
+          },
+          "vs_calm_negative": {
+            "auc": 0.5029,
+            "ci95": [
+              0.4736,
+              0.5327
+            ],
+            "people": 125
+          },
+          "vs_relaxed": {
+            "auc": 0.5137,
+            "ci95": [
+              0.4893,
+              0.539
+            ],
+            "people": 173
+          },
+          "same_video": {
+            "auc_weighted": 0.5109,
+            "ci95_weighted": [
+              0.4982,
+              0.5253
+            ],
+            "auc_unweighted": 0.5084,
+            "ci95_unweighted": [
+              0.4906,
+              0.526
+            ],
+            "videos": 117,
+            "pairs": 118663
+          },
+          "same_video_vs_calm": {
+            "auc_weighted": 0.4932,
+            "ci95_weighted": [
+              0.4408,
+              0.5454
+            ],
+            "auc_unweighted": 0.5388,
+            "ci95_unweighted": [
+              0.4912,
+              0.5884
+            ],
+            "videos": 37,
+            "pairs": 4250
+          },
+          "pooled_auc": 0.509,
+          "average_precision": 0.2874,
+          "n_trials": 12693,
+          "macro_f1_calibrated": 0.5151,
+          "balanced_accuracy": 0.515
+        },
+        "affect": {
+          "valence": {
+            "within_person_rho": 0.0554,
+            "rho_ci95": [
+              0.0338,
+              0.0771
+            ],
+            "rho_people": 228,
+            "within_person_auc": 0.5326,
+            "auc_ci95": [
+              0.5194,
+              0.5464
+            ],
+            "auc_people": 228,
+            "pooled_gt5_auc": 0.5193
+          },
+          "arousal": {
+            "within_person_rho": 0.0073,
+            "rho_ci95": [
+              -0.0168,
+              0.0312
+            ],
+            "rho_people": 228,
+            "within_person_auc": 0.5004,
+            "auc_ci95": [
+              0.4839,
+              0.5182
+            ],
+            "auc_people": 218,
+            "pooled_gt5_auc": 0.4939
+          },
+          "mean_rho": 0.0313
+        },
+        "paired_va_vs_eegpt_frozen": {
+          "gain": -0.0241,
+          "ci95": [
+            -0.0453,
+            -0.0037
+          ],
+          "n": 208
+        },
+        "paired_direct_vs_eegpt_frozen": {
+          "gain": 0.0004,
+          "ci95": [
+            -0.0193,
+            0.0199
+          ],
+          "n": 208
+        },
+        "n_trainable_params": 13457796,
+        "unfreeze_top_frac": 0.5,
+        "multimodal": true,
+        "gpu_seconds": 913.67
+      }
+    },
+    "total_elapsed_seconds": 2152.7
+  }
+}
