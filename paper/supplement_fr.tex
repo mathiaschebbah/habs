@@ -51,4 +51,52 @@ Les deux corrélations publiées pour le RMSSD sur 5 s répondent à des questio
 \quad\href{https://github.com/mathiaschebbah/habs/actions/runs/44635461916/attempts/2}{RMSSD, 9dfefdf}
 \quad\href{https://github.com/mathiaschebbah/habs/actions/runs/45091493959}{Video, 9989627}
 \quad\href{https://github.com/mathiaschebbah/habs/actions/runs/45604993423}{Study 10, 51394bc}
+
+\clearpage
+\normalsize
+\section*{S6. Apprentissage profond multimodal, fine-tuning, stack 6 familles et couplage JEPA (Étude 12)}
+Toutes les expériences de l’étude 12 utilisent exclusivement la fenêtre causale stricte $[-3, 10)$~s (aucune donnée post-clip $10$--$12$~s) sur la validation croisée bloquée $3\times3$ sujet $\times$ thème du jeu de développement (12\,693 essais, 228 identifiants, 208 éligibles pour l’AUC intra-sujet, 66 thèmes).
+
+\textbf{Fine-tuning, encodeurs bruts et pré-entraînement continu sur H100.} Les sondes gelées de plein rang sur la sphère $L_2$ (\texttt{REVE} RBF $0{,}5727$ [$0{,}5561$ ; $0{,}5891$], linéaire $0{,}5718$ [$0{,}5554$ ; $0{,}5879$]) et les réseaux bruts compacts (\texttt{MultiScaleEEGNet10s}, 2\,913 params, $0{,}5727$ [$0{,}5579$ ; $0{,}5883$], Macro-F1 $0{,}5450$ ; \texttt{ConformerFBCSPDelta}, 99,7k params, $0{,}5722$ [$0{,}5573$ ; $0{,}5875$] ; \texttt{CompactMMFBCSPNet}, 24\,083 params, $0{,}5643$ [$0{,}5512$ ; $0{,}5773$], Macro-F1 $0{,}5406$) surpassent le fine-tuning complet et les gros encodeurs périphériques bruts :
+\begin{center}\scriptsize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lcccc}\toprule
+Modèle GPU (H100, $[-3,10)$~s) & Params & Temps (s) & AUC direct [IC 95\,\%] & AUC V\&A [IC 95\,\%] \\ \midrule
+REVE tête attention gelée (EEG) & 135k & 20,8 & 0,5630 [0,5467 ; 0,5796] & 0,5204 [0,5033 ; 0,5379] \\
+REVE gelé + encodeurs MM bruts & 774k & 92,9 & 0,5213 [0,5056 ; 0,5361] & 0,5248 [0,5099 ; 0,5396] \\
+REVE FT top-4 complet (EEG) & 12,70M & 295,4 & 0,5541 [0,5369 ; 0,5707] & 0,5294 [0,5133 ; 0,5448] \\
+REVE FT top-4 + encodeurs MM & 13,33M & 321,0 & 0,5199 [0,5030 ; 0,5359] & 0,5301 [0,5161 ; 0,5440] \\
+REVE-DAPT-JEPA (sonde gelée / FT MM) & SSL + 13,3M & 382,2 & 0,5606 / 0,5402 & 0,5588 / 0,5417 \\
+REVE-CrossModal-JEPA (sonde / FT MM) & SSL + 13,3M & 493,7 & 0,5394 / 0,5487 & 0,5541 / 0,5470 \\
+EEGPT tête MLP gelée (EEG) & 200k & 17,1 & 0,5533 [0,5387 ; 0,5681] & 0,5404 [0,5245 ; 0,5562] \\
+EEGPT gelé + encodeurs MM bruts & 839k & 86,1 & 0,5406 [0,5266 ; 0,5543] & 0,5349 [0,5186 ; 0,5509] \\
+EEGPT FT top-50\,\% complet (EEG) & 12,82M & 892,9 & 0,5549 [0,5385 ; 0,5709] & 0,5025 [0,4858 ; 0,5185] \\
+EEGPT FT top-50\,\% + encodeurs MM & 13,46M & 913,7 & 0,5408 [0,5261 ; 0,5556] & 0,5163 [0,4993 ; 0,5329] \\
+\bottomrule\end{tabular}
+\end{center}
+
+\textbf{Stack 6 familles, ablations LOFO, contrôles et jeux verrouillés.} Sur le jeu de développement, les six familles obtiennent : périphérie tabulaire $0{,}5624$, géométrie riemannienne causale $0{,}5703$, EEG/cross-modal tabulaire $0{,}5717$, CNN EEG bruts $0{,}5855$, 4 modèles de fondation EEG gelés $0{,}5879$ (à ajustement identique $0{,}5898$). Les corrélations entre périphérie tabulaire et familles neuronales restent très faibles ($r = 0{,}045$ riemannien, $0{,}104$ CNN EEG bruts, $0{,}127$ modèles de fondation). L’ensemble 100\,\% GPU sur signaux bruts atteint $0{,}5910$ [$0{,}5764$ ; $0{,}6056$] (Macro-F1 $0{,}5512$). Le stack verrouillé (\texttt{master\_top\_specialists\_equal\_z}, moyenne à poids égaux de 29 spécialistes standardisés par pli) atteint $0{,}6059$ [$0{,}5911$ ; $0{,}6205$] (ajustement identique $0{,}5996$ [$0{,}5825$ ; $0{,}6172$], Macro-F1 $0{,}5586$, AUC agrégée $0{,}5831$), soit $+0{,}0400$ [$+0{,}0273$ ; $+0{,}0526$] face à \texttt{Ridge} 284 ($0{,}5659$, $69{,}7\,\%$ des 208 identifiants améliorés) et $+0{,}0193$ [$+0{,}0063$ ; $+0{,}0327$] face à \texttt{EEGNet + corps} ($0{,}5866$). La variante 5 familles sans CNN périphériques atteint $0{,}6045$ (ajustement identique $0{,}6000$, Macro-F1 $0{,}5624$). En ablation LOFO sur le stack 6 familles ($0{,}6030$), retirer les modèles de fondation coûte $-0{,}0043$ [$-0{,}0080$ ; $-0{,}0006$], la périphérie $-0{,}0032$ [$-0{,}0063$ ; $-0{,}0000$], les CNN EEG bruts $-0{,}0021$ [$-0{,}0054$ ; $+0{,}0010$] et la géométrie riemannienne $-0{,}0005$. Contrôles : permutation des étiquettes intra-sujet (NC1) $0{,}5121$ [$0{,}4978$ ; $0{,}5263$] ; fenêtre pré-stimulus $[-3,0)$~s seule incluant les représentations de fondation (NC2) $0{,}5372$ [$0{,}5224$ ; $0{,}5527$]. Vérification en une passe (seuils figés sur dev) :
+\begin{center}\scriptsize\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lccccc}\toprule
+Jeu verrouillé & $n$ (essais) & Ridge 284 & Stack verrouillé & Écart [IC 95\,\%] & F1 (Ridge / Stack) \\ \midrule
+\texttt{test\_new\_person} & 78 (4\,934) & 0,5626 [0,5398 ; 0,5870] & 0,5874 [0,5611 ; 0,6153] & $+0{,}0249$ [$+0{,}0082$ ; $+0{,}0411$] & 0,5367 / 0,5378 \\
+\texttt{test\_new\_video} & 71 (3\,866) & 0,6316 [0,5933 ; 0,6699] & 0,6667 [0,6329 ; 0,7019] & $+0{,}0350$ [$+0{,}0063$ ; $+0{,}0644$] & 0,5459 / 0,5587 \\
+\texttt{test\_new\_both} & 30 (1\,481) & 0,5745 [0,5078 ; 0,6366] & 0,5539 [0,4786 ; 0,6290] & $-0{,}0206$ [$-0{,}0658$ ; $+0{,}0237$] & 0,5226 / 0,5245 \\
+\bottomrule\end{tabular}
+\end{center}
+
+\textbf{Couplage JEPA inter-organes par émotion.} Deux architectures à 12 paires dirigées (\texttt{PhysioJEPA} et \texttt{REVE-MM-JEPA}) ont été entraînées sur $[-3, 10)$~s, évaluées hors pli sur 147 identifiants (6\,750 essais annotés) et répliquées sur 62 identifiants inédits (3\,527 essais). Le couplage essai par essai dépasse les permutations sur les 12 paires ($p < 0{,}0001$). Aucun regroupement des 7 émotions n’apparaît : CKA linéaire à effectifs égaux $p = 0{,}1125$ en dev ($0{,}5375$ et $0{,}7875$ sur les 62 inédits), ARI $k$-means $= 0{,}0012$ / $0{,}0021$ en dev ($0{,}0003$ / $0{,}0000$ sur inédits), décodage 7 classes Macro-F1 $= 0{,}1469$ / $0{,}1433$ (hasard $0{,}1429$ ; seule la peur dépasse le hasard en OvR dans \texttt{PhysioJEPA}, $0{,}5408$ [$0{,}5149$ ; $0{,}5681$]). Excès de couplage vers l’EDA contre neutre (EEG$\to$EDA, quasi identique pour ECG$\to$EDA et Resp$\to$EDA) :
+\begin{center}\scriptsize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lcccc}\toprule
+Émotion (vs neutre) & PhysioJEPA dev ($n\approx 90$) & PhysioJEPA inédits ($n\approx 36$) & REVE-MM dev & REVE-MM inédits \\ \midrule
+\textbf{Peur} & $+0{,}0510$ ($q=0{,}0195$) & $+0{,}0464$ ($p=0{,}0040$) & $+0{,}0706$ ($q<0{,}001$) & $+0{,}0498$ ($p=0{,}0053$) \\
+Dégoût & $+0{,}0043$ ($q=0{,}88$) & $+0{,}0023$ ($p=0{,}93$) & $+0{,}0331$ ($q=0{,}089$) & $+0{,}0020$ ($p=0{,}95$) \\
+Colère & $+0{,}0127$ ($q=0{,}54$) & $+0{,}0066$ ($p=0{,}61$) & $+0{,}0304$ ($q=0{,}051$) & $+0{,}0044$ ($p=0{,}78$) \\
+Tristesse & $-0{,}0127$ ($q=0{,}78$) & $+0{,}0076$ ($p=0{,}75$) & $-0{,}0010$ ($q=0{,}95$) & $+0{,}0047$ ($p=0{,}85$) \\
+Joie & $+0{,}0155$ ($q=0{,}52$) & $-0{,}0001$ ($p=0{,}98$) & $+0{,}0230$ ($q=0{,}16$) & $+0{,}0024$ ($p=0{,}90$) \\
+Relaxation & $-0{,}0063$ ($q=0{,}87$) & $-0{,}0007$ ($p=0{,}97$) & $-0{,}0137$ ($q=0{,}49$) & $-0{,}0047$ ($p=0{,}83$) \\
+\bottomrule\end{tabular}
+\end{center}
+
+\smallskip
+\small\href{https://github.com/mathiaschebbah/habs/actions/runs/47641040405}{S12 CPU fusion}\quad\href{https://github.com/mathiaschebbah/habs/actions/runs/47675582574}{S12 REVE FT/DAPT}\quad\href{https://github.com/mathiaschebbah/habs/actions/runs/47671549701}{S12 EEGPT FT}\quad\href{https://github.com/mathiaschebbah/habs/actions/runs/47651484765}{S12 JEPA coupling}\quad\href{https://github.com/mathiaschebbah/habs/actions/runs/47665210006}{S12 GPU v2}\quad\href{https://github.com/mathiaschebbah/habs/actions/runs/47670343762}{S12 Master stack}
 \end{document}

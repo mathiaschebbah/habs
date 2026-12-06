@@ -27,6 +27,9 @@ AUDIT = json.loads((ROOT / "results" / "aurelien_audit.json").read_text(encoding
 PHYS = json.loads((ROOT / "results" / "physiology.json").read_text(encoding="utf-8"))
 CURVES = json.loads((ROOT / "results" / "study11" / "finite_curves.json").read_text(encoding="utf-8"))
 CLIN = json.loads((ROOT / "results" / "generalization_clinical.json").read_text(encoding="utf-8"))
+S12_HC = json.loads((ROOT / "results" / "study12_hillclimb.json").read_text(encoding="utf-8"))
+S12_FT = json.loads((ROOT / "results" / "study12_gpu_ft_dapt.json").read_text(encoding="utf-8"))
+S12_JEPA = json.loads((ROOT / "results" / "study12_jepa_coupling.json").read_text(encoding="utf-8"))
 
 C_BLUE = "#1b4f72"
 C_RED = "#b03a2e"
@@ -417,12 +420,206 @@ def plot_fig4_sensors_and_latency(fr: bool) -> None:
     _save(fig, "fig4_sensors_latency", fr)
 
 
+def plot_fig5_deep_multimodal_and_jepa(fr: bool) -> None:
+    """Figure 5: Deep multimodal fusion / FT progression + JEPA emotion coupling replication."""
+    fin = S12_HC["master_final_stack"]
+    gpu2 = S12_HC["gpu_v2"]
+    reve = S12_FT["reve_suite"]["models"]
+    eegpt = S12_FT["eegpt_suite"]["models"]
+
+    fig, (ax, bx) = plt.subplots(
+        1, 2, figsize=(11.2, 4.3), gridspec_kw={"width_ratios": [1.22, 1.0]}
+    )
+
+    # Panel A: Strictly [-3, 10) s Cold-Start R4 progression (dev, 208 IDs)
+    def _wp_ci(node: dict) -> tuple[float, float, float]:
+        wp = node["within_person_auc"]
+        return float(wp["mean"]), float(wp["ci95"][0]), float(wp["ci95"][1])
+
+    def _s_ci(node: dict) -> tuple[float, float, float]:
+        st = node["stress"]
+        return float(st["auc"]), float(st["ci95"][0]), float(st["ci95"][1])
+
+    rows = [
+        (
+            "Stack final 6 familles (z égaux)" if fr else "Final 6-family stack (equal z)",
+            *_wp_ci(fin["meta_ensembles_dev"]["master_top_specialists_equal_z"]),
+            C_BLUE,
+            "ens",
+        ),
+        (
+            "Ensemble 100 % GPU signaux bruts" if fr else "100% raw-signal GPU ensemble",
+            *_s_ci(gpu2["gpu_ensembles"]["gpu_v2_all_multimodal_ensemble"]),
+            C_BLUE,
+            "ens",
+        ),
+        (
+            "4 modèles fondation EEG gelés (FM)" if fr else "4 frozen EEG foundation models",
+            *_wp_ci(fin["base_models_dev"]["fam_fm_pretrained"]),
+            C_TEAL,
+            "eeg",
+        ),
+        (
+            "EEGNet multi-échelle (2,9k params)" if fr else "Multi-scale EEGNet (2.9k params)",
+            *_wp_ci(fin["base_models_dev"]["eegnet_multiscale_10s_v2_direct"]),
+            C_TEAL,
+            "eeg",
+        ),
+        (
+            "REVE gelé sphère L2 (RBF)" if fr else "Frozen REVE L2-sphere (RBF)",
+            *_wp_ci(S12_HC["cpu_r2_clean10s"]["base_models"]["reve_cs10_rbf"]),
+            C_TEAL,
+            "eeg",
+        ),
+        (
+            "Baseline Ridge (284 var. tabulaires)" if fr else "Ridge baseline (284 tabular feat.)",
+            *_wp_ci(fin["base_models_dev"]["ridge_va_284"]),
+            C_GRAY,
+            "base",
+        ),
+        (
+            "Multimodal brut compact (24k params)" if fr else "Compact raw multimodal (24k params)",
+            *_wp_ci(fin["base_models_dev"]["compact_mm_fbcsp_periph_v2_blend"]),
+            C_AMBER,
+            "mm",
+        ),
+        (
+            "EEGPT FT top-50 % EEG (12,8M)" if fr else "EEGPT FT top-50% EEG (12.8M)",
+            *_s_ci(eegpt["eegpt_ft_top50_eeg"]["stress_direct"]),
+            C_RED,
+            "ft",
+        ),
+        (
+            "REVE-CrossModal-JEPA + FT MM" if fr else "REVE-CrossModal-JEPA + MM FT",
+            *_s_ci(reve["reve_crossmodal_jepa"]["finetuned_multimodal"]["stress_direct"]),
+            C_RED,
+            "ft",
+        ),
+        (
+            "REVE FT top-4 + encodeurs bruts (13,3M)" if fr else "REVE FT top-4 + raw encoders (13.3M)",
+            *_s_ci(reve["reve_ft_top4_mm_encoders"]["stress_direct"]),
+            C_RED,
+            "ft",
+        ),
+    ]
+
+    ys = np.arange(len(rows))[::-1]
+    base_auc = fin["base_models_dev"]["ridge_va_284"]["within_person_auc"]["mean"]
+    ax.axvline(0.50, color="#888", ls=":", lw=0.9)
+    ax.axvline(base_auc, color=C_GRAY, ls="--", lw=1.0, alpha=0.8)
+
+    seen_leg: set[str] = set()
+    leg_names = {
+        "ens": "Fusion multimodale tardive / GPU" if fr else "Late multimodal / GPU ensemble",
+        "eeg": "Représentations EEG gelées ou compactes" if fr else "Frozen FM or compact EEG CNN",
+        "base": "Baseline tabulaire 284 var." if fr else "284-feature tabular baseline",
+        "mm": "Multimodal brut compact (24k)" if fr else "Compact raw multimodal (24k)",
+        "ft": "Fine-tuning lourd (13M) / gros encodeurs" if fr else "Heavy FT (13M) / large encoders",
+    }
+    for i, (_lbl, val, lo, hi, col, grp) in enumerate(rows):
+        y = ys[i]
+        lbl_leg = leg_names[grp] if grp not in seen_leg else None
+        seen_leg.add(grp)
+        ax.errorbar(
+            val,
+            y,
+            xerr=[[val - lo], [hi - val]],
+            fmt="o",
+            ms=5.3,
+            capsize=2.6,
+            lw=1.5,
+            color=col,
+            label=lbl_leg,
+        )
+        txt = f"{val:.3f}".replace(".", "," if fr else ".")
+        ax.text(hi + 0.002, y, txt, va="center", fontsize=7.3, color=col, fontweight="bold" if i == 0 else "normal")
+
+    ax.set_yticks(ys, [r[0] for r in rows], fontsize=7.9)
+    ax.set_xlim(0.495, 0.635)
+    ax.set_ylim(-0.6, len(rows) - 0.4)
+    ax.set_xlabel("AUC-ROC intra-sujet sur dev (strict [-3, 10) s)" if fr else "Within-person ROC-AUC on dev (strict [-3, 10) s)")
+    ax.set_title(
+        "A. Deep multimodal, fine-tuning et hill-climbing"
+        if fr
+        else "A. Multimodal deep learning, fine-tuning, and hill-climbing",
+        fontsize=9.4,
+        fontweight="bold",
+        loc="left",
+    )
+    ax.legend(loc="upper center", bbox_to_anchor=(0.48, -0.20), ncol=2, fontsize=7.1, frameon=False)
+    ax.grid(axis="x", alpha=0.20)
+
+    # Panel B: JEPA Emotion-Specific Cross-Modal Coupling (EEG -> EDA vs Neutral)
+    emos = [
+        ("fear_minus_neutral", "Peur" if fr else "Fear"),
+        ("disgust_minus_neutral", "Dégoût" if fr else "Disgust"),
+        ("anger_minus_neutral", "Colère" if fr else "Anger"),
+        ("joy_minus_neutral", "Joie" if fr else "Joy"),
+        ("sadness_minus_neutral", "Tristesse" if fr else "Sadness"),
+        ("relaxation_minus_neutral", "Relaxation" if fr else "Relaxation"),
+    ]
+    yb = np.arange(len(emos))[::-1]
+    bx.axvline(0.0, color="#555", ls=":", lw=1.0)
+
+    pj_dev = S12_JEPA["architectures"]["physio_jepa_allpairs"]["dev_oof_3x3"]["within_person_emotion_contrasts"]
+    pj_rep = S12_JEPA["architectures"]["physio_jepa_allpairs"]["unseen_people_replication"]["within_person_emotion_contrasts"]
+    rv_dev = S12_JEPA["architectures"]["reve_multimodal_jepa_allpairs"]["dev_oof_3x3"]["within_person_emotion_contrasts"]
+    rv_rep = S12_JEPA["architectures"]["reve_multimodal_jepa_allpairs"]["unseen_people_replication"]["within_person_emotion_contrasts"]
+
+    series_specs = [
+        (pj_dev, +0.21, C_BLUE, "o", "PhysioJEPA (dev, 147 sujets)" if fr else "PhysioJEPA (dev, 147 IDs)"),
+        (pj_rep, +0.07, C_TEAL, "s", "PhysioJEPA (62 sujets inédits)" if fr else "PhysioJEPA (62 unseen IDs)"),
+        (rv_dev, -0.07, C_PURPLE, "^", "REVE-MM-JEPA (dev)" if fr else "REVE-MM-JEPA (dev)"),
+        (rv_rep, -0.21, C_RED, "D", "REVE-MM-JEPA (62 inédits)" if fr else "REVE-MM-JEPA (62 unseen)"),
+    ]
+    for src, off, col, mk, lbl in series_specs:
+        for i, (ck, _) in enumerate(emos):
+            ed = src[ck]["eeg->eda"]["excess_diff"]
+            m, lo, hi = float(ed["mean"]), float(ed["ci95"][0]), float(ed["ci95"][1])
+            bx.errorbar(
+                m,
+                yb[i] + off,
+                xerr=[[m - lo], [hi - m]],
+                fmt=mk,
+                ms=4.3,
+                capsize=2.0,
+                lw=1.2,
+                color=col,
+                label=lbl if i == 0 else None,
+            )
+
+    bx.axhspan(yb[0] - 0.42, yb[0] + 0.42, color="#ebf5fb", zorder=0)
+    bx.set_yticks(yb, [e[1] for e in emos], fontsize=8.3)
+    bx.set_xlim(-0.068, 0.115)
+    bx.set_xticks([-0.05, 0.00, 0.05, 0.10])
+    bx.set_xticklabels(["-0,05", "0,00", "+0,05", "+0,10"] if fr else ["-0.05", "0.00", "+0.05", "+0.10"], fontsize=8.3)
+    bx.set_xlabel(
+        "Excès de couplage JEPA EEG vers EDA (vs neutre)"
+        if fr
+        else "Excess JEPA coupling EEG to EDA (vs neutral)"
+    )
+    bx.set_title(
+        "B. Couplage JEPA par émotion (dev vs 62 inédits)"
+        if fr
+        else "B. Emotion-specific JEPA coupling (dev vs 62 unseen)",
+        fontsize=9.4,
+        fontweight="bold",
+        loc="left",
+    )
+    bx.legend(loc="upper center", bbox_to_anchor=(0.50, -0.20), ncol=2, fontsize=7.1, frameon=False)
+    bx.grid(axis="x", alpha=0.20)
+
+    fig.tight_layout()
+    _save(fig, "fig5_deep_multimodal_jepa", fr)
+
+
 def main() -> None:
     (ROOT / "out").mkdir(exist_ok=True)
     for fr in (True, False):
         plot_fig1_chronology_and_ecg(fr)
         plot_fig3_models_and_checks(fr)
         plot_fig4_sensors_and_latency(fr)
+        plot_fig5_deep_multimodal_and_jepa(fr)
     print("Generated clear pedagogical figures in paper/figures/.")
 
 

@@ -51,4 +51,52 @@ The two published 5-s RMSSD correlations answer different questions. Within-ID c
 \quad\href{https://github.com/mathiaschebbah/habs/actions/runs/44635461916/attempts/2}{RMSSD, 9dfefdf}
 \quad\href{https://github.com/mathiaschebbah/habs/actions/runs/45091493959}{Video, 9989627}
 \quad\href{https://github.com/mathiaschebbah/habs/actions/runs/45604993423}{Study 10, 51394bc}
+
+\clearpage
+\normalsize
+\section*{S6. Multimodal deep learning, fine-tuning, 6-family stacking, and JEPA coupling (Study 12)}
+All Study 12 experiments use the strict causal $[-3, 10)$~s window exclusively (zero post-clip $10$--$12$~s data) under the $3\times3$ blocked person $\times$ theme cross-validation on dev (12,693 trials, 228 IDs, 208 eligible for within-person AUC, 66 themes).
+
+\textbf{Fine-tuning, raw encoders, and continued pretraining on H100.} Full-rank $L_2$-normalized frozen probes (\texttt{REVE} RBF $0.5727$ [$0.5561$, $0.5891$], linear $0.5718$ [$0.5554$, $0.5879$]) and compact raw-signal networks (\texttt{MultiScaleEEGNet10s}, 2,913 params, $0.5727$ [$0.5579$, $0.5883$], Macro-F1 $0.5450$; \texttt{ConformerFBCSPDelta}, 99.7k params, $0.5722$ [$0.5573$, $0.5875$]; \texttt{CompactMMFBCSPNet}, 24,083 params, $0.5643$ [$0.5512$, $0.5773$], Macro-F1 $0.5406$) outperform heavy fine-tuning and large raw peripheral encoders:
+\begin{center}\scriptsize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lcccc}\toprule
+GPU model (H100, $[-3,10)$~s) & Params & Time (s) & Direct AUC [95\% CI] & V\&A AUC [95\% CI] \\ \midrule
+REVE frozen attention head (EEG) & 135k & 20.8 & 0.5630 [0.5467, 0.5796] & 0.5204 [0.5033, 0.5379] \\
+REVE frozen + raw MM encoders & 774k & 92.9 & 0.5213 [0.5056, 0.5361] & 0.5248 [0.5099, 0.5396] \\
+REVE full FT top-4 (EEG) & 12.70M & 295.4 & 0.5541 [0.5369, 0.5707] & 0.5294 [0.5133, 0.5448] \\
+REVE full FT top-4 + MM encoders & 13.33M & 321.0 & 0.5199 [0.5030, 0.5359] & 0.5301 [0.5161, 0.5440] \\
+REVE-DAPT-JEPA (frozen / MM FT) & SSL + 13.3M & 382.2 & 0.5606 / 0.5402 & 0.5588 / 0.5417 \\
+REVE-CrossModal-JEPA (frozen / MM FT) & SSL + 13.3M & 493.7 & 0.5394 / 0.5487 & 0.5541 / 0.5470 \\
+EEGPT frozen MLP head (EEG) & 200k & 17.1 & 0.5533 [0.5387, 0.5681] & 0.5404 [0.5245, 0.5562] \\
+EEGPT frozen + raw MM encoders & 839k & 86.1 & 0.5406 [0.5266, 0.5543] & 0.5349 [0.5186, 0.5509] \\
+EEGPT full FT top-50\% (EEG) & 12.82M & 892.9 & 0.5549 [0.5385, 0.5709] & 0.5025 [0.4858, 0.5185] \\
+EEGPT full FT top-50\% + MM encoders & 13.46M & 913.7 & 0.5408 [0.5261, 0.5556] & 0.5163 [0.4993, 0.5329] \\
+\bottomrule\end{tabular}
+\end{center}
+
+\textbf{6-family stack, LOFO ablations, controls, and locked holdouts.} On dev, family AUCs are: tabular peripheral $0.5624$, causal Riemannian $0.5703$, tabular EEG/cross-modal $0.5717$, raw-EEG CNNs $0.5855$, 4 frozen EEG foundation models $0.5879$ (same-fit $0.5898$). Correlations between tabular peripheral predictions and neural families remain very low ($r = 0.045$ Riemannian, $0.104$ raw-EEG CNNs, $0.127$ foundation models). The 100\% raw-signal GPU ensemble reaches $0.5910$ [$0.5764$, $0.6056$] (Macro-F1 $0.5512$). The locked dev winner (\texttt{master\_top\_specialists\_equal\_z}, equal-weight average of 29 fold-standardized specialists) achieves $0.6059$ [$0.5911$, $0.6205$] (same-fit $0.5996$ [$0.5825$, $0.6172$], Macro-F1 $0.5586$, pooled AUC $0.5831$), gaining $+0.0400$ [$+0.0273$, $+0.0526$] over \texttt{Ridge} 284 ($0.5659$, $69.7\%$ of 208 IDs improved) and $+0.0193$ [$+0.0063$, $+0.0327$] over \texttt{EEGNet + body} ($0.5866$). The 5-family variant without raw peripheral CNNs reaches $0.6045$ (same-fit $0.6000$, Macro-F1 $0.5624$). Under leave-one-family-out (LOFO) ablation from the 6-family equal-z stack ($0.6030$), dropping foundation models costs $-0.0043$ [$-0.0080$, $-0.0006$], tabular peripheral $-0.0032$ [$-0.0063$, $-0.0000$], raw-EEG CNNs $-0.0021$ [$-0.0054$, $+0.0010$], and Riemannian $-0.0005$. Sanity controls: within-person label shuffle (NC1) $0.5121$ [$0.4978$, $0.5263$]; pre-onset $[-3,0)$~s window only including foundation probes (NC2) $0.5372$ [$0.5224$, $0.5527$]. One-shot locked holdout verification (thresholds frozen from dev):
+\begin{center}\scriptsize\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lccccc}\toprule
+Locked split & $n$ (trials) & Ridge 284 & Locked stack & Delta [95\% CI] & F1 (Ridge / Stack) \\ \midrule
+\texttt{test\_new\_person} & 78 (4,934) & 0.5626 [0.5398, 0.5870] & 0.5874 [0.5611, 0.6153] & $+0.0249$ [$+0.0082$, $+0.0411$] & 0.5367 / 0.5378 \\
+\texttt{test\_new\_video} & 71 (3,866) & 0.6316 [0.5933, 0.6699] & 0.6667 [0.6329, 0.7019] & $+0.0350$ [$+0.0063$, $+0.0644$] & 0.5459 / 0.5587 \\
+\texttt{test\_new\_both} & 30 (1,481) & 0.5745 [0.5078, 0.6366] & 0.5539 [0.4786, 0.6290] & $-0.0206$ [$-0.0658$, $+0.0237$] & 0.5226 / 0.5245 \\
+\bottomrule\end{tabular}
+\end{center}
+
+\textbf{Emotion-specific JEPA cross-organ coupling.} Two 12-pair directed architectures (\texttt{PhysioJEPA} and \texttt{REVE-MM-JEPA}) were trained on $[-3, 10)$~s, evaluated out-of-fold on 147 dev IDs (6,750 labeled trials), and replicated on 62 unseen IDs (3,527 trials). Trial-specific coupling exceeds shuffles on all 12 pairs ($p < 0.0001$). No 7-emotion clustering emerges: equal-$N$ unbiased Linear CKA omnibus $p = 0.1125$ on dev ($0.5375$ and $0.7875$ on 62 unseen IDs), $k$-means ARI $= 0.0012$ / $0.0021$ on dev ($0.0003$ / $0.0000$ unseen), 7-class decoding Macro-F1 $= 0.1469$ / $0.1433$ (chance $0.1429$; only fear beats chance OvR in \texttt{PhysioJEPA}, $0.5408$ [$0.5149$, $0.5681$]). Excess coupling into EDA vs neutral (EEG$\to$EDA, nearly identical for ECG$\to$EDA and Resp$\to$EDA):
+\begin{center}\scriptsize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lcccc}\toprule
+Emotion (vs neutral) & PhysioJEPA dev ($n\approx 90$) & PhysioJEPA unseen ($n\approx 36$) & REVE-MM dev & REVE-MM unseen \\ \midrule
+\textbf{Fear} & $+0.0510$ ($q=0.0195$) & $+0.0464$ ($p=0.0040$) & $+0.0706$ ($q<0.001$) & $+0.0498$ ($p=0.0053$) \\
+Disgust & $+0.0043$ ($q=0.88$) & $+0.0023$ ($p=0.93$) & $+0.0331$ ($q=0.089$) & $+0.0020$ ($p=0.95$) \\
+Anger & $+0.0127$ ($q=0.54$) & $+0.0066$ ($p=0.61$) & $+0.0304$ ($q=0.051$) & $+0.0044$ ($p=0.78$) \\
+Sadness & $-0.0127$ ($q=0.78$) & $+0.0076$ ($p=0.75$) & $-0.0010$ ($q=0.95$) & $+0.0047$ ($p=0.85$) \\
+Joy & $+0.0155$ ($q=0.52$) & $-0.0001$ ($p=0.98$) & $+0.0230$ ($q=0.16$) & $+0.0024$ ($p=0.90$) \\
+Relaxation & $-0.0063$ ($q=0.87$) & $-0.0007$ ($p=0.97$) & $-0.0137$ ($q=0.49$) & $-0.0047$ ($p=0.83$) \\
+\bottomrule\end{tabular}
+\end{center}
+
+\smallskip
+\small\href{https://github.com/mathiaschebbah/habs/actions/runs/47641040405}{S12 CPU fusion}\quad\href{https://github.com/mathiaschebbah/habs/actions/runs/47675582574}{S12 REVE FT/DAPT}\quad\href{https://github.com/mathiaschebbah/habs/actions/runs/47671549701}{S12 EEGPT FT}\quad\href{https://github.com/mathiaschebbah/habs/actions/runs/47651484765}{S12 JEPA coupling}\quad\href{https://github.com/mathiaschebbah/habs/actions/runs/47665210006}{S12 GPU v2}\quad\href{https://github.com/mathiaschebbah/habs/actions/runs/47670343762}{S12 Master stack}
 \end{document}

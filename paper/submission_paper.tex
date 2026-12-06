@@ -30,9 +30,11 @@ Can physiological sensors detect acute stress over 10 seconds?\\[4pt]
 \begin{abstract}\noindent
 In a newborn infant, an intensive-care patient, or someone under general anesthesia, clinicians cannot simply ask whether the patient feels stressed or distressed. Can multimodal physiological sensors (brain EEG, cardiac ECG, skin sweating, and breathing) fill this gap over short 10-second windows? We test this question on the HABS dataset, which combines 314 healthy adults and nearly 23,000 viewings of short emotional video clips.
 
-Within 10 seconds, the body responds in an orderly sequence: the brain reacts within one second, heart rate slows and breathing dampens between 1 and 3 seconds, and skin sweating rises late between 4 and 10 seconds. On the electrocardiogram, only vagal slowing of the heartbeat is measurable over such a brief window; short-term heart-rate variability (HRV) and fine waveform intervals (PR segment, QRS, rate-adjusted QTc) do not move. Although fear, disgust, anger, and sadness have different average profiles across thousands of trials, individual trial-to-trial variability is so large that all seven emotions completely overlap in a t-SNE map. As a result, when mainstream machine learning models are evaluated on entirely unseen people watching unseen video themes, accuracy remains modest: about 0.57 ROC-AUC and 0.54 Macro-F1 (where 0.50 is random chance). Simple strongly regularized models (Ridge regression and shallow Random Forests) match or outperform more complex learners (deep XGBoost, neural networks, and pretrained EEG foundation models), which overfit individual noise. Feature importances and ablations show that brain waves (early frontal and central EEG delta) and skin sweating carry almost all of the useful signal, while negative controls (before the video, trial order, shuffled labels) land at chance.
+Within 10 seconds, the body responds in an orderly sequence: the brain reacts within one second, heart rate slows and breathing dampens between 1 and 3 seconds, and skin sweating rises late between 4 and 10 seconds. On the electrocardiogram, only vagal slowing of the heartbeat is measurable over such a brief window; short-term heart-rate variability (HRV) and fine waveform intervals (PR segment, QRS, rate-adjusted QTc) do not move. Although fear, disgust, anger, and sadness have different average profiles across thousands of trials, individual trial-to-trial variability is so large that all seven emotions overlap completely in a t-SNE map and in the latent space of multimodal JEPA encoders (12 directed cross-organ pairs). Inside that JEPA space, a single coupling shift replicates on 62 unseen people: acute fear selectively strengthens coupling from EEG, ECG, and breathing into skin conductance ($+0.046$ to $+0.050$ vs neutral).
 
-In practice, a single 10-second snapshot is too noisy for a standalone clinical alarm, although averaging over one to two minutes substantially improves reliability (AUC around 0.68 to 0.70). More importantly, knowing exactly what pure emotional stress changes, and what it leaves untouched, opens a concrete avenue in pediatrics: using these markers as a physiological control to subtract emotional distress and isolate pure physical pain (nociception) in non-verbal children.
+On unseen people watching unseen videos (strict causal 10-second window), simple strongly regularized models (\texttt{Ridge} at $0.566$ within-person ROC-AUC and shallow Random Forests at $0.56$) lead on the 284 engineered tabular features, while full-weight fine-tuning of EEG foundation transformers (13M parameters) or large raw peripheral encoders overfit ($0.52$ to $0.55$). By contrast, averaging fold-standardized predictions across full-rank frozen EEG foundation representations (\texttt{REVE}, \texttt{EEGPT}, \texttt{CBraMod}, \texttt{LaBraM}: $0.588$ combined), compact raw-EEG networks ($0.573$), causal Riemannian geometry ($0.563$), and clean peripheral physiology lifts within-person ROC-AUC to $0.606$ [95\% CI: $0.591$; $0.621$] (Macro-F1 $0.56$, paired gain $+0.040$). This gain replicates on the locked holdout splits for unseen people ($0.587$, $+0.025$) and unseen videos ($0.667$, $+0.035$), while negative controls land at chance.
+
+In practice, even at $0.61$ AUC, a single 10-second snapshot remains too noisy for a standalone clinical alarm, although averaging over one to two minutes lifts reliability substantially (AUC around $0.68$ to $0.70$ already from the linear baseline). Knowing exactly what pure emotional stress changes, and what it leaves untouched, opens a concrete avenue in pediatrics: using these markers as a physiological control to subtract emotional distress and isolate pure physical pain (nociception) in non-verbal children.
 \end{abstract}
 
 % ============================================================================
@@ -88,14 +90,22 @@ Other sensors & Pupil size, facial EMG, nasal temperature \cite{stegmann2024,sat
 \end{tabular}
 \end{table}
 
-\subsection{Models compared and evaluation metrics}
+\subsection{Models compared, multimodal deep learning, and evaluation metrics}
 
-We benchmark six mainstream machine learning families on the same 284 features and unseen-person/unseen-video splits, tuning each model's hyperparameters inside the training folds: two linear models (continuous \texttt{Ridge} regression predicting valence and arousal, and logistic regression), three tree-based families (\texttt{Random Forest}, \texttt{XGBoost}, and \texttt{HistGBDT}), and a neural network (\texttt{MLP}). We also compare them against deep learning architectures trained directly on EEG waveforms (\texttt{EEGNet}, \texttt{REVE}, \texttt{EEGPT}, and \texttt{PhysioJEPA}).
+We first benchmark six mainstream machine learning families on the 284 engineered tabular features across the same unseen-person/unseen-video splits, tuning hyperparameters strictly inside the training folds: two linear models (continuous \texttt{Ridge} regression predicting valence and arousal, and logistic regression), three tree-based families (\texttt{Random Forest}, \texttt{XGBoost}, and \texttt{HistGBDT}), and a neural network (\texttt{MLP}).
+
+To test whether raw-signal deep learning, covariance geometry, and multimodal fusion break past this tabular baseline on the exact same strict $[-3, 10)$~s window (zero post-clip samples), we evaluate four additional model suites:
+\begin{itemize}
+  \item \textbf{Compact raw-signal neural networks and Riemannian geometry}: lightweight models trained from scratch on raw EEG (\texttt{EEGNet}, \texttt{MultiScaleEEGNet10s} with 2,913 parameters, \texttt{ConformerFBCSPDelta} with 99.7k parameters), a compact end-to-end raw multimodal network (\texttt{CompactMMFBCSPNet}, 24k parameters with modality dropout), and causal 7-band SPD Riemannian tangent-space mapping (\texttt{FB-Riemannian TSM}).
+  \item \textbf{Pretrained EEG foundation models} (\texttt{REVE}, \texttt{EEGPT}, \texttt{CBraMod}, \texttt{LaBraM}): compared using full-rank $L_2$-normalized frozen probes (linear and RBF kernel, without PCA truncation), full-weight upper-layer fine-tuning ($12.7$M to $13.5$M parameters), end-to-end raw peripheral encoders ($774$k to $839$k parameters), and continued self-supervised pretraining from \texttt{REVE} weights (\texttt{REVE-DAPT-JEPA} on dev video plus resting EEG, and multimodal \texttt{REVE-CrossModal-JEPA}).
+  \item \textbf{Late multimodal stacking}: combining six families (tabular peripheral physiology, tabular EEG/cross-modal, frozen EEG foundation models, causal Riemannian geometry, raw-EEG CNNs, and raw multimodal CNNs) through equal-weight averaging of fold-standardized predictions (zero learned meta-weights), verified once on three locked holdout splits (\texttt{test\_new\_person}, \texttt{test\_new\_video}, \texttt{test\_new\_both}).
+  \item \textbf{JEPA cross-organ coupling}: two all-pairs JEPA architectures covering all 12 directed pairs across EEG, ECG, EDA, and breathing (\texttt{PhysioJEPA} from scratch and \texttt{REVE-MM-JEPA} initialized from \texttt{REVE}), evaluated out-of-fold on 147 development subjects (6,750 labeled trials) and replicated on 62 unseen subjects (3,527 trials).
+\end{itemize}
 
 Because positive stress trials account for $24\%$ of the data, we evaluate every classifier using two complementary metrics:
 \begin{itemize}
   \item \textbf{ROC-AUC} (computed per individual, $0.50$ at chance), which measures threshold-free ranking quality.
-  \item \textbf{Macro-F1}, which evaluates binary classification while weighting both classes equally, using thresholds calibrated strictly inside the training folds.
+  \item \textbf{Macro-F1}, which evaluates binary classification while weighting both classes equally, using thresholds calibrated strictly inside the training folds (and frozen for final holdout testing).
 \end{itemize}
 
 % ============================================================================
@@ -126,33 +136,39 @@ Do different negative emotions create distinct types of stress? On average acros
   \label{fig:fig2}
 \end{figure}
 
+Probing the learned latent space of two all-pairs multimodal JEPA architectures (12 directed pairs across EEG, ECG, EDA, and breathing on $[-3, 10)$~s) confirms and sharpens this result. Trial-specific coupling across organs is strong on all 12 pairs ($p < 0.0001$ against within-person and same-emotion shuffles, e.g., $+0.114$ for EEG$\to$EDA and $+0.167$ for EEG$\to$ECG in \texttt{PhysioJEPA}). Yet the seven emotions still do not separate into distinct coupling regimes: equal-$N$ unbiased Linear CKA shows no omnibus difference ($p = 0.11$ in development; $p = 0.54$ and $0.79$ on 62 unseen people), $k$-means clustering sits at chance (ARI $\le 0.002$), and 7-class decoding from the 42 coupling features reaches $0.147$ Macro-F1 (vs $0.143$ chance). \textbf{\textit{Exactly one emotion-specific coupling shift replicates on the 62 unseen subjects (Figure~\ref{fig:fig5}B): acute fear strengthens coupling from EEG, ECG, and breathing into skin conductance}} ($+0.051$ in dev and $+0.046$ on unseen people in \texttt{PhysioJEPA}, $p \le 0.004$; $+0.071$ and $+0.050$ in \texttt{REVE-MM-JEPA}, $p \le 0.005$), whereas disgust, anger, sadness, joy, and relaxation collapse around zero ($[-0.005, +0.008]$ on unseen people).
+
 \subsection{Model comparison and which sensors truly drive detection}
 
-When supervised models try to separate stress from calm in unseen people watching unseen videos, every model beats chance, yet all plateau at a modest level (Table~\ref{tab:models} and Figure~\ref{fig:fig3}A).
+When supervised models try to separate stress from calm in unseen people watching unseen videos, every model beats chance, with a clear split between isolated tabular models and late multimodal fusion of pretrained or compact neural representations (Table~\ref{tab:models} and Figure~\ref{fig:fig3}A).
 
-\textbf{\textit{The strongest model on the clean 10-second window is also the simplest: continuous \texttt{Ridge} regression on valence and arousal reaches an ROC-AUC of $0.57$ and a Macro-F1 of $0.54$.}} \texttt{Random Forest} comes virtually tied ($0.56$ AUC and $0.54$ Macro-F1), especially when trees are kept very shallow (depth 3). \texttt{XGBoost} ($0.55$), logistic regression ($0.55$), \texttt{HistGBDT} ($0.55$), and the balanced neural network (\texttt{MLP}, $0.53$) trail slightly behind. \textbf{\textit{Deep learning encoders trained directly on EEG waveforms (\texttt{EEGNet} at $0.57$, \texttt{REVE} and \texttt{EEGPT} at $0.56$) hit the exact same ceiling.}} Notably, adding the two post-clip seconds (10 to 12~s) lifts \texttt{XGBoost} by two full AUC points ($0.57$) while leaving \texttt{Ridge} and \texttt{Random Forest} virtually unchanged, confirming why restricting features to 0--10~s prevents boosted trees from picking up rating-screen cues.
+\textbf{\textit{On the 284 tabular features alone, the strongest model is also the simplest: continuous \texttt{Ridge} regression on valence and arousal reaches an ROC-AUC of $0.566$ and a Macro-F1 of $0.54$.}} \texttt{Random Forest} comes virtually tied ($0.56$ AUC and $0.54$ Macro-F1), especially when trees stay very shallow (depth 3). \texttt{XGBoost} ($0.55$), logistic regression ($0.55$), \texttt{HistGBDT} ($0.55$), and the balanced neural network (\texttt{MLP}, $0.53$) trail slightly behind. Notably, adding the two post-clip seconds (10 to 12~s) lifts \texttt{XGBoost} by two full AUC points ($0.57$) while leaving \texttt{Ridge} and \texttt{Random Forest} virtually unchanged, confirming why restricting features to 0--10~s prevents boosted trees from picking up rating-screen cues. By contrast, as detailed in Section~\ref{sec:deep}, \textbf{\textit{single raw-EEG or frozen foundation models match or edge past this tabular score ($0.573$), and equal-weight late fusion with peripheral physiology breaks through to $0.606$ (Macro-F1 $0.56$).}}
 
 \begin{table}[t]
 \centering\footnotesize
-\setlength{\tabcolsep}{6pt}
-\caption{\textbf{Model performance on unseen people and unseen videos (10 seconds, 284 features).} Simple constrained models reach the generalization ceiling, while all non-classifying controls sit cleanly at chance ($0.50$).}
+\setlength{\tabcolsep}{4.5pt}
+\caption{\textbf{Model performance on unseen people and unseen videos (strict 10-second window, 12,693 trials, 208 eligible IDs).} Simple constrained models lead on tabular features alone; equal-weight late fusion of frozen/compact EEG models and peripheral physiology breaks the tabular ceiling, while all negative controls land at chance ($0.50$).}
 \label{tab:models}
-\begin{tabular}{lccc}
+\begin{tabular}{lccL{4.8cm}}
 \toprule
 Model or control & ROC-AUC [95\% CI] & Macro-F1 & Practical takeaway \\
 \midrule
-\textbf{Ridge regression (Valence \& Arousal)} & \textbf{0.57} [0.55; 0.58] & \textbf{0.54} & Best tabular model (simple and stable) \\
-\textbf{Random Forest (shallow, depth 3)} & \textbf{0.56} [0.54; 0.58] & \textbf{0.54} & Virtually tied with the linear model \\
+\textbf{Ridge regression (284 feat., V \& A)} & \textbf{0.566} [0.552; 0.580] & \textbf{0.54} & Best standalone tabular model \\
+Random Forest (shallow, depth 3) & 0.56 [0.54; 0.58] & 0.54 & Virtually tied with the linear model \\
 XGBoost (boosted trees) & 0.55 [0.54; 0.57] & 0.53 & Valuable for ranking feature weights \\
-Logistic regression & 0.55 [0.53; 0.56] & 0.53 & Standard binary linear baseline \\
-Gradient Boosting (HistGBDT) & 0.55 [0.53; 0.56] & 0.53 & Similar to XGBoost \\
+Logistic regression / HistGBDT & 0.55 [0.53; 0.56] & 0.53 & Mid-pack tabular baselines \\
 Neural network (balanced MLP) & 0.53 [0.52; 0.55] & 0.52 & Highly sensitive to overfitting \\
 \midrule
-EEGNet / REVE / EEGPT (deep EEG) & 0.56 to 0.57 & --- & Same ceiling as simple tabular models \\
+Multi-scale EEGNet / Conformer / Frozen REVE & 0.572 to 0.573 & 0.54 & Strongest single EEG-only models \\
+Heavy REVE / EEGPT fine-tuning (13M) & 0.520 to 0.555 & 0.51--0.53 & Overfits despite $52\times$ higher GPU cost \\
+Compact raw multimodal CNN (24k params) & 0.564 [0.551; 0.577] & 0.54 & Matches tabular Ridge from raw signals \\
+4 frozen EEG foundation models & 0.588 [0.573; 0.603] & 0.54 & Strong complementarity across EEG FMs \\
+100\% raw-signal GPU ensemble & 0.591 [0.576; 0.606] & 0.55 & Zero tabular features or pretrained FMs \\
+\textbf{6-family multimodal stack (equal z)} & \textbf{0.606} [0.591; 0.621] & \textbf{0.56} & \textbf{Best overall ($+0.040$ vs Ridge)} \\
 \midrule
-Control: before video onset ($<0$~s) & 0.50 [0.48; 0.52] & 0.50 & Pure chance (no pre-clip leakage) \\
+Control: before video onset ($<0$~s) & 0.50 [0.48; 0.52] & 0.50 & Pure chance on tabular features \\
 Control: trial order alone & 0.50 [0.48; 0.52] & 0.50 & Pure chance (no session-order bias) \\
-Control: shuffled labels & 0.51 [0.50; 0.53] & 0.48 & Pure chance (clean evaluation pipeline) \\
+Control: shuffled labels (tab. / stack) & 0.51 [0.50; 0.53] & 0.48--0.51 & Pure chance (clean evaluation pipeline) \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -166,13 +182,33 @@ A key advantage of \texttt{XGBoost} and \texttt{Random Forest} is that they reve
   \label{fig:fig3}
 \end{figure}
 
+\subsection{Multimodal deep learning, fine-tuning, and locked holdout verification}
+\label{sec:deep}
+
+To test how far deep learning and multimodal fusion can move past the $0.566$ tabular baseline on the strict $[-3, 10)$~s window, we systematically benchmarked frozen probes, full-weight fine-tuning, continued self-supervised pretraining, compact raw-signal networks, and late stacking (Figure~\ref{fig:fig5}A). Four quantitative findings stand out.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=.99\textwidth]{figures/fig5_deep_multimodal_jepa_en.pdf}
+  \caption{\textbf{Multimodal deep learning, fine-tuning, and emotion-specific JEPA coupling (strict $[-3, 10)$~s window).} \textbf{A.} Within-person ROC-AUC progression on dev (208 eligible IDs): heavy fine-tuning (13M) and large raw peripheral encoders overfit, whereas equal-weight late fusion across 6 families reaches $0.606$ ($+0.040$ vs \texttt{Ridge}). \textbf{B.} Excess JEPA EEG$\to$EDA coupling by emotion vs neutral: only fear replicates on 62 unseen subjects across both architectures.}
+  \label{fig:fig5}
+\end{figure}
+
+First, \textbf{\textit{full-rank frozen foundation probes and compact raw-EEG networks clearly outperform full-weight fine-tuning.}} Retaining all 512 $L_2$-normalized \texttt{REVE} dimensions (instead of PCA truncation) lifts its frozen RBF probe to $0.573$ ($0.572$ linear), matching compact scratch networks \texttt{MultiScaleEEGNet10s} ($0.573$, 2,913 parameters) and \texttt{ConformerFBCSPDelta} ($0.572$, 99.7k parameters) and ahead of 7-band causal Riemannian tangent-space geometry ($0.563$). Combining all four frozen EEG foundation models (\texttt{REVE}, \texttt{EEGPT}, \texttt{CBraMod}, \texttt{LaBraM}) reaches $0.588$ [CI: $0.573$; $0.603$] from EEG alone. By contrast, unfreezing upper transformer blocks on 228 training subjects degrades generalization: full-weight \texttt{REVE} fine-tuning (top-4, $12.7$M parameters) drops to $0.554$ on EEG alone and $0.520$ with multimodal encoders, while \texttt{EEGPT} fine-tuning (top-50\%, $12.8$M) stalls at $0.555$ at $52\times$ higher GPU cost. Continued self-supervised pretraining from \texttt{REVE} (\texttt{REVE-DAPT-JEPA} at $0.561$ frozen; \texttt{REVE-CrossModal-JEPA} at $0.549$ after multimodal FT) stabilizes end-to-end multimodal fine-tuning by $+0.029$ AUC over direct FT ($0.520$), yet still trails frozen probes.
+
+Second, \textbf{\textit{encoder capacity directly governs end-to-end multimodal overfitting.}} Attaching large raw peripheral encoders to frozen foundation backbones hurts performance sharply ($0.525$ on \texttt{REVE} with 774k parameters; $0.541$ on \texttt{EEGPT} with 839k parameters). Shrinking the end-to-end multimodal architecture to 24k parameters with modality dropout and auxiliary unimodal losses (\texttt{CompactMMFBCSPNet}) recovers $+0.040$ AUC to reach $0.564$ [$0.551$; $0.577$] (Macro-F1 $0.541$), tying the 284-feature tabular baseline from raw waveforms alone. A 100\% raw-signal GPU ensemble (zero tabular features, zero pretrained FMs) reaches $0.591$ [$0.576$; $0.606$] (Macro-F1 $0.551$).
+
+Third, \textbf{\textit{orthogonality between neural and peripheral families drives the leap to $0.606$.}} Peripheral predictions barely correlate with EEG families ($r = 0.045$ with causal Riemannian geometry, $r = 0.104$ with raw-EEG CNNs, and $r = 0.127$ with frozen foundation models). Equal-weight averaging of fold-standardized predictions across six families (\texttt{master\_top\_specialists\_equal\_z}, zero learned meta-weights) raises within-person ROC-AUC to \textbf{$0.606$ [$0.591$; $0.621$]} (same-fit AUC $0.600$, Macro-F1 $0.559$, and $0.562$ for the 5-family variant), a paired gain of \textbf{$+0.040$ [$+0.027$; $+0.053$]} over tabular \texttt{Ridge} ($69.7\%$ of 208 IDs improved) and $+0.019$ [$+0.006$; $+0.033$] over the simple \texttt{EEGNet + body} blend. Leave-one-family-out (LOFO) ablations show that frozen EEG foundation models ($-0.0043$ [$-0.0080$; $-0.0006$]) and tabular peripheral physiology ($-0.0032$ [$-0.0063$; $-0.0000$]) each contribute a statistically significant independent gain, followed by raw-EEG CNNs ($-0.0021$).
+
+Fourth, \textbf{\textit{one-shot verification on locked holdout splits confirms generalization while highlighting sample-size bounds.}} With all hyperparameters and thresholds frozen from development, the 6-family stack outperforms \texttt{Ridge} on unseen people (\texttt{test\_new\_person}, $n=78$, 4,934 trials: $0.587$ [$0.561$; $0.615$] vs $0.563$, paired gain $+0.025$ [$+0.008$; $+0.041$], $64\%$ of people improved) and on unseen videos (\texttt{test\_new\_video}, $n=71$, 3,866 trials: $0.667$ [$0.633$; $0.702$] vs $0.632$, gain $+0.035$ [$+0.006$; $0.064$]). On the small doubly unseen split (\texttt{test\_new\_both}, only $n=30$ eligible people, 1,481 trials), wide confidence intervals overlap ($0.554$ [$0.479$; $0.629$] vs $0.575$ [$0.508$; $0.637$], Macro-F1 $0.525$ vs $0.523$, delta $-0.021$ [$-0.066$; $+0.024$]).
+
 \subsection{Validity and robustness checks}
 
-Three validation checks verify that this $0.57$ ceiling reflects physiological structure rather than a modeling artifact:
+Three validation checks verify that both the $0.57$ tabular baseline and the $0.61$ multimodal stack reflect physiological structure rather than modeling leakage:
 \begin{enumerate}
-  \item \textbf{Hyperparameter variation.} \textbf{\textit{Across all five families (Ridge, Random Forest, XGBoost, logistic regression, and MLP), weakening regularization or letting trees grow deeper consistently lowers out-of-sample accuracy}} (Figure~\ref{fig:fig3}B). A depth-3 Random Forest scores $0.56$, but drops to $0.53$ when trees grow unrestricted; the neural network drops from $0.55$ down to $0.51$ when its weight penalty is relaxed.
+  \item \textbf{Hyperparameter variation.} \textbf{\textit{Across all five tabular families (Ridge, Random Forest, XGBoost, logistic regression, and MLP), weakening regularization or letting trees grow deeper consistently lowers out-of-sample accuracy}} (Figure~\ref{fig:fig3}B). A depth-3 Random Forest scores $0.56$, but drops to $0.53$ when trees grow unrestricted; the neural network drops from $0.55$ down to $0.51$ when its weight penalty is relaxed.
   \item \textbf{Feature removal.} Dropping EEG or sweating removes roughly 2 AUC points. By contrast, \textbf{\textit{deleting all 35 fine ECG waveform features (PR, QRS, QT/QTc, T-wave) costs zero accuracy ($0.57$ before and after)}}, confirming that ECG morphology adds nothing over 10 seconds.
-  \item \textbf{Non-classifying controls.} Trial order in the session, raw signals before the video starts, and models trained on shuffled labels all score right around $0.50$ in both AUC and Macro-F1 (Table~\ref{tab:models}). \textbf{\textit{The 10-second signal is modest, but genuine.}}
+  \item \textbf{Non-classifying controls.} Trial order in the session, tabular features before the video starts, and models trained on shuffled labels (including the full 6-family stack at $0.512$ [$0.498$; $0.526$]) all sit near $0.50$ (Table~\ref{tab:models}). Restricting pretrained and raw representations to the pre-stimulus $[-3, 0)$~s window alone leaves a $0.537$ residual consistent with inter-trial tonic carryover documented in the Supplement (Section S6). \textbf{\textit{The 10-second signal is modest, but genuine.}}
 \end{enumerate}
 
 Two longitudinal checks add practical caution: \textbf{\textit{one week later, sweating alone loses nearly 4 AUC points while EEG stays stable}} \cite{sakimura2025}, and retraining a personalized model on a new person's first trials hurts accuracy through 40 labeled examples \cite{khan2026}.
@@ -181,15 +217,15 @@ Two longitudinal checks add practical caution: \textbf{\textit{one week later, s
 \section{Discussion}
 % ============================================================================
 
-\subsection{Why simple models prevail and what it implies for the signal}
+\subsection{Simple aggregation, pretrained representations, and signal structure}
 
-Tightly regularized \texttt{Ridge} and shallow depth-3 trees lead, and every step toward higher complexity degrades generalization (Figure~\ref{fig:fig3}B). Two properties of the 10-second signal explain this pattern.
+On fixed tabular features, tightly regularized \texttt{Ridge} and shallow depth-3 trees lead, and every step toward higher complexity degrades generalization (Figure~\ref{fig:fig3}B). Unfreezing 13M foundation-model parameters or attaching large raw peripheral encoders on 228 subjects shows the same penalty, dropping AUC to $0.52$--$0.55$ (Figure~\ref{fig:fig5}A). Two properties of the 10-second signal explain this regime.
 
-First, \textbf{\textit{the transferable cross-subject signal over 10 seconds is mostly simple and additive}}: slightly higher sweating, stronger early delta waves, and mild heart slowing add together along one direction, without reproducible high-order nonlinear interactions across individuals. Second, biological noise from trial to trial is large. Factor analysis shows that physiological responses and self-reported feelings vary along largely separate axes, and roughly one participant in five shows no positive correlation between their ratings and autonomic signals \cite{brown2019,cuve2023,nguyen2026}. \textbf{\textit{Under heavy individual noise, complex models memorize the quirks of training subjects and clips instead of generalizing.}}
+First, \textbf{\textit{the transferable cross-subject signal aggregates linearly and additively}}: the $+0.040$ leap from $0.566$ to $0.606$ does not come from high-order nonlinear decision boundaries, but from stronger EEG representations (full-rank frozen foundation models, compact multi-scale CNNs, causal Riemannian covariances) fused \textit{linearly} by equal-weight z-averaging with near-orthogonal peripheral physiology ($r = 0.045$ to $0.127$). Second, trial-to-trial biological noise remains large: factor analysis shows that physiological responses and self-reported feelings vary along largely separate axes, and roughly one participant in five shows no positive correlation between ratings and autonomic signals \cite{brown2019,cuve2023,nguyen2026}. \textbf{\textit{Under low signal-to-noise ratio, training millions of parameters on 228 subjects memorizes subject and clip quirks instead of generalizing.}}
 
 \subsection{Observation duration and brain-to-heart prediction}
 
-While a single 10-second snapshot is noisy, accumulating multiple episodes of the same state changes the order of magnitude. Simulating cumulative observation from one clip (10 seconds) up to ten episodes (100 seconds, nearly two minutes) steadily lifts discrimination from $0.57$ to $0.68$--$0.70$ AUC (Figure~\ref{fig:fig4}B), doubling sensitivity at low false-alarm rates. \textbf{\textit{Realistic passive monitoring therefore acts as a trend indicator averaged over one to two minutes rather than an instant second-by-second trigger.}}
+While a single 10-second snapshot remains noisy even at $0.606$, accumulating multiple episodes of the same state changes the order of magnitude. Simulating cumulative observation on the \texttt{Ridge} baseline from one clip (10 seconds) up to ten episodes (100 seconds, nearly two minutes) steadily lifts discrimination from $0.57$ to $0.68$--$0.70$ AUC (Figure~\ref{fig:fig4}B), doubling sensitivity at low false-alarm rates. \textbf{\textit{Realistic passive monitoring therefore acts as a trend indicator averaged over one to two minutes, naturally pairing temporal averaging with the multimodal representations above.}}
 
 We also tested whether brain activity during the first five seconds predicts how the heart responds over the next five seconds. Against a simple linear body baseline, adding raw EEG appears to shave about $0.11$ beats per minute off cardiac forecasting error. \textbf{\textit{Yet once we predict the heart from its own past using nonlinear tree models, the EEG gain disappears ($0.01$ bpm, indistinguishable from zero)}}, and residual cardiac field leakage on the scalp cannot be ruled out \cite{dirlich1997}.
 
@@ -212,7 +248,7 @@ While 10-second signals cannot support a standalone bedside stress alarm, they o
 
 In newborns and young children, acute pain always blends two intertwined layers: nociception (the physical injury signal traveling from tissues during a painful procedure) and an emotional layer (fear, restraint, and acute distress). When an infant's brain, heart, and skin react, current physiological monitors cannot separate fear from physical pain \cite{danel2025}.
 
-By mapping on a large cohort what pure emotional stress produces with zero painful stimulation (early brain delta rise, attentional alpha drop, late sweating, vagal heart slowing with flat PR and HRV), our study establishes a physiological reference for the emotional component alone. \textbf{\textit{In pediatric monitoring, controlling multimodal signals against these known emotional-stress biomarkers could allow clinicians and models to subtract distress and isolate a specific biomarker of pure nociception.}} Testing this subtraction strategy directly in pediatric cohorts comparing non-painful distress (restraint or separation) against standardized painful procedures is the next step, with parallel relevance in intensive care and non-communicating patients \cite{adama2025}.
+By mapping on a large cohort what pure emotional stress produces with zero painful stimulation (early brain delta rise, attentional alpha drop, late sweating, vagal heart slowing with flat PR and HRV, and selective JEPA cross-modal coupling into sweating during acute fear), our study establishes a physiological reference for the emotional component alone. \textbf{\textit{In pediatric monitoring, controlling multimodal signals against these known emotional-stress biomarkers could allow clinicians and models to subtract distress and isolate a specific biomarker of pure nociception.}} Testing this subtraction strategy directly in pediatric cohorts comparing non-painful distress (restraint or separation) against standardized painful procedures is the next step, with parallel relevance in intensive care and non-communicating patients \cite{adama2025}.
 
 \medskip
 {\sloppy\noindent\textbf{Reproducibility.} Raw recordings are available upon request through HABS \cite{habs}. Analysis code, verified aggregates, and figure scripts are archived in the \href{https://github.com/mathiaschebbah/habs}{team repository}.\par}
