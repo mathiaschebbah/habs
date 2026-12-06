@@ -534,7 +534,7 @@ def train_and_extract_jepa_coupling(
     steps_per_ep = max(1, (len(tr_idx) + bsz - 1) // bsz)
     total_steps = epochs * steps_per_ep
     sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=total_steps)
-    gen = torch.Generator(device=device).manual_seed(seed + 13)
+    gen = torch.Generator().manual_seed(seed + 13)
     rng = np.random.default_rng(seed)
 
     step = 0
