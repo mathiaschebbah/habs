@@ -539,10 +539,11 @@ def main() -> None:
                 "fb_logpow62_lin_blend",
                 "fb_logpow62_rbf_blend",
                 "shallow_fbcsp_delta_v2_blend",
+                "eegnet_multiscale_10s_v2_direct",
                 "eegnet_multiscale_10s_v2_blend",
                 "conformer_fbcsp_delta_v2_blend",
                 "raw_eda_cnn_v2_blend",
-                "raw_periph_mm_cnn_v2_blend",
+                "raw_periph_mm_cnn_v2_va",
                 "compact_mm_fbcsp_periph_v2_blend",
             ],
         ),
@@ -721,7 +722,7 @@ def main() -> None:
                 "eegnet_ens_stress",
                 "eeg_conformer_ens_stress",
                 "shallow_fbcsp_delta_v2_blend",
-                "eegnet_multiscale_10s_v2_blend",
+                "eegnet_multiscale_10s_v2_direct",
                 "conformer_fbcsp_delta_v2_blend",
             )
             if m in dev_oof_store
@@ -730,7 +731,7 @@ def main() -> None:
             m
             for m in (
                 "raw_eda_cnn_v2_blend",
-                "raw_periph_mm_cnn_v2_blend",
+                "raw_periph_mm_cnn_v2_va",
                 "compact_mm_fbcsp_periph_v2_blend",
             )
             if m in dev_oof_store
@@ -761,14 +762,14 @@ def main() -> None:
             "eegnet_ens_stress",
             "eeg_conformer_ens_stress",
             "shallow_fbcsp_delta_v2_blend",
-            "eegnet_multiscale_10s_v2_blend",
+            "eegnet_multiscale_10s_v2_direct",
             "conformer_fbcsp_delta_v2_blend",
             "fb_riem_tsm_lin_blend",
             "fb_riem_tsm_rbf_blend",
             "fb_logpow62_lin_blend",
             "fb_logpow62_rbf_blend",
             "raw_eda_cnn_v2_blend",
-            "raw_periph_mm_cnn_v2_blend",
+            "raw_periph_mm_cnn_v2_va",
             "compact_mm_fbcsp_periph_v2_blend",
             "reve_cs10_lin",
             "reve_cs10_rbf",
