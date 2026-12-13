@@ -1,6 +1,6 @@
 # Team 12, HABS Neuro-AI Hackathon 2026: speaker script (v8)
 
-Planned 9:15 of speech for a 10:00 slot. [click] marks a click that reveals the next element.
+Planned 9:35 of speech for a 10:00 slot. [click] marks a click that reveals the next element.
 
 ## 1. Title (Aurélien, 10 s)
 
@@ -24,11 +24,11 @@ It is a binary classification problem, one prediction per ten-second clip. The i
 
 ## 6. The body responds in order (Aurélien, 40 s)
 
-First step: what the body does. Finding one. On average, it answers in a fixed order. In the first second, slow waves rise in the brain. Between one and three seconds, the heart slows and breathing gets shallower. Sweat comes last, from four to ten seconds. [click] A control tells us what this means. People who stayed calm during the same clips showed the same alpha drop, but no change in heart or sweat. So the heart and the skin follow what people feel, not just what they see. Ashley.
+First step: what the body does. Finding one. On average, it answers in a fixed order. In the first second, slow waves rise in the brain. Between one and three seconds, the heart slows and breathing gets shallower. Sweat comes last, from four to ten seconds. [click] A control tells us what this means. People who stayed calm during the same clips showed the same alpha drop, but their heart and sweat showed no extra change. So the heart and the skin follow what people feel, not just what they see. Ashley.
 
 ## 7. The heart (Ashley, 35 s)
 
-Finding two. The heart surprised us. Under stress, each beat comes about five milliseconds later. The heart brakes, through the vagus nerve. [click] We checked twelve ECG measures, beat by beat, and nothing else moves. This fits an orienting reflex. The body freezes a little to pay attention. Sustained stress and acute pain usually speed the heart up.
+Finding two. The heart surprised us. Under stress, it brakes harder than in calm clips. Each beat comes about five milliseconds later, through the vagus nerve. [click] We checked twelve ECG measures, beat by beat, and nothing else moves. This fits an orienting reflex. The body freezes a little to pay attention. Sustained stress and acute pain usually speed the heart up.
 
 ## 8. Types of stress (Ashley, 35 s)
 
@@ -38,13 +38,13 @@ Second step: is there one stress, or several? Finding three. On average, emotion
 
 Finding four. Each sensor alone cannot tell emotions apart. So we asked whether the links between organs can. We trained JEPA networks, which learn without labels to guess one organ's signal from the others. [click] In fear, and only in fear, the brain, the heart and breathing predict sweat better than in neutral clips. [click] And this holds on 62 people the networks never saw, in two different networks. Single clips are noisy, but fear leaves one pattern that replicates. Mathias will now show whether a model can read stress in a new person.
 
-## 10. Small beats big (Mathias, 35 s)
+## 10. Small beats big (Mathias, 45 s)
 
-Third step, the models. Until the test set, every score comes from cross-validation, with people and video themes held out together. Finding five: smaller wins. On the left, our EEG network, MultiScaleEEGNet, 2,913 parameters trained from scratch on the raw EEG. On the right, REVE, a foundation model pretrained on 60,000 hours of EEG. We retrained its top four layers on our data, 13 million parameters. The tiny one scores higher, 0.57 against 0.55. [click] With only 228 people to learn from, a big model memorizes the people and the clips instead of the stress.
+Third step, the models. Until the test set, every score comes from cross-validation, with people and video themes held out together. Finding five: smaller wins. On top, our EEG network, 2,913 parameters trained from scratch on the raw EEG. Below, REVE, a foundation model pretrained on 60,000 hours of EEG. We retrained 13 million of its parameters on our data. The tiny one scores higher, 0.57 against 0.55. [click] Our hypothesis is that with only 228 people to learn from, a big model memorizes the people and the clips instead of the stress. Frozen, REVE also scores 0.57, so the retraining is what hurts. [click] Which may imply that more people would help more than a bigger model.
 
-## 11. Our network (Mathias, 40 s)
+## 11. Our network (Mathias, 50 s)
 
-Finding six: raw signals are enough. We built our own small network, CompactMMFBCSPNet, 24 thousand parameters, that reads all four signals at once, raw. Each signal gets a tiny branch. A gate then weighs the sensors. [click] In training, we switch sensors off at random, so that it does not lean on just one. [click] With no hand-made measurements at all, it matches the 284 measurements we built by hand.
+Finding six: raw signals are enough. We built our own small network, CompactMMFBCSPNet, 24 thousand parameters, that reads all four signals at once, raw. Each signal gets a tiny branch. A gate then weighs the sensors. [click] In training, we switch sensors off at random, so that it does not lean on just one. [click] With no hand-made measurements at all, it matches the 284 measurements we built by hand. [click] Our hypothesis is that ten seconds carry a weak, mostly linear signal, and hand-made measurements already capture it. Which may imply that the next gain comes from combining models that make different errors.
 
 ## 12. The final model (Mathias, 40 s)
 
@@ -68,7 +68,7 @@ This brings us back to the patients who cannot speak. [click] In a young child, 
 
 ## 17. Thank you (Ashley, 25 s)
 
-To sum up. Our result: 0.59, the AUC of our 6-family stack on new people. Plus five milliseconds: the heart brakes, and nothing else on the ECG moves. 2,913 parameters beat thirteen million. And two minutes to turn the signal into a trend. Ten seconds reveal a response, not yet an alarm. Our code and paper are public. Thank you.
+To sum up. Our result: 0.59, the AUC of our 6-family stack on new people. Plus five milliseconds: the heart brakes harder, and nothing else on the ECG moves. 2,913 parameters beat thirteen million. And two minutes to turn the signal into a trend. Ten seconds reveal a response, not yet an alarm. Our code and paper are public. Thank you.
 
 ## Backup slides for questions
 

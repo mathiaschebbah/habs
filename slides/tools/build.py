@@ -666,22 +666,22 @@ slide("cascade", f"""
 {head('Finding 1. Brain first, heart next, sweat last.')}
 {two('<div class="{c} stack gap24 rise" style="--d:1;">' + cascade_chart() + '<p class="cap">Stress vs calm, average change per second from the start of the clip. Dotted line: no difference.</p></div>',
   '<div class="row gap24 rise" style="--d:2;">' + icon("brain", 88) + icon("heart", 88) + icon("hand", 88) + '</div>'
-  + '<div class="stack gap24 f" data-f="1"><p class="lead">In people who stayed calm during the same clips, alpha still dropped, but heart and sweat did not move.</p>'
+  + '<div class="stack gap24 f" data-f="1"><p class="lead">In people who stayed calm during the same clips, alpha still dropped, but their heart and sweat showed no extra change.</p>'
   '<p>So the heart and the skin follow what people feel, not just what they see.</p></div>', wide=True)}""",
       "Aurélien", 40, "The body responds in order",
       "First step: what the body does. Finding one. On average, it answers in a fixed order. In the first second, slow waves rise in the brain. "
       "Between one and three seconds, the heart slows and breathing gets shallower. Sweat comes last, from four to ten seconds. "
       "[click] A control tells us what this means. People who stayed calm during the same clips showed the same alpha drop, "
-      "but no change in heart or sweat. So the heart and the skin follow what people feel, not just what they see. Ashley.")
+      "but their heart and sweat showed no extra change. So the heart and the skin follow what people feel, not just what they see. Ashley.")
 
 slide("heart", f"""
-{head('Finding 2. Under stress, the heart brakes.')}
+{head('Finding 2. Under stress, the heart brakes harder.')}
 {two('<div class="{c} stack gap24 rise" style="--d:1;">' + ecg_strips() + '<p class="cap">Schematic. The delay is exaggerated so you can see it.</p></div>',
   '<div class="row gap24 rise" style="--d:2; align-items:center;">' + icon("heart", 104) + '<p class="n l m nw">+5 ms</p></div>'
-  + para("Each beat comes about five milliseconds later. The vagus nerve slows the heart.", "lead", d=3)
+  + para("Each beat comes about five milliseconds later than in calm clips. The vagus nerve slows the heart.", "lead", d=3)
   + para("We checked twelve ECG measures. Nothing else moves.", f=1, ink=True))}""",
       "Ashley", 35, "The heart",
-      "Finding two. The heart surprised us. Under stress, each beat comes about five milliseconds later. The heart brakes, through the vagus nerve. "
+      "Finding two. The heart surprised us. Under stress, it brakes harder than in calm clips. Each beat comes about five milliseconds later, through the vagus nerve. "
       "[click] We checked twelve ECG measures, beat by beat, and nothing else moves. "
       "This fits an orienting reflex. The body freezes a little to pay attention. Sustained stress and acute pain usually speed the heart up.")
 
@@ -712,35 +712,41 @@ slide("small", f"""
 {head('Finding 5. Small networks beat large fine-tuned ones.')}
 <div class="stack fill" style="justify-content:center; gap:80px;">
   {size_compare()}
-  <div class="stack gap16 f" data-f="1" style="align-items:center; text-align:center;">
-    <p class="lead" style="max-width:1056px;">With only 228 people to learn from, a big model memorizes the people and the clips instead of the stress.</p>
-    <p class="cap">Training more parameters on our data lowered the score every time.</p>
+  <div class="stack gap16" style="align-items:center; text-align:center;">
+    <p class="lead f" data-f="1" style="max-width:1056px;">We think that with only 228 people to learn from, a big model memorizes the people and the clips instead of the stress.</p>
+    <p class="cap f" data-f="1">Frozen, REVE also scores 0.57. Retraining it on our data is what lowers the score.</p>
+    <p class="f" data-f="2" style="margin-top:16px;">This may imply that more people would help more than a bigger model.</p>
   </div>
 </div>""",
-      "Mathias", 35, "Small beats big",
-      "Third step, the models. Until the test set, every score comes from cross-validation, with people and video themes held out together. Finding five: smaller wins. On the left, our EEG network, MultiScaleEEGNet, 2,913 parameters trained from scratch on the raw EEG. "
-      "On the right, REVE, a foundation model pretrained on 60,000 hours of EEG. We retrained its top four layers on our data, 13 million parameters. "
+      "Mathias", 45, "Small beats big",
+      "Third step, the models. Until the test set, every score comes from cross-validation, with people and video themes held out together. Finding five: smaller wins. On top, our EEG network, 2,913 parameters trained from scratch on the raw EEG. "
+      "Below, REVE, a foundation model pretrained on 60,000 hours of EEG. We retrained 13 million of its parameters on our data. "
       "The tiny one scores higher, 0.57 against 0.55. "
-      "[click] With only 228 people to learn from, a big model memorizes the people and the clips instead of the stress.")
+      "[click] Our hypothesis is that with only 228 people to learn from, a big model memorizes the people and the clips instead of the stress. "
+      "Frozen, REVE also scores 0.57, so the retraining is what hurts. "
+      "[click] Which may imply that more people would help more than a bigger model.")
 
 net_steps = ""
 for k, (ic, lab, t) in enumerate([
-        ("network", "CompactMMFBCSPNet", "24 thousand parameters, trained from scratch on the four raw signals. No hand-made measurements."),
-        ("switch", "Sensor dropout", "In training, we switch sensors off at random, so that it does not lean on just one."),
-        ("gauge", "Score", "AUC 0.56, the same as the Ridge baseline on 284 hand-made measurements.")]):
+        ("network", "CompactMMFBCSPNet", "24 thousand parameters, trained from scratch on the four raw signals."),
+        ("switch", "Sensor dropout", "In training, we switch sensors off at random so it does not lean on one."),
+        ("gauge", "Score", "AUC 0.56, like the Ridge baseline on 284 hand-made measurements."),
+        ("magnifier", "Our hypothesis", "Ten seconds carry a weak, mostly linear signal that hand-made measurements already capture.")]):
     anim = 'rise" style="--d:2;"' if k == 0 else f'f" data-f="{k}"'
     net_steps += f'<div class="stack gap8 {anim}><div class="row gap8 mid">{icon(ic, 40)}<p class="lab">{lab}</p></div><p>{t}</p></div>'
 slide("network", f"""
 {head('Finding 6. Raw signals match hand-made features.')}
 <div class="g fill" style="align-items:center;">
   <div class="c8 rise" style="--d:1;">{mm_net_svg()}</div>
-  <div class="c4 stack gap48">{net_steps}</div>
+  <div class="c4 stack gap32">{net_steps}</div>
 </div>""",
-      "Mathias", 40, "Our network",
+      "Mathias", 50, "Our network",
       "Finding six: raw signals are enough. We built our own small network, CompactMMFBCSPNet, 24 thousand parameters, that reads all four signals at once, raw. Each signal gets a tiny branch. "
       ""
       "A gate then weighs the sensors. [click] In training, we switch sensors off at random, so that it does not lean on just one. "
-      "[click] With no hand-made measurements at all, it matches the 284 measurements we built by hand.")
+      "[click] With no hand-made measurements at all, it matches the 284 measurements we built by hand. "
+      "[click] Our hypothesis is that ten seconds carry a weak, mostly linear signal, and hand-made measurements already capture it. "
+      "Which may imply that the next gain comes from combining models that make different errors.")
 
 steps = [("database", "Trained on", "The development block, 228 people, 66 themes, 12,693 clips. Hyperparameters set by cross-validation."),
          ("balance", "Combined", "Each model's score is standardized, then the 29 scores are averaged. No weight is learned."),
@@ -811,7 +817,7 @@ slide("pain", f"""
       "[click] Next, with clinicians, we test whether this profile separates distress from painful procedures in children.")
 
 recap = [(f'{ho["test_new_person"]["stack"][0]:.2f}', "AUC of the 6-family stack on new people, from the test set."),
-         ("+5 ms", "The heart brakes under stress. Nothing else on the ECG moves."), ("2,913", "parameters trained from scratch beat 13 million fine-tuned."),
+         ("+5 ms", "The heart brakes harder under stress. Nothing else on the ECG moves."), ("2,913", "parameters trained from scratch beat 13 million fine-tuned."),
          ("2 min", "turn a noisy ten-second signal into a usable trend.")]
 slide("close", f"""
 <h2 class="rise" style="margin-top:32px;">Ten seconds reveal a response, not yet an alarm.</h2>
@@ -824,7 +830,7 @@ slide("close", f"""
   <img class="rise" src="assets/img/qr.png" style="--d:6; width:192px; height:192px; background:#FCFAFA; border-radius:16px; padding:16px;" alt="QR code to the GitHub repository">
 </div>""", "Ashley", 25, "Thank you",
       "To sum up. Our result: 0.59, the AUC of our 6-family stack on new people. "
-      "Plus five milliseconds: the heart brakes, and nothing else on the ECG moves. 2,913 parameters beat thirteen million. And two minutes to turn the signal into a trend. "
+      "Plus five milliseconds: the heart brakes harder, and nothing else on the ECG moves. 2,913 parameters beat thirteen million. And two minutes to turn the signal into a trend. "
       "Ten seconds reveal a response, not yet an alarm. Our code and paper are public. Thank you.", dark=True)
 
 
