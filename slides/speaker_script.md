@@ -1,6 +1,6 @@
 # Team 12, HABS Neuro-AI Hackathon 2026: speaker script (v9)
 
-Planned 9:50 of speech for a 10:00 slot. [click] marks a click that reveals the next element.
+Planned 9:30 of speech for a 10:00 slot. [click] marks a click that reveals the next element.
 
 ## 1. Title (Aurélien, 10 s)
 
@@ -38,39 +38,35 @@ Second step: is there one stress, or several? Finding three. On average, emotion
 
 Finding four. Each sensor alone cannot tell emotions apart. So we asked whether the links between organs can. We trained JEPA networks, which learn without labels to guess one organ's signal from the others. [click] In fear, and only in fear, the brain, the heart and breathing predict sweat better than in neutral clips. [click] And this holds on 62 people the networks never saw, in two different networks. Single clips are noisy, but fear leaves one pattern that replicates. Mathias will now show whether a model can read stress in a new person.
 
-## 10. Which sensors (Mathias, 30 s)
+## 10. Small beats big (Mathias, 45 s)
 
-Third step, the models. Until the test set, every score comes from cross-validation, with people and video themes held out together. Finding five: brain waves and sweat carry the signal. Nine sweat measurements score 0.56 alone, almost the 0.57 of all 284. [click] Remove the heart or breathing, and almost nothing changes.
+Third step, the models. Until the test set, every score comes from cross-validation, with people and video themes held out together. Finding five: smaller wins. On top, our EEG network, 2,913 parameters trained from scratch on the raw EEG. Below, REVE, a foundation model pretrained on 60,000 hours of EEG. We retrained 13 million of its parameters on our data. The tiny one scores higher, 0.57 against 0.55. [click] Our hypothesis is that with only 228 people to learn from, a big model memorizes the people and the clips instead of the stress. Frozen, REVE also scores 0.57, so the retraining is what hurts. [click] Which may imply that more people would help more than a bigger model.
 
-## 11. Small beats big (Mathias, 35 s)
+## 11. Our network (Mathias, 45 s)
 
-Finding six: smaller wins. On top, our EEG network, 2,913 parameters trained from scratch on the raw EEG. Below, REVE, a foundation model pretrained on 60,000 hours of EEG. We retrained 13 million of its parameters on our data. The tiny one scores higher, 0.57 against 0.55. [click] Our hypothesis is that with only 228 people to learn from, a big model memorizes the people and the clips instead of the stress. Frozen, REVE also scores 0.57, so the retraining is what hurts. [click] Which may imply that more people would help more than a bigger model.
+Finding six: raw signals are enough. We built our own small network, CompactMMFBCSPNet, 24 thousand parameters, that reads all four signals at once, raw. A gate then weighs the sensors. [click] In training, we switch sensors off at random, so that it does not lean on just one. [click] With no hand-made measurements at all, it matches the 284 measurements we built by hand. [click] Our hypothesis is that ten seconds carry a weak, mostly linear signal, and hand-made measurements already capture it. Which may imply that the next gain comes from combining models that make different errors.
 
-## 12. Our network (Mathias, 45 s)
-
-Finding seven: raw signals are enough. We built our own small network, CompactMMFBCSPNet, 24 thousand parameters, that reads all four signals at once, raw. A gate then weighs the sensors. [click] In training, we switch sensors off at random, so that it does not lean on just one. [click] With no hand-made measurements at all, it matches the 284 measurements we built by hand. [click] Our hypothesis is that ten seconds carry a weak, mostly linear signal, and hand-made measurements already capture it. Which may imply that the next gain comes from combining models that make different errors.
-
-## 13. The final model (Mathias, 40 s)
+## 12. The final model (Mathias, 40 s)
 
 Our final model is the 6-family stack. It averages 29 models: hand-built body and brain measurements, frozen foundation models like REVE, brain connectivity, and small networks on the raw signals. [click] All are trained on the development block, 228 people. [click] Each model's score is standardized, then the 29 scores are averaged with equal weights. No weight is learned. [click] We picked this rule among six by cross-validation, then froze it and tested it once.
 
-## 14. The test set (Mathias, 25 s)
+## 13. The test set (Mathias, 25 s)
 
 Here is our test set. HABS warned that a model can look good just by recognizing the video, so we hold out both people and video themes. The development block, 55 percent of the clips, is for training and every model choice. Then three test blocks: new people, our main test, new videos, and both new.
 
-## 15. The result (Mathias, 40 s)
+## 14. The result (Mathias, 40 s)
 
 Here is the result. On the 78 new people of the test set, the 6-family stack reaches an AUC of 0.59, against 0.56 for the Ridge baseline. [click] 50 of these 78 people get a better score than with the Ridge baseline. [click] On new videos, 71 people, the stack reaches 0.67 against 0.63. On both new, only 30 people, there is no gain, 0.55 against 0.57. Ashley.
 
-## 16. Signal to trend (Ashley, 25 s)
+## 15. Signal to trend (Ashley, 25 s)
 
-Finding eight. What does this mean for a monitor? One ten-second clip is still too noisy for an alarm. But combine ten clips, under two minutes, and even our Ridge baseline climbs from 0.57 to 0.68. [click] So a monitor should track a trend over a minute or two, not raise a ten-second alarm.
+Finding seven. What does this mean for a monitor? One ten-second clip is still too noisy for an alarm. But combine ten clips, under two minutes, and even our Ridge baseline climbs from 0.57 to 0.68. [click] So a monitor should track a trend over a minute or two, not raise a ten-second alarm.
 
-## 17. Next (Ashley, 35 s)
+## 16. Next (Ashley, 35 s)
 
 This brings us back to the patients who cannot speak. [click] In a young child, pain mixes the injury signal with fear and distress, and today's monitors cannot separate them. [click] In healthy adults, we now have a reference for distress without pain. The brain reacts first, the heart brakes, sweat comes last, and in fear, brain, heart and breathing move with sweat. [click] Next, with clinicians, we test whether this profile separates distress from painful procedures in children.
 
-## 18. Thank you (Ashley, 25 s)
+## 17. Thank you (Ashley, 25 s)
 
 To sum up. Our result: 0.59, the AUC of our 6-family stack on new people. Plus five milliseconds: the heart brakes harder, and nothing else on the ECG moves. 2,913 parameters beat thirteen million. And two minutes to turn the signal into a trend. Ten seconds reveal a response, not yet an alarm. Our code and paper are public. Thank you.
 
