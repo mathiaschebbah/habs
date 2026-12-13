@@ -339,10 +339,12 @@ def params_chart(W=SPAN[8], H=600):
     return svg(W, H, "".join(g), "AUC by number of trained parameters: our small networks between 2.9k and 100k parameters score 0.56 to 0.57; models with 0.8M to 20M parameters score 0.52 to 0.55")
 
 
-def testset_svg(W=SPAN[7], H=560):
+def testset_svg(W=SPAN[8], H=600):
     """The split, to scale: 314 people x 84 video themes; one fifth of each is held out."""
     x0, y0, gap = 168, 56, 8
     S = D_SPLITS
+    total = sum(S[k]["trials"] for k in ("dev", "test_new_person", "test_new_video", "test_new_both"))
+    assert total == 22974, total
     wd = (W - x0 - gap) * 66 / 84
     wt = W - x0 - gap - wd
     hd = (H - y0 - 40 - gap) * 228 / 314
@@ -356,8 +358,8 @@ def testset_svg(W=SPAN[7], H=560):
     for (r, c), (name, sp, col) in blocks.items():
         x, y, w, h = xs[c], ys[r], ws[c], hs[r]
         g.append(f'<rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" rx="12" fill="{col}"/>')
-        g.append(text(x + 20, y + 40, name, 22, "#FFFFFF", "start", 600) + text(x + 20, y + 72, f'{sp["trials"]:,} clips', 20, "#FFE1EC"))
-    g.append(text(x0, H - 8, "Area to scale. Rows are people, columns are video themes.", 20, C["mute"]))
+        g.append(text(x + 20, y + 40, name, 22, "#FFFFFF", "start", 600) + text(x + 20, y + 84, f'{sp["trials"] / total:.0%}', 36, "#FFE1EC", "start", 300))
+    g.append(text(x0 + (W - x0) / 2, H - 8, f"Share of the {total:,} clips", 20, C["mute"], "middle"))
     return svg(W, H, "".join(g), "Split of 314 people and 84 video themes: development 228 people by 66 themes; test on new people, new videos, and both new")
 
 
@@ -738,24 +740,14 @@ slide("fusion", f"""
       "[click] All are trained on the development block, 228 people. [click] Each model's score is standardized, then the 29 scores are averaged with equal weights. No weight is learned. "
       "[click] We picked this rule among six by cross-validation, then froze it and tested it once.")
 
-blocks = [(C["plum"], "Development", "training and every model choice, by cross-validation"),
-          (C["magenta"], "New people", "the main test, people the model never saw"),
-          (C["magenta"], "New videos", "checks that it does not just recognize the clip"),
-          (C["pink"], "Both new", "the hardest case, only 30 people")]
-legend = "".join(f'<div class="row gap16" style="align-items:flex-start;"><span class="mk" style="background:{col}; margin-top:8px;"></span>'
-                 f'<p><span style="color:var(--ink); font-weight:500;">{name}</span>, {t}</p></div>' for col, name, t in blocks)
 slide("testset", f"""
 {head('The test set.')}
-{two('<div class="{c} stack rise" style="--d:1;">' + testset_svg() + '</div>',
-  para("Before any training, we set aside 86 people and 18 video themes.", "lead", d=2)
-  + f'<div class="stack gap16 f" data-f="1">{legend}</div>'
-  + para("AUC is computed within each person, so only people with both stressful and calm clips count, 78, 71 and 30.", "cap", f=2))}""",
+<div class="row fill mid" style="justify-content:center;"><div class="rise" style="--d:1;">{testset_svg()}</div></div>""",
       "Mathias", 35, "The test set",
-      "Before the scores, the test set. Before any training, we set aside 86 people and 18 video themes. "
-      "HABS warned that a model can look good just by recognizing the video, so we hold out both. "
-      "[click] The development block is for training and every model choice. New people is our main test. "
-      "New videos checks that the model does not just recognize the clip. Both new is the hardest case. "
-      "[click] AUC is computed within each person, so 78, 71 and 30 people are scored.")
+      "Here is our test set. HABS warned that a model can look good just by recognizing the video, so we hold out both people and video themes. "
+      "The development block, 55 percent of the clips, is for training and every model choice. "
+      "New people is our main test. New videos checks that the model does not just recognize the clip. "
+      "Both new is the hardest case, with only 30 people scored.")
 
 nh = ho["test_new_person"]
 lw = HC["master_final_stack"]["locked_holdout_verification"]["splits"]["test_new_person"]["locked_winner"]
