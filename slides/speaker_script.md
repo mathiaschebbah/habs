@@ -1,70 +1,79 @@
-# Team 12, HABS Neuro-AI Hackathon 2026: speaker script
+# Team 12, HABS Neuro-AI Hackathon 2026: speaker script (v8)
 
-Planned 8:50 of speech for a 10:00 slot. [click] marks a click that reveals the next element.
+Planned 8:30 of speech for a 10:00 slot. [click] marks a click that reveals the next element.
 
 ## 1. Title (Aurélien, 10 s)
 
-Good afternoon. I am Aurélien, with Ashley and Mathias, Team 12. Our question: what can ten seconds of brain and body signals tell us about acute stress?
+Good afternoon. I am Aurélien, with Ashley and Mathias, Team 12. We asked what ten seconds of brain and body signals can tell us about acute stress.
 
-## 2. The problem (Aurélien, 35 s)
+## 2. The problem (Aurélien, 30 s)
 
-Some patients cannot tell us how they feel. A newborn. A sedated patient in intensive care. At the kick-off, HABS described measuring what can't be expressed as a major challenge in healthcare. These patients cannot speak, but their brain, heart, skin and breathing still respond. So the question is whether sensors can read that response, fast and reliably enough to help clinicians.
+Some patients cannot tell us how they feel. A newborn. A sedated patient in intensive care. At the kick-off, HABS named measuring what cannot be expressed as a major challenge in healthcare. These patients cannot speak, but their brain, heart, skin and breathing still respond. Can sensors read that response, fast and reliably enough to help clinicians?
 
-## 3. Our question (Aurélien, 35 s)
+## 3. Our question (Aurélien, 25 s)
 
-We narrowed it to one question: can ten seconds of multimodal signals detect acute stress in someone the model has never seen? We split it into three: which organs respond and when, whether there are distinct types of stress, and how well a model can detect it. [click] Our short answer, up front: on average, the body responds clearly and in order. For one person and one clip, detection stays modest: 0.61 AUC, where 0.50 is chance.
+We turned this into one question. Can ten seconds of signals detect acute stress in someone the model has never seen? We answer it in three steps. What does the body do in ten seconds? Is there one stress, or several? And can a model read it in a person it has never seen?
 
 ## 4. Data (Aurélien, 35 s)
 
-HABS gave us 314 healthy adults watching short videos: almost 23,000 ten-second trials, with EEG, ECG, skin conductance and breathing. After each clip, people rated how unpleasant and how activated they felt, and ranked the emotions they felt. We call a trial stressful when it is clearly unpleasant and clearly activating: about one trial in four. We checked that label: in 89 percent of these trials, people named a negative emotion first. We left eye tracking out, because it was misaligned with the videos.
+To learn what these signals mean, we first need people who can tell us how they feel. HABS recorded 314 healthy adults watching ten-second videos, almost 23,000 clips in total. Four sensors: an EEG cap for the brain, ECG electrodes for the heart, a belt for breathing, and two electrodes on the fingers for sweat. [click] After each clip, people rated how unpleasant and how activated they felt. We call a clip stressful when it is clearly both. That is about one clip in four.
 
-## 5. The body responds in order (Aurélien, 45 s)
+## 5. The body responds in order (Aurélien, 40 s)
 
-First finding: on average, the body responds in a consistent order. Within one second, slow delta waves rise in the brain. Between one and three seconds, the heart slows and breathing gets shallower. Sweat comes last, from four to ten seconds. [click] A control matters here. People who stayed calm during clips that distressed most viewers showed no clear change in heart or sweat, while their alpha waves dropped just as much. So alpha tracks attention, and the heart and skin follow what people report feeling.
+First step: what the body does. On average, it answers in a fixed order. In the first second, slow waves rise in the brain. Between one and three seconds, the heart slows and breathing gets shallower. Sweat comes last, from four to ten seconds. [click] A control tells us what this means. People who stayed calm during the same clips showed the same attention waves, but no change in heart or sweat. So the heart and the skin follow what people feel, not just what they see.
 
 ## 6. The heart (Aurélien, 35 s)
 
-The heart surprised us. We measured twelve cardiac markers, beat by beat. [click] Only one change stands out: the gap between two beats grows by about five milliseconds. That fits the vagus nerve braking the heart. [click] The PR segment, the QRS and short-term heart-rate variability stay flat, [click] and the QT changes disappear once we correct for heart rate. That fits a short clip: it triggers an orienting reflex, while sustained stress or pain usually speeds the heart up. Ashley will now show what happens across emotions.
+The heart surprised us. Under stress, each beat comes about five milliseconds later. The heart brakes, through the vagus nerve. [click] We checked twelve ECG measures, beat by beat, and nothing else moves. This is an orienting reflex: the body freezes a little to pay attention. Sustained stress or pain would speed the heart up instead. Ashley will now look at emotions.
 
-## 7. Types of stress (Ashley, 50 s)
+## 7. Types of stress (Ashley, 35 s)
 
-Second question: are there distinct types of stress? On average, yes. Fear moves every sensor. Disgust slows the heart without sweat. Anger raises early delta and late sweat. Sadness shows almost no response. [click] But averages hide the single trial. When we compare 4,900 single trials, the seven emotions overlap: around any trial, 15 percent of its nearest neighbors share its emotion, against 14.3 by chance. [click] We also trained multimodal JEPA models, which learn how each organ predicts the others. One effect holds on 62 new people: in fear, the brain, the heart and breathing predict sweat more strongly. Mathias will now show how well a model can detect stress.
+Second step: is there one stress, or several? On average, emotions differ. Fear moves every sensor. Disgust slows the heart without sweat. Anger raises brain waves and sweat. Sadness barely moves anything. [click] But on a single clip, these differences vanish. When we map thousands of clips by their body response, the emotions do not form islands. They mix.
 
-## 8. How we tested (Mathias, 45 s)
+## 8. One signature (Ashley, 40 s)
 
-To answer the third question honestly, we had to stop the model from cheating. The HABS briefing warned that high accuracy may only reflect recognizing the video. [click] So in development, every comparison holds out people and video themes together. [click] Model preprocessing is fitted inside the training folds. [click] We cut at ten seconds, before the rating screen can appear. [click] And the final test sets stayed locked until the very end. [click] Three controls that should know nothing, the trial order, shuffled labels and features from before the clip, all land at chance.
+Each sensor alone cannot tell emotions apart. So we asked whether the links between organs can. We trained JEPA networks, which learn without labels to guess one organ's signal from the others. [click] In fear, and only in fear, the brain, the heart and breathing predict sweat better than in neutral clips. [click] And this holds on 62 people the networks never saw, in two different networks. Single clips are noisy, but fear leaves one pattern that replicates. Mathias will now show whether a model can read stress in a new person.
 
-## 9. Models (Mathias, 35 s)
+## 9. How we tested (Mathias, 30 s)
 
-On our 284 hand-built features, every model beats chance and every model stays modest. The best one is also the simplest: a Ridge model reaches 0.57 AUC, where 0.5 is chance. [click] In all five model families we tested, more complexity lowered the score: a random forest drops from 0.56 to 0.53 when its trees grow without limit.
+Third step: can a model detect stress in someone new? HABS warned us that a model can look good just by recognizing the video. [click] So people and video themes are held out together. [click] We cut at ten seconds, before the rating screen. [click] We report ROC-AUC within each person. With shuffled labels, the model scores 0.51.
 
-## 10. The stack (Mathias, 40 s)
+## 10. Small beats big (Mathias, 35 s)
 
-Then we combined models. A stack here is simple: six model families each predict stress on their own. Body physiology features, hand-built EEG features, four frozen EEG foundation models, Riemannian geometry, a tiny EEG network and a small raw multimodal network. We standardize each family's scores and take the plain average, with no learned weights. [click] That gives 0.61, four points above Ridge, and seven people in ten improve. It works because body and brain predictions barely correlate, so each family adds information. [click] Fine-tuning large EEG foundation models, thirteen million parameters on 228 people, did worse: 0.52 to 0.55.
+First lesson: smaller wins. On the left, our EEG network, with 2,913 parameters. On the right, a large EEG foundation model fine-tuned on our data, with 13 million. The tiny one scores higher, 0.57 against 0.55. [click] With only 228 people to learn from, a big model memorizes the people and the clips instead of the stress. Each time we trained more parameters on our data, the score went down.
 
-## 11. Locked test sets (Mathias, 25 s)
+## 11. Our network (Mathias, 40 s)
 
-Then we opened the locked test sets, once. [click] The gain holds on new people, 0.59 against 0.56, [click] and on new videos, 0.67 against 0.63. [click] On the small set where both are new, only thirty people, the stack scores 0.55 against 0.57 for Ridge. We report that too.
+So we built our own small network that reads all four signals at once, raw. Each signal gets a tiny branch. The EEG branch filters at three time scales and across channels. Heart, skin and breathing each get two small convolutions. A gate then weighs the sensors. [click] In training, we switch sensors off at random, so it cannot lean on just one. [click] With no hand-made measurements at all, it matches the 284 measurements we built by hand.
 
-## 12. What it means (Mathias, 35 s)
+## 12. The average (Mathias, 40 s)
 
-What does this mean in practice? A single ten-second clip is still too noisy for an alarm. In an offline simulation with Ridge, averaging ten clips of the same state, close to two minutes, lifts the score to 0.68 to 0.70. [click] So the right product is a trend over one to two minutes instead of a second-by-second alarm. Ashley will close with what this means for HABS.
+Second lesson: brain and body see different things. Brain models and body models make different mistakes, so we average them. Six families of models: body measurements, brain measurements, four frozen EEG foundation models, brain geometry, small EEG networks and our own networks. Each gives a score, we put the scores on the same scale and take the plain average. Nothing is tuned. [click] That gives 0.61 in cross-validation, four points above the Ridge baseline. Seven people in ten improve.
 
-## 13. For HABS (Ashley, 50 s)
+## 13. Test set (Mathias, 30 s)
 
-Here is what HABS can use tomorrow. First, an evaluation protocol: unseen people, unseen content, locked test sets and negative controls that land at chance, ready to reuse on new datasets. Second, the signals that matter: nine skin-conductance features reach 0.56 on their own, and with EEG delta they carry most of the signal. Third, a model recipe: fine-tuning EEGPT cost fifty-two times the GPU time of its frozen version and scored lower, so freeze, keep models small, and average them. And fourth, a data fix: the ECG lead was inverted in 97 percent of raw traces. Our code, aggregates and paper are public.
+Now the test set. [click] On new people, 0.59, against 0.56 for the Ridge baseline. [click] On new videos, 0.67, against 0.63. [click] On the small set where both are new, only thirty people, we see no gain, and we say so. Ashley.
 
-## 14. Next (Ashley, 40 s)
+## 14. Signal to trend (Ashley, 25 s)
 
-The next step goes back to the patients who cannot speak. [click] In a young child, acute pain mixes nociception, the injury signal, with fear and distress, and today's monitors struggle to separate them. [click] Our data, in healthy adults, show what distress alone does, with no pain at all: early delta, late sweat, a slower heart with a flat PR segment, and in fear, a stronger coupling into sweat. [click] The hypothesis to test with clinicians: does this profile separate distress without pain from standard painful procedures in children?
+What does this mean for a monitor? One ten-second clip is still too noisy for an alarm. But combine ten clips, under two minutes, and even our Ridge baseline climbs from 0.57 to 0.68. [click] So the product is a trend over a minute or two, not a second-by-second alarm.
 
-## 15. Thank you (Ashley, 15 s)
+## 15. Next (Ashley, 35 s)
 
-A ten-second window can reveal a response. It cannot yet justify an alarm. Defining that limit is what a real monitor needs. Thank you.
+This brings us back to the patients who cannot speak. [click] In a young child, pain mixes the injury signal with fear and distress, and today's monitors cannot separate them. [click] In healthy adults, we now have a reference for distress without pain. The brain reacts first, the heart brakes, sweat comes last, and in fear, brain, heart and breathing move with sweat. [click] Next, with clinicians, we test whether this profile separates distress from painful procedures in children.
+
+## 16. Thank you (Ashley, 25 s)
+
+To sum up in four numbers. Plus five milliseconds: the heart brakes, and nothing else on the ECG moves. 2,913 parameters beat thirteen million. 0.61 on people the model never saw, 0.59 on the test set. And two minutes to turn the signal into a trend. Ten seconds reveal a response, not yet an alarm. Our code and paper are public. Thank you.
 
 ## Backup slides for questions
 
 - **Is the label really stress?**: The label captures self-reported unpleasant, activated moments. 89 percent name a negative emotion first. It measures brief threat appraisal rather than sustained clinical stress.
 - **What does the model pick up?**: If asked whether we decode the person or the video: within the same clip, ranking viewers drops to 0.525, so much of what transfers is the shared response to the clip. The pre-clip score of 0.537 fits carryover between trials.
 - **All model scores**: All scores are within-person ROC-AUC on 208 eligible development participants, out of 314 adults, with unseen people and unseen themes and a strict 10-second window.
+- **ECG details**: Twelve beat-level ECG measures. Only the RR interval and heart rate change. The four QT measures follow heart rate and go back to about zero after correction.
+- **Model size**: Score against trainable parameters. Our small networks reach 0.56 to 0.57. Frozen foundation models with large body encoders, and fine-tuned ones from 13 to 20 million parameters, score 0.52 to 0.555.
+- **JEPA details**: PhysioJEPA plus 0.046, interval 0.015 to 0.081. REVE multimodal JEPA plus 0.050, interval 0.012 to 0.090. The other emotions are near zero.
+- **Inside our four-signal network**: CompactMMFBCSPNet, 24,083 parameters, trained from scratch on the strict -3 to 10 s window. With large body encoders (774k parameters) the multimodal model fell to 0.525.
+- **What HABS can reuse**: Protocol, signals, recipe and the ECG polarity fix. Code, aggregates and paper are public; raw data stays with HABS.
 - **Will it hold over time?**: Longitudinal: 169 people came back one week later. Personalization still lowered accuracy at 40 labeled trials. The brain-to-heart gain vanishes against a strong body model.
