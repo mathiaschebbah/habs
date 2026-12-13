@@ -40,7 +40,7 @@ Each sensor alone cannot tell emotions apart. So we asked whether the links betw
 
 ## 10. Small beats big (Mathias, 35 s)
 
-Third step, the models. Until the test set, every score comes from cross-validation, with people and video themes held out together. Learning one: smaller wins. On the left, our EEG network, with 2,913 parameters. On the right, a large EEG foundation model fine-tuned on our data, with 13 million. The tiny one scores higher, 0.57 against 0.55. [click] With only 228 people to learn from, a big model memorizes the people and the clips instead of the stress. Each time we trained more parameters on our data, the score went down.
+Third step, the models. Until the test set, every score comes from cross-validation, with people and video themes held out together. Learning one: smaller wins. On the left, our EEG network, MultiScaleEEGNet, 2,913 parameters trained from scratch on the raw EEG. On the right, REVE, a foundation model pretrained on 60,000 hours of EEG. We retrained its top four layers on our data, 13 million parameters. The tiny one scores higher, 0.57 against 0.55. [click] With only 228 people to learn from, a big model memorizes the people and the clips instead of the stress.
 
 ## 11. Our network (Mathias, 40 s)
 
@@ -48,7 +48,7 @@ Learning two: raw signals are enough. We built our own small network that reads 
 
 ## 12. The final model (Mathias, 40 s)
 
-Our final model puts this together. Brain models and body models make different errors, so we average them. Six families, from hand-built measurements to large pretrained brain models and our small networks. Each gives a score, we put the scores on the same scale and take the plain average. No weight is learned. [click] This plain average beats every family alone. It is the model we keep, and the one we now test.
+Our final model is the 6-family stack. It averages 29 models: hand-built body and brain measurements, frozen foundation models like REVE, brain connectivity, and small networks on the raw signals. [click] All are trained on the development block, 228 people. [click] Each model's score is standardized, then the 29 scores are averaged with equal weights. No weight is learned. [click] We picked this rule among six by cross-validation, then froze it and tested it once.
 
 ## 13. The test set (Mathias, 35 s)
 
@@ -56,7 +56,7 @@ Before the scores, the test set. HABS warned us that a model can look good just 
 
 ## 14. The result (Mathias, 30 s)
 
-Here is the result. On the 86 new people of the test set, our final model reaches an AUC of 0.59. Take a stressful clip and a calm clip from a new person. 59 times in 100, the model scores the stressful one higher. [click] The Ridge baseline scores 0.56 on the same people. The other two test blocks are in backup. Ashley.
+Here is the result. On the new people of the test set, the 6-family stack reaches an AUC of 0.59. Take a stressful clip and a calm clip from a new person. 59 times in 100, it scores the stressful one higher. [click] The Ridge baseline scores 0.56 on the same people, and 64 percent of people improve. The other two test blocks are in backup. Ashley.
 
 ## 15. Signal to trend (Ashley, 25 s)
 
@@ -68,7 +68,7 @@ This brings us back to the patients who cannot speak. [click] In a young child, 
 
 ## 17. Thank you (Ashley, 25 s)
 
-To sum up. Our result: 0.59, the AUC of our final model on new people. Plus five milliseconds: the heart brakes, and nothing else on the ECG moves. 2,913 parameters beat thirteen million. And two minutes to turn the signal into a trend. Ten seconds reveal a response, not yet an alarm. Our code and paper are public. Thank you.
+To sum up. Our result: 0.59, the AUC of our 6-family stack on new people. Plus five milliseconds: the heart brakes, and nothing else on the ECG moves. 2,913 parameters beat thirteen million. And two minutes to turn the signal into a trend. Ten seconds reveal a response, not yet an alarm. Our code and paper are public. Thank you.
 
 ## Backup slides for questions
 

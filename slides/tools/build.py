@@ -4,6 +4,7 @@ Grid (see deck.css): content box x 160..1760, y 128..952; 12 columns of 104 + 32
 Headings are one colour; magenta is kept for the data that matters on each slide."""
 import html
 import json
+from collections import Counter
 import math
 import random
 import re
@@ -189,25 +190,29 @@ def mm_net_svg(W=SPAN[8], H=560):
 
 
 def stack_svg(W=SPAN[7], H=552):
-    """The six model families, each with its own score, averaged after standardization."""
-    fam = HC["master_final_stack"]["base_models_dev"]
-    fams = [("Body measurements", "built by hand from heart, skin and breathing", "fam_peripheral", C["sweat"]),
-            ("Brain measurements", "built by hand from the EEG", "fam_tab_eeg_xmodal", C["brain"]),
-            ("Large pretrained brain models", "used as they are, not retrained", "fam_fm_pretrained", C["brain"]),
-            ("Brain connectivity", "how EEG channels vary together", "fam_gpu_riemannian", C["brain"]),
-            ("Small EEG networks", "including our 2,913-parameter one", "fam_gpu_raw_eeg_nn", C["brain"]),
-            ("Small raw-signal networks", "including our four-signal one", "fam_gpu_raw_periph_mm", C["plum"])]
-    row, x_c, xm, ym = 88, 488, 624, 248
+    """The 29 members of the 6-family stack, grouped by family, averaged with equal weights after standardization."""
+    members = HC["master_final_stack"]["meta_ensembles_dev"]["master_top_specialists_equal_z"]["weights"]
+    fam_of = {m: f for f, ms in HC["master_final_stack"]["family_definitions"].items() for m in ms}
+    count = Counter(fam_of[m] for m in members)
+    assert sum(count.values()) == 29, count
+    fams = [("Body measurements", "hand-built, heart, skin and breathing", "fam_peripheral", C["sweat"]),
+            ("Brain and cross-modal measurements", "the 284 features and brain-body links", "fam_tab_eeg_xmodal", C["brain"]),
+            ("Frozen foundation models", "REVE, EEGPT and CBraMod, not retrained", "fam_fm_pretrained", C["brain"]),
+            ("Brain connectivity", "Riemannian geometry and band power", "fam_gpu_riemannian", C["brain"]),
+            ("Small EEG networks", "EEGNet, Conformer, MultiScaleEEGNet", "fam_gpu_raw_eeg_nn", C["brain"]),
+            ("Small raw-signal networks", "skin, body and our four-signal one", "fam_gpu_raw_periph_mm", C["plum"])]
+    row, x_c, xm, ym, xe = 88, 536, 672, 248, W - 8
     g = []
     for k, (name, sub, kf, col) in enumerate(fams):
         yc = k * row + 64
         g.append(text(0, yc - 4, name, 22, C["ink"], "start", 500) + text(0, yc + 24, sub, 20, C["mute"]))
-        g.append(f'<path class="d" style="--d:{k * .4:.1f}" d="M{x_c},{yc} C{x_c + 72},{yc} {xm - 72},{ym} {xm},{ym}" fill="none" stroke="{col}" stroke-width="2.5" opacity=".75"/>')
+        g.append(text(x_c - 20, yc + 7, f"×{count[kf]}", 20, C["grey"], "end"))
+        g.append(f'<path class="d" style="--d:{k * .4:.1f}" d="M{x_c},{yc} C{x_c + 64},{yc} {xm - 64},{ym} {xm},{ym}" fill="none" stroke="{col}" stroke-width="2.5" opacity=".75"/>')
         g.append(dot(x_c, yc, 6, col))
-    g.append(line(xm, ym, W - 136, ym, C["magenta"], 3) + dot(xm, ym, 12, C["magenta"]) + dot(W - 136, ym, 6, C["magenta"]))
-    g.append(text((xm + W - 136) / 2, ym - 24, "average", 20, C["grey"], "middle"))
-    g.append(text(W - 120, ym + 7, "final model", 20, C["magenta"], "start", 600))
-    return svg(W, H, "".join(g), "Six model families averaged into one score of 0.61")
+    g.append(line(xm, ym, xe, ym, C["magenta"], 3) + dot(xm, ym, 12, C["magenta"]) + dot(xe, ym, 6, C["magenta"]))
+    g.append(text((xm + xe) / 2, ym + 40, "equal weights", 20, C["grey"], "middle"))
+    g.append(text(xe, ym - 24, "6-family stack", 22, C["magenta"], "end", 600))
+    return svg(W, H, "".join(g), "29 models from six families, standardized and averaged with equal weights into the 6-family stack")
 
 
 # ---------- charts from the paper's numbers ----------
@@ -360,7 +365,7 @@ def deep_dots(W=SPAN[7]):
     short = {"REVE fine-tuned + raw body encoders · 13.3M": "REVE + body, fine-tuned, 13.3M", "REVE cross-modal JEPA + fine-tuning": "REVE JEPA, fine-tuned",
              "EEGPT fine-tuned · 12.8M": "EEGPT fine-tuned, 12.8M", "Multi-scale EEGNet · 2.9k params": "EEGNet, 2.9k parameters",
              "4 frozen EEG foundation models": "4 frozen foundation models", "100% raw-signal GPU ensemble": "Raw-signal ensemble"}
-    rows = [(short.get(r["name"], r["name"]), r["v"], r["kind"]) for r in D["deep"]] + [("Average of 6 families", D["stack"]["auc"], "stack")]
+    rows = [(short.get(r["name"], r["name"]), r["v"], r["kind"]) for r in D["deep"]] + [("6-family stack", D["stack"]["auc"], "stack")]
     lab = 336
     fx = lambda v: lab + 32 + (v - 0.50) / 0.13 * (W - lab - 128)
     H = len(rows) * 64 + 96
@@ -526,13 +531,15 @@ def net_drawing(layers, W, H, col, node_r, lw, op):
 
 
 def size_compare():
-    big = [("Our EEG network", "2,913", "parameters", .5727, C["magenta"], net_drawing([4, 3, 1], 216, 216, C["magenta"], 10, 2, .8)),
-           ("Foundation model, fine-tuned", "13 million", "parameters", .5549, C["grey"], net_drawing([12, 14, 14, 14, 12, 1], 360, 216, C["mute"], 4, .5, .35))]
+    big = [("Our EEG network, MultiScaleEEGNet10s", "Trained from scratch on the raw EEG. Filters at two time scales, then across the 62 channels.",
+            "2,913", "parameters", .5727, C["magenta"], net_drawing([4, 3, 1], 160, 160, C["magenta"], 9, 2, .8)),
+           ("REVE, an EEG foundation model", "Pretrained on 60,000 hours of EEG from 25,000 people. We retrained its top 4 of 22 layers.",
+            "13 million", "parameters retrained", .5549, C["grey"], net_drawing([12, 14, 14, 14, 12, 1], 320, 160, C["mute"], 4, .5, .35))]
     out = []
-    for k, (name, n, unit, v, col, drawing) in enumerate(big):
+    for k, (name, desc, n, unit, v, col, drawing) in enumerate(big):
         out.append(f'<div class="c4 stack gap24 rise" style="--d:{k + 1}; align-items:flex-start;">'
-                   f'<div style="height:216px; display:flex; align-items:center;">{drawing}</div>'
-                   f'<p class="lab" style="color:{col};">{name}</p>'
+                   f'<div style="height:160px; display:flex; align-items:center;">{drawing}</div>'
+                   f'<div class="stack gap8"><p class="lab" style="color:{col};">{name}</p><p class="cap">{desc}</p></div>'
                    f'<div class="stack gap8"><p class="n l nw" style="color:{col};">{n}</p><p class="cap">{unit}</p></div>'
                    f'<p style="color:var(--ink);">Score <b style="color:{col};">{v:.2f}</b></p></div>')
     return '<div class="g" style="grid-template-columns:repeat(8, var(--col));">' + "".join(out) + "</div>"
@@ -578,7 +585,7 @@ slide("cover", f"""
 <div class="stack gap32" style="margin-top:208px; width:1056px;">
   <p class="cap rise">HABS Neuro-AI Hackathon 2026, grand final</p>
   <h1 class="rise" style="--d:1;">Detecting acute stress<br>from brain and body signals</h1>
-  <p class="lead rise" style="--d:2; width:832px;">The body responds to stress in a fixed order, and our model picks it up in people it never saw.</p>
+  <p class="lead rise" style="--d:2; width:832px;">What does stress look like in ten seconds?</p>
 </div>
 <div class="fill"></div>
 <div class="stack gap8 rise" style="--d:3;">{names()}<p class="cap">Team 12, mentored by Andrew Jeyathasan</p></div>""", "Aurélien", 10, "Title",
@@ -693,16 +700,15 @@ slide("small", f"""
 <div class="g fill">
   <div class="c8">{size_compare()}</div>
   <div class="c4 stack gap32">
-    {para("We trained networks from scratch and fine-tuned large pretrained ones.", d=2, ink=True)}
     {para("With only 228 people to learn from, a big model memorizes the people and the clips instead of the stress.", "lead", f=1)}
     {para("Training more parameters on our data lowered the score every time.", "cap", f=1)}
   </div>
 </div>""",
       "Mathias", 35, "Small beats big",
-      "Third step, the models. Until the test set, every score comes from cross-validation, with people and video themes held out together. Learning one: smaller wins. On the left, our EEG network, with 2,913 parameters. On the right, a large EEG foundation model fine-tuned on our data, with 13 million. "
+      "Third step, the models. Until the test set, every score comes from cross-validation, with people and video themes held out together. Learning one: smaller wins. On the left, our EEG network, MultiScaleEEGNet, 2,913 parameters trained from scratch on the raw EEG. "
+      "On the right, REVE, a foundation model pretrained on 60,000 hours of EEG. We retrained its top four layers on our data, 13 million parameters. "
       "The tiny one scores higher, 0.57 against 0.55. "
-      "[click] With only 228 people to learn from, a big model memorizes the people and the clips instead of the stress. "
-      "Each time we trained more parameters on our data, the score went down.")
+      "[click] With only 228 people to learn from, a big model memorizes the people and the clips instead of the stress.")
 
 slide("network", f"""
 {head('Learning 2. Raw signals match hand-made features.')}
@@ -716,16 +722,22 @@ slide("network", f"""
       "A gate then weighs the sensors. [click] In training, we switch sensors off at random, so that it does not lean on just one. "
       "[click] With no hand-made measurements at all, it matches the 284 measurements we built by hand.")
 
+steps = [("database", "Trained on", "The development block, 228 people, 66 themes, 12,693 clips. Hyperparameters set by cross-validation."),
+         ("balance", "Combined", "Each model's score is standardized, then the 29 scores are averaged. No weight is learned."),
+         ("lock", "Locked", "Chosen among six combination rules by cross-validation, then frozen and tested once.")]
+steps_html = ""
+for k, (ic, lab, t) in enumerate(steps):
+    steps_html += f'<div class="stack gap8 f" data-f="{k + 1}"><div class="row gap8 mid">{icon(ic, 40)}<p class="lab">{lab}</p></div><p>{t}</p></div>'
 slide("fusion", f"""
-{head('The final model averages brain and body models.')}
-{two('<div class="{c} stack rise" style="--d:1;">' + stack_svg() + '</div>',
-  para("Brain and body models make different errors. Their scores barely correlate.", "lead", d=2)
-  + para("So the final model is the plain average of six families. It beats each family alone.", f=1, ink=True))}""",
+{head('The final model is a 6-family stack of 29 models.')}
+<div class="g fill" style="align-items:center;">
+  <div class="c7 rise" style="--d:1;">{stack_svg()}</div>
+  <div class="c5 stack gap48">{steps_html}</div>
+</div>""",
       "Mathias", 40, "The final model",
-      "Our final model puts this together. Brain models and body models make different errors, so we average them. "
-      "Six families, from hand-built measurements to large pretrained brain models and our small networks. "
-      "Each gives a score, we put the scores on the same scale and take the plain average. No weight is learned. "
-      "[click] This plain average beats every family alone. It is the model we keep, and the one we now test.")
+      "Our final model is the 6-family stack. It averages 29 models: hand-built body and brain measurements, frozen foundation models like REVE, brain connectivity, and small networks on the raw signals. "
+      "[click] All are trained on the development block, 228 people. [click] Each model's score is standardized, then the 29 scores are averaged with equal weights. No weight is learned. "
+      "[click] We picked this rule among six by cross-validation, then froze it and tested it once.")
 
 slide("testset", f"""
 {head('The test set.')}
@@ -741,20 +753,22 @@ slide("testset", f"""
       "[click] Within-person AUC needs both classes in a person, so 78, 71 and 30 people are scored.")
 
 nh = ho["test_new_person"]
+lw = HC["master_final_stack"]["locked_holdout_verification"]["splits"]["test_new_person"]["locked_winner"]
+assert abs(lw["within_person_auc"]["mean"] - nh["stack"][0]) < 1e-3
 slide("result", f"""
-{head('The final model reaches AUC 0.59 on new people.')}
+{head('The 6-family stack reaches AUC 0.59 on new people.')}
 <div class="g fill">
-  <div class="c5 stack gap16 rise" style="--d:1;">{icon("person", 104, light=True)}<p class="n xl">{nh["stack"][0]:.2f}</p><p class="cap">AUC on the 86 new people of the test set</p></div>
+  <div class="c5 stack gap16 rise" style="--d:1;">{icon("person", 104, light=True)}<p class="n xl">{nh["stack"][0]:.2f}</p><p class="cap">AUC on the new people of the test set, {lw["within_person_auc"]["n"]} people scored</p></div>
   <div class="c1"></div>
   <div class="c6 stack gap32">
-    {para("Take a stressful and a calm clip from a new person. 59 times in 100, the final model scores the stressful one higher.", "lead", d=2)}
-    {para(f"The Ridge baseline scores {nh['ridge'][0]:.2f} on the same people.", f=1)}
+    {para("Take a stressful and a calm clip from a new person. 59 times in 100, the stack scores the stressful one higher.", "lead", d=2)}
+    {para(f"The Ridge baseline scores {nh['ridge'][0]:.2f} on the same people. <span class='nw'>{lw['paired_gains']['ridge_va_284']['frac_improved']:.0%} of people improve.</span>", f=1)}
   </div>
 </div>""",
       "Mathias", 30, "The result",
-      "Here is the result. On the 86 new people of the test set, our final model reaches an AUC of 0.59. "
-      "Take a stressful clip and a calm clip from a new person. 59 times in 100, the model scores the stressful one higher. "
-      "[click] The Ridge baseline scores 0.56 on the same people. The other two test blocks are in backup. Ashley.", dark=True)
+      "Here is the result. On the new people of the test set, the 6-family stack reaches an AUC of 0.59. "
+      "Take a stressful clip and a calm clip from a new person. 59 times in 100, it scores the stressful one higher. "
+      "[click] The Ridge baseline scores 0.56 on the same people, and 64 percent of people improve. The other two test blocks are in backup. Ashley.", dark=True)
 
 slide("trend", f"""
 {head('Learning 3. Two minutes turn a signal into a trend.')}
@@ -781,7 +795,7 @@ slide("pain", f"""
       "The brain reacts first, the heart brakes, sweat comes last, and in fear, brain, heart and breathing move with sweat. "
       "[click] Next, with clinicians, we test whether this profile separates distress from painful procedures in children.")
 
-recap = [(f'{ho["test_new_person"]["stack"][0]:.2f}', "AUC of the final model on new people, from the test set."),
+recap = [(f'{ho["test_new_person"]["stack"][0]:.2f}', "AUC of the 6-family stack on new people, from the test set."),
          ("+5 ms", "The heart brakes under stress. Nothing else on the ECG moves."), ("2,913", "parameters trained from scratch beat 13 million fine-tuned."),
          ("2 min", "turn a noisy ten-second signal into a usable trend.")]
 slide("close", f"""
@@ -794,7 +808,7 @@ slide("close", f"""
   <div class="stack gap8 rise" style="--d:5;">{names()}<p class="cap">Team 12, mentored by Andrew Jeyathasan. Code, aggregates and paper: github.com/mathiaschebbah/habs</p></div>
   <img class="rise" src="assets/img/qr.png" style="--d:6; width:192px; height:192px; background:#FCFAFA; border-radius:16px; padding:16px;" alt="QR code to the GitHub repository">
 </div>""", "Ashley", 25, "Thank you",
-      "To sum up. Our result: 0.59, the AUC of our final model on new people. "
+      "To sum up. Our result: 0.59, the AUC of our 6-family stack on new people. "
       "Plus five milliseconds: the heart brakes, and nothing else on the ECG moves. 2,913 parameters beat thirteen million. And two minutes to turn the signal into a trend. "
       "Ten seconds reveal a response, not yet an alarm. Our code and paper are public. Thank you.", dark=True)
 
