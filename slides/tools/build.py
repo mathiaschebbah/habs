@@ -1,4 +1,4 @@
-"""Build index.html (v8: 16 slides + Q&A backups), speaker_script.md and render/notes.json.
+"""Build index.html (v9: 16 slides + Q&A backups), speaker_script.md and render/notes.json.
 Charts are drawn from ../video/src/data.json and ../results/*.json, the same numbers as the paper.
 Grid (see deck.css): content box x 160..1760, y 128..952; 12 columns of 104 + 32 gutters.
 Headings are one colour; magenta is kept for the data that matters on each slide."""
@@ -14,6 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 D = json.loads((ROOT.parent / "video/src/data.json").read_text())
 HC = json.loads((ROOT.parent / "results/deep_multimodal_stack.json").read_text())
 FT = json.loads((ROOT.parent / "results/foundation_finetuning.json").read_text())
+TB = json.loads((ROOT.parent / "results/tabular_benchmark.json").read_text())
 C = dict(plum="#701034", magenta="#E0336F", brain="#E0336F", heart="#701034", breath="#C98A1B", sweat="#1F8A84",
          ink="#1E0E14", grey="#6E6166", mute="#8E8187", hair="#EBE1E5", tint="#F7F1F3", pink="#F06A98", chance="#B7AAB0",
          breath_txt="#9A6A12")
@@ -383,6 +384,29 @@ def deep_dots(W=SPAN[7]):
     return svg(W, H, "".join(g), "Within-person ROC-AUC: heavy fine-tuning below Ridge, small and frozen models above, the average at 0.61")
 
 
+def sensor_chart(W=SPAN[8]):
+    """Ridge AUC with one sensor at a time, against all four (cross-validation, 208 people)."""
+    ab = TB["modality_ablations_284"]
+    auc = lambda k: ab[k]["ridge_va"]["within_person_auc"]["mean"]
+    rows = [("All four sensors", "284 measurements", TB["main_models_284"]["ridge_va_nested_no_pca"]["metrics"]["within_person_auc"]["mean"], C["chance"], C["grey"]),
+            ("Sweat", "9 measurements", auc("only_eda"), C["sweat"], C["sweat"]),
+            ("Brain, EEG", "225 measurements", auc("only_eeg"), C["brain"], C["brain"]),
+            ("Breathing", "9 measurements", auc("only_resp"), C["breath"], C["breath_txt"]),
+            ("Heart, ECG", "41 measurements", auc("only_ecg"), C["heart"], C["heart"])]
+    lab, step, bh = 288, 104, 48
+    x0, x1 = lab + 40, W - 96
+    fx = lambda v: x0 + (v - .50) / .08 * (x1 - x0)
+    H = len(rows) * step + 56
+    g = [line(fx(.55), 0, fx(.55), H - 48), line(fx(.5), 0, fx(.5), H - 48, C["mute"], 1.5, "4 8")]
+    g += [text(fx(v), H - 12, f"{v:.2f}", 20, C["mute"], "middle") for v in (.50, .55)]
+    for k, (name, sub, v, col, tcol) in enumerate(rows):
+        y = 8 + k * step
+        g.append(text(lab, y + 22, name, 22, C["ink"], "end", 600) + text(lab, y + 48, sub, 20, C["mute"], "end"))
+        g.append(f'<rect x="{fx(.5):.1f}" y="{y:.1f}" width="{fx(v) - fx(.5):.1f}" height="{bh}" rx="8" fill="{col}"/>')
+        g.append(text(fx(v) + 16, y + 33, f"{v:.2f}", 24, tcol, "start", 600))
+    return svg(W, H, "".join(g), "Ridge AUC with one sensor at a time: sweat 0.56 with 9 measurements, brain 0.55, breathing 0.52, heart 0.51, all four 0.57")
+
+
 def monitoring_chart(W=SPAN[8], H=528, only_ours=False):
     x0, x1, y0, y1 = 64, W - 272, 24, H - 48
     fx = lambda s: x0 + (s - 10) / 90 * (x1 - x0)
@@ -708,8 +732,24 @@ slide("jepa", f"""
       "[click] And this holds on 62 people the networks never saw, in two different networks. "
       "Single clips are noisy, but fear leaves one pattern that replicates. Mathias will now show whether a model can read stress in a new person.")
 
+_ab = TB["modality_ablations_284"]
+_r = lambda k: _ab[k]["ridge_va"]["within_person_auc"]["mean"]
+_all = TB["main_models_284"]["ridge_va_nested_no_pca"]["metrics"]["within_person_auc"]["mean"]
+assert (round(_r("only_eda"), 2), round(_all, 2)) == (0.56, 0.57)
+assert all(_all - _r(k) > .015 for k in ("drop_eeg", "drop_eda")) and all(_all - _r(k) < .005 for k in ("drop_ecg", "drop_resp"))
+slide("sensors", f"""
+{head('Finding 5. Brain waves and sweat carry the signal.')}
+{two('<div class="{c} stack gap24 rise" style="--d:1;">' + sensor_chart() + '<p class="cap">Ridge trained on one sensor at a time, cross-validation on 208 people</p></div>',
+  '<div class="row gap24 rise" style="--d:2;">' + icon("hand", 88) + icon("brain", 88) + '</div>'
+  + para("Nine sweat measurements alone score 0.56, almost the 0.57 of all 284.", "lead", d=3)
+  + para("Remove brain waves or sweat and the score drops by about two points. Remove the heart or breathing and almost nothing changes.", f=1, ink=True), wide=True)}""",
+      "Mathias", 30, "Which sensors",
+      "Third step, the models. Until the test set, every score comes from cross-validation, with people and video themes held out together. "
+      "Finding five: brain waves and sweat carry the signal. Nine sweat measurements score 0.56 alone, almost the 0.57 of all 284. "
+      "[click] Remove the heart or breathing, and almost nothing changes.")
+
 slide("small", f"""
-{head('Finding 5. Small networks beat large fine-tuned ones.')}
+{head('Finding 6. Small networks beat large fine-tuned ones.')}
 <div class="stack fill" style="justify-content:center; gap:80px;">
   {size_compare()}
   <div class="stack gap16" style="align-items:center; text-align:center;">
@@ -718,8 +758,8 @@ slide("small", f"""
     <p class="f" data-f="2" style="margin-top:16px;">This may imply that more people would help more than a bigger model.</p>
   </div>
 </div>""",
-      "Mathias", 45, "Small beats big",
-      "Third step, the models. Until the test set, every score comes from cross-validation, with people and video themes held out together. Finding five: smaller wins. On top, our EEG network, 2,913 parameters trained from scratch on the raw EEG. "
+      "Mathias", 35, "Small beats big",
+      "Finding six: smaller wins. On top, our EEG network, 2,913 parameters trained from scratch on the raw EEG. "
       "Below, REVE, a foundation model pretrained on 60,000 hours of EEG. We retrained 13 million of its parameters on our data. "
       "The tiny one scores higher, 0.57 against 0.55. "
       "[click] Our hypothesis is that with only 228 people to learn from, a big model memorizes the people and the clips instead of the stress. "
@@ -735,13 +775,13 @@ for k, (ic, lab, t) in enumerate([
     anim = 'rise" style="--d:2;"' if k == 0 else f'f" data-f="{k}"'
     net_steps += f'<div class="stack gap8 {anim}><div class="row gap8 mid">{icon(ic, 40)}<p class="lab">{lab}</p></div><p>{t}</p></div>'
 slide("network", f"""
-{head('Finding 6. Raw signals match hand-made features.')}
+{head('Finding 7. Raw signals match hand-made features.')}
 <div class="g fill" style="align-items:center;">
   <div class="c8 rise" style="--d:1;">{mm_net_svg()}</div>
   <div class="c4 stack gap32">{net_steps}</div>
 </div>""",
-      "Mathias", 50, "Our network",
-      "Finding six: raw signals are enough. We built our own small network, CompactMMFBCSPNet, 24 thousand parameters, that reads all four signals at once, raw. Each signal gets a tiny branch. "
+      "Mathias", 45, "Our network",
+      "Finding seven: raw signals are enough. We built our own small network, CompactMMFBCSPNet, 24 thousand parameters, that reads all four signals at once, raw. "
       ""
       "A gate then weighs the sensors. [click] In training, we switch sensors off at random, so that it does not lean on just one. "
       "[click] With no hand-made measurements at all, it matches the 284 measurements we built by hand. "
@@ -768,13 +808,13 @@ slide("fusion", f"""
 slide("testset", f"""
 {head('The test set.')}
 <div class="row fill mid" style="justify-content:center;"><div class="rise" style="--d:1;">{testset_svg()}</div></div>""",
-      "Mathias", 35, "The test set",
+      "Mathias", 25, "The test set",
       "Here is our test set. HABS warned that a model can look good just by recognizing the video, so we hold out both people and video themes. "
       "The development block, 55 percent of the clips, is for training and every model choice. "
-      "New people is our main test. New videos checks that the model does not just recognize the clip. "
-      "Both new is the hardest case, with only 30 people scored.")
+      "Then three test blocks: new people, our main test, new videos, and both new.")
 
-nh = ho["test_new_person"]
+nh, nv, nb = ho["test_new_person"], ho["test_new_video"], ho["test_new_both"]
+assert (nv["n"], nb["n"], round(nv["stack"][0], 2), round(nv["ridge"][0], 2), round(nb["stack"][0], 2), round(nb["ridge"][0], 2)) == (71, 30, .67, .63, .55, .57)
 lw = HC["master_final_stack"]["locked_holdout_verification"]["splits"]["test_new_person"]["locked_winner"]
 assert abs(lw["within_person_auc"]["mean"] - nh["stack"][0]) < 1e-3
 n_new = lw["within_person_auc"]["n"]
@@ -783,21 +823,23 @@ assert (n_new, n_up) == (78, 50), (n_new, n_up)
 slide("result", f"""
 {head('The results.')}
 <div class="g fill" style="align-items:center;">
-  <div class="c5 stack gap24 rise" style="--d:1;"><p class="n xl nw" style="font-size:160px; font-weight:600; margin-left:-4px;"><span class="m" style="font-size:96px; font-weight:500; letter-spacing:-.02em;">AUC&nbsp;</span>{nh["stack"][0]:.2f}</p><p class="lead">On the {n_new} new people of the test set</p><p class="cap" style="margin-top:8px;">Ridge baseline {nh["ridge"][0]:.2f}</p></div>
+  <div class="c5 stack gap24 rise" style="--d:1;"><p class="n xl nw" style="font-size:160px; font-weight:600; margin-left:-4px;"><span class="m" style="font-size:96px; font-weight:500; letter-spacing:-.02em;">AUC&nbsp;</span>{nh["stack"][0]:.2f}</p><p class="lead">On the {n_new} new people of the test set</p><p class="cap" style="margin-top:8px;">Ridge baseline {nh["ridge"][0]:.2f}</p>
+    <div class="stack gap8 f" data-f="2" style="margin-top:32px;"><p class="cap">New videos {nv["stack"][0]:.2f}, Ridge {nv["ridge"][0]:.2f}</p><p class="cap">Both new {nb["stack"][0]:.2f}, Ridge {nb["ridge"][0]:.2f}, only {nb["n"]} people</p></div></div>
   <div class="c7 stack gap24 f" data-f="1">{people_svg(n_new, n_up)}<p class="cap"><span class="m">{n_up} of the {n_new}</span> new people score higher than with the Ridge baseline.</p></div>
 </div>""",
-      "Mathias", 30, "The result",
+      "Mathias", 40, "The result",
       "Here is the result. On the 78 new people of the test set, the 6-family stack reaches an AUC of 0.59, against 0.56 for the Ridge baseline. "
-      "[click] 50 of these 78 people get a better score than with the Ridge baseline. Ashley.", dark=True)
+      "[click] 50 of these 78 people get a better score than with the Ridge baseline. "
+      "[click] On new videos, the stack reaches 0.67 against 0.63. On both new, only 30 people, there is no gain, 0.55 against 0.57. Ashley.", dark=True)
 
 slide("trend", f"""
-{head('Finding 7. Two minutes turn a signal into a trend.')}
+{head('Finding 8. Two minutes turn a signal into a trend.')}
 {two('<div class="{c} stack gap24 rise" style="--d:1;">' + monitoring_chart(only_ours=True) + '<p class="cap">Ridge baseline, AUC when several clips of the same state are combined (offline simulation)</p></div>',
   '<div class="rise" style="--d:2;">' + icon("stopwatch", 120) + '</div>'
   + para("One clip is too noisy for an alarm. Two minutes of clips are much more reliable.", d=3, ink=True)
   + para("A monitor should show a trend over a minute or two, not a second-by-second alarm.", "lead", f=1), wide=True)}""",
       "Ashley", 25, "Signal to trend",
-      "Finding seven. What does this mean for a monitor? One ten-second clip is still too noisy for an alarm. "
+      "Finding eight. What does this mean for a monitor? One ten-second clip is still too noisy for an alarm. "
       "But combine ten clips, under two minutes, and even our Ridge baseline climbs from 0.57 to 0.68. "
       "[click] So a monitor should track a trend over a minute or two, not raise a ten-second alarm.")
 
@@ -874,6 +916,18 @@ slide("b_params", f"""
 {two('<div class="{c} stack rise">' + params_chart() + '</div>',
   '<p>Our networks, in magenta, train 3 to 100 thousand parameters. Training 0.8 to 20 million parameters on our data scores lower.</p>', wide=True)}""", "Any", 0, "Model size",
       "Score against trainable parameters. Our small networks reach 0.56 to 0.57. Frozen foundation models with large body encoders, and fine-tuned ones from 13 to 20 million parameters, score 0.52 to 0.555.", backup=True)
+backup("b_simple", "More complexity, lower score", [
+    ("Random forest", "Depth 3 scores 0.56. Unlimited depth falls to 0.53."),
+    ("Neural network", "A strong weight penalty scores 0.55. A weak one falls to 0.51."),
+    ("All five families", "Ridge, logistic regression and XGBoost also lose when regularization weakens."),
+    ("Why we stop at 10 s", "The 2 s after the clip lift XGBoost by 2 points, to 0.57, while Ridge and random forest stay flat. The rating screen can appear then.")],
+    "Every step toward more complexity lowers the score on new people and themes. Boosted trees are the only model that gains from the two seconds after the clip, which is why we cut at ten seconds.")
+backup("b_stack", "Why averaging works", [
+    ("Different errors", "Body predictions barely correlate with brain models, r = 0.045 with Riemannian geometry, 0.104 with raw-EEG networks and 0.127 with frozen foundation models."),
+    ("Each family counts", "Leaving out the frozen foundation models costs 0.004 AUC, the body measurements 0.003. Both losses are significant."),
+    ("Raw signals only", "Without hand-made features or pretrained models, an ensemble of raw-signal networks reaches 0.591."),
+    ("EEG only", "The four frozen EEG foundation models together reach 0.588.")],
+    "The gain comes from averaging families that make different errors. Body and brain predictions correlate at r = 0.045 to 0.127. Leaving out the frozen foundation models or the body measurements lowers the score significantly.")
 slide("b_jepa", f"""
 {head('Coupling into sweat, by emotion')}
 {two('<div class="{c} stack gap24 rise">' + jepa_chart() + keys(("PhysioJEPA", C["plum"]), ("REVE multimodal JEPA", C["magenta"]), shape="mk") + '</div>',
@@ -932,7 +986,7 @@ assert "·" not in visible, "middle dot left on a slide"
 assert not re.search(r'class="[^"]*\brule\b', visible), "separator rule left on a slide"
 assert "—" not in visible + "".join(s["notes"] for s in SLIDES), "em dash left"
 
-lines = ["# Team 12, HABS Neuro-AI Hackathon 2026: speaker script (v8)", "",
+lines = ["# Team 12, HABS Neuro-AI Hackathon 2026: speaker script (v9)", "",
          f"Planned {total // 60}:{total % 60:02d} of speech for a 10:00 slot. [click] marks a click that reveals the next element.", ""]
 for k, s in enumerate(main):
     lines += [f"## {k + 1}. {s['title']} ({s['speaker']}, {s['secs']} s)", "", s["notes"], ""]
