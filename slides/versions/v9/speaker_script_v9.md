@@ -24,7 +24,7 @@ It is a binary classification problem, one prediction per ten-second clip. The i
 
 ## 6. The body responds in order (Aurélien, 40 s)
 
-First step: what the body does. Finding one. On average, it answers in a fixed order. In the first second, slow waves rise in the brain. Between one and three seconds, the heart slows and breathing gets shallower. Sweat comes last, from four to ten seconds. [click] A control tells us what this means. People who stayed calm during the same clips showed the same alpha drop, but their heart and sweat showed no extra change. So the heart and the skin follow what people feel, not just what they see. Ashley.
+First step: what the body does. Finding one. On average, it answers in a fixed order. In the first second, slow waves rise in the brain. Between one and three seconds, the heart slows and breathing gets shallower. Sweat comes last, from four to ten seconds. [click] A control tells us what this means. People who stayed calm during the same clips showed the same alpha drop, but delta, heart and sweat showed no extra change. So delta, the heart and the skin follow what people feel. The alpha drop follows what they see. Ashley.
 
 ## 7. The heart (Ashley, 35 s)
 

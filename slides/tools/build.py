@@ -671,13 +671,13 @@ slide("cascade", f"""
 {head('Finding 1. Brain first, heart next, sweat last.')}
 {two('<div class="{c} stack gap24 rise" style="--d:1;">' + cascade_chart() + '<p class="cap">Stress vs calm, average change per second from the start of the clip. Dotted line: no difference.</p></div>',
   '<div class="row gap24 rise" style="--d:2;">' + icon("brain", 88) + icon("heart", 88) + icon("hand", 88) + '</div>'
-  + '<div class="stack gap24 f" data-f="1"><p class="lead">In people who stayed calm during the same clips, alpha still dropped, but their heart and sweat showed no extra change.</p>'
-  '<p>So the heart and the skin follow what people feel, not just what they see.</p></div>', wide=True)}""",
+  + '<div class="stack gap24 f" data-f="1"><p class="lead">In people who stayed calm during the same clips, alpha still dropped, but delta, heart and sweat showed no extra change.</p>'
+  '<p>So delta, the heart and the skin follow what people feel. The alpha drop follows what they see.</p></div>', wide=True)}""",
       "Aurélien", 40, "The body responds in order",
       "First step: what the body does. Finding one. On average, it answers in a fixed order. In the first second, slow waves rise in the brain. "
       "Between one and three seconds, the heart slows and breathing gets shallower. Sweat comes last, from four to ten seconds. "
       "[click] A control tells us what this means. People who stayed calm during the same clips showed the same alpha drop, "
-      "but their heart and sweat showed no extra change. So the heart and the skin follow what people feel, not just what they see. Ashley.")
+      "but delta, heart and sweat showed no extra change. So delta, the heart and the skin follow what people feel. The alpha drop follows what they see. Ashley.")
 
 slide("heart", f"""
 {head('Finding 2. Under stress, the heart brakes harder.')}
