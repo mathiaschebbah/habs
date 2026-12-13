@@ -781,10 +781,9 @@ n_new = lw["within_person_auc"]["n"]
 n_up = round(lw["paired_gains"]["ridge_va_284"]["frac_improved"] * n_new)
 assert (n_new, n_up) == (78, 50), (n_new, n_up)
 slide("result", f"""
-{head('The 6-family stack reaches AUC 0.59 on new people.')}
+{head('The results.')}
 <div class="g fill" style="align-items:center;">
-  <div class="c4 stack gap16 rise" style="--d:1;"><p class="n xl">{nh["stack"][0]:.2f}</p><p class="cap">AUC on the {n_new} new people of the test set</p><p class="cap" style="margin-top:16px;">Ridge baseline {nh["ridge"][0]:.2f}</p></div>
-  <div class="c1"></div>
+  <div class="c5 stack gap24 rise" style="--d:1;"><p class="n xl nw" style="font-size:160px; font-weight:600; margin-left:-4px;"><span class="m" style="font-size:96px; font-weight:500; letter-spacing:-.02em;">AUC&nbsp;</span>{nh["stack"][0]:.2f}</p><p class="lead">On the {n_new} new people of the test set</p><p class="cap" style="margin-top:8px;">Ridge baseline {nh["ridge"][0]:.2f}</p></div>
   <div class="c7 stack gap24 f" data-f="1">{people_svg(n_new, n_up)}<p class="cap"><span class="m">{n_up} of the {n_new}</span> new people score higher than with the Ridge baseline.</p></div>
 </div>""",
       "Mathias", 30, "The result",
