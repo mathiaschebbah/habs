@@ -538,62 +538,38 @@ def size_compare():
     return '<div class="g" style="grid-template-columns:repeat(8, var(--col));">' + "".join(out) + "</div>"
 
 
-def target_grid(W=SPAN[4], H=416):
-    """The label: 9x9 valence-arousal ratings, stressful corner (valence <= 4, arousal >= 6)."""
-    cell, x0, y0 = 36, 120, 32
-    g = [f'<rect x="{x0 - 18}" y="{y0}" width="{4 * cell}" height="{4 * cell}" rx="10" fill="{C["magenta"]}" opacity=".08"/>']
-    for i in range(9):          # valence 1..9, left to right
-        for j in range(9):      # arousal 9..1, top to bottom
-            hit = i <= 3 and j <= 3
-            g.append(dot(x0 + i * cell, y0 + 18 + j * cell, 6, C["magenta"] if hit else C["chance"]))
-    yb = y0 + 9 * cell + 20
-    g.append(text(x0 - 6, yb, "unpleasant", 20, C["mute"]) + text(x0 + 8 * cell + 6, yb, "pleasant", 20, C["mute"], "end"))
-    g.append(text(x0 + 4 * cell, yb + 30, "Valence, 1 to 9", 20, C["grey"], "middle", 600))
-    g.append(text(x0 - 28, y0 + 26, "activated", 20, C["mute"], "end") + text(x0 - 28, y0 + 8 * cell + 26, "calm", 20, C["mute"], "end"))
-    g.append(f'<text x="16" y="{y0 + 4.5 * cell}" font-size="20" font-weight="600" fill="{C["grey"]}" text-anchor="middle" transform="rotate(-90 16 {y0 + 4.5 * cell})">Arousal, 1 to 9</text>')
-    g.append(text(x0 - 18, y0 - 12, "stressful", 20, C["magenta"], "start", 600))
-    return svg(W, H, "".join(g), "Valence and arousal ratings from 1 to 9; the stressful clips are the corner with valence 4 or less and arousal 6 or more")
-
-
-def window_svg(W=SPAN[4], H=416):
-    """The features: the 3 s before the clip compared with each half of it; nothing after 10 s."""
-    fx = lambda t: 8 + (t + 3) / 15 * (W - 16)
-    top, lane = 48, 64
-    zones = [(-3, 0, "before", C["chance"]), (0, 5, "first half", C["pink"]), (5, 10, "second half", C["magenta"])]
+def clip_task_svg(W=SPAN[12], H=432):
+    """One clip as a supervised example: X is what the sensors record up to 10 s, y comes from the rating after."""
+    fx = lambda t: 216 + (t + 3) / 13 * 784
+    top, lane = 96, 64
     g = []
-    for a, b, lab, col in zones:
+    for a, b, lab, col in [(-3, 0, "3 s before", C["chance"]), (0, 10, "the 10-second clip", C["pink"])]:
         g.append(f'<rect x="{fx(a) + 2:.1f}" y="{top}" width="{fx(b) - fx(a) - 4:.1f}" height="{4 * lane}" rx="8" fill="{col}" opacity=".10"/>')
-        g.append(text((fx(a) + fx(b)) / 2, top - 16, lab, 20, C["grey"], "middle", 600))
-    for k, (kind, _, col, _) in enumerate(SENSORS):
+        g.append(text((fx(a) + fx(b)) / 2, top + 4 * lane + 36, lab, 20, C["mute"], "middle"))
+    for k, (kind, name, col, tcol) in enumerate(SENSORS):
         yc = top + k * lane + lane / 2
-        amp = 18 if kind == "ecg" else 14
-        g.append(mini(kind, fx(-3) + 4, yc, fx(10) - fx(-3) - 8, amp, col, k + 3, n=150, period=14))
-        g.append(f'<g opacity=".25">{mini(kind, fx(10) + 4, yc, fx(12) - fx(10) - 8, amp, col, k + 9, n=24, period=14)}</g>')
+        g.append(text(0, yc + 7, name, 20, tcol, "start", 500))
+        g.append(mini(kind, fx(-3) + 6, yc, fx(10) - fx(-3) - 12, 20 if kind == "ecg" else 15, col, k + 3, n=200, period=16))
     g.append(line(fx(10), top - 8, fx(10), top + 4 * lane + 8, C["ink"], 2, "6 6"))
-    yb = top + 4 * lane + 40
-    for t in (-3, 0, 5, 10):
-        g.append(text(fx(t), yb, f"{t} s".replace("-", "−"), 20, C["mute"], "start" if t == -3 else "middle"))
-    g.append(text(fx(11.2), yb, "cut", 20, C["ink"], "middle", 600))
-    return svg(W, H, "".join(g), "Features compare the 3 seconds before the clip with the first and second halves of the clip; samples after 10 seconds are cut")
-
-
-def metric_svg(W=SPAN[4], H=416):
-    """The metric: AUC is computed inside each person, so each person's own baseline drops out."""
-    x0, x1 = 128, W - 16
-    rows = [("Person 1", -.18, [.05, .12, .2, .3, .42, .55], [.5, .7]),
-            ("Person 2", .12, [.05, .15, .22, .33, .4, .6], [.45, .72]),
-            ("Person 3", -.02, [.08, .18, .25, .38, .5, .58], [.32, .66])]
-    g = []
-    for k, (name, off, calm, stress) in enumerate(rows):
-        y = 56 + k * 96
-        g.append(text(0, y + 7, name, 20, C["grey"]) + line(x0, y, x1, y, C["hair"], 2))
-        xs = lambda v: x0 + (v + off + .2) / 1.3 * (x1 - x0)
-        g += [dot(xs(v), y, 8, C["chance"]) for v in calm] + [dot(xs(v), y, 9, C["magenta"]) for v in stress]
-    yb = 56 + 3 * 96 - 8
-    g.append(line(x0, yb, x1 - 12, yb, C["mute"], 2) + f'<path d="M{x1},{yb} l-14,-7 l0,14 z" fill="{C["mute"]}"/>')
-    g.append(text(x1, yb + 36, "model score", 20, C["mute"], "end"))
-    g.append(dot(x0 + 8, yb + 28, 7, C["magenta"]) + text(x0 + 24, yb + 35, "stressful", 20, C["magenta"], "start", 600))
-    return svg(W, H, "".join(g), "Three people with different score baselines; within each person, stressful clips rank above calm ones")
+    # brackets: X over the signals, y over the rating and the label
+    def bracket(x1, x2, lab, col):
+        return (f'<path d="M{x1:.0f},{top - 24} v-12 H{x2:.0f} v12" fill="none" stroke="{col}" stroke-width="2"/>'
+                + text((x1 + x2) / 2, top - 52, lab, 22, col, "middle", 600))
+    g.append(bracket(fx(-3), fx(10) - 8, "X, what the model reads", C["ink"]))
+    r0 = 1072
+    g.append(bracket(r0, W - 8, "y, what it must predict", C["magenta"]))
+    for k, (name, pick) in enumerate([("Valence", 3), ("Arousal", 7)]):
+        y = top + 24 + k * 104
+        g.append(text(r0, y, name, 20, C["ink"], "start", 500))
+        for j in range(9):
+            on = j + 1 == pick
+            g.append(dot(r0 + 8 + j * 26, y + 32, 7, C["magenta"] if on else "none", C["magenta"] if on else "#CDBFC5", 2))
+    g.append(text(r0, top + 4 * lane + 36, "rating after the clip", 20, C["mute"]))
+    ax = r0 + 256
+    g.append(line(ax, top + 128, ax + 64, top + 128, C["magenta"], 3) + f'<path d="M{ax + 76},{top + 128} l-14,-8 l0,16 z" fill="{C["magenta"]}"/>')
+    g.append(text(ax + 92, top + 120, "stressful", 28, C["magenta"], "start", 600))
+    g.append(text(ax + 92, top + 152, "y = 1", 22, C["magenta"], "start") + text(ax + 92, top + 184, "otherwise y = 0", 20, C["mute"]))
+    return svg(W, H, "".join(g), "One clip: the model reads four signals from 3 s before to the 10 s cut; the label comes from the valence and arousal rating given after the clip")
 
 
 # ---------- slides ----------
@@ -648,23 +624,24 @@ slide("data", f"""
       "Four sensors: an EEG cap for the brain, ECG electrodes for the heart, a belt for breathing, and two electrodes on the fingers for sweat. "
       "[click] Each person watched dozens of clips, from 84 video themes, and rated how they felt after each one.")
 
-task_cols = [("rating", "Target", target_grid(), "Stressful if valence ≤\u00a04 and arousal ≥\u00a06. 24% of clips."),
-             ("magnifier", "Features", window_svg(), "284 measurements, the 3 s before vs each half of the clip. Or the raw signals."),
-             ("person", "Metric", metric_svg(), "ROC-AUC within each person. No threshold, robust to imbalance and personal baselines.")]
-task_html = ""
-for k, (ic, lab, g_, t) in enumerate(task_cols):
-    anim = 'rise" style="--d:1;"' if k == 0 else f'f" data-f="{k}"'
-    task_html += f'<div class="c4 stack gap24 {anim}><div class="row gap16 mid">{icon(ic, 64)}<p class="lab">{lab}</p></div>{g_}<p>{t}</p></div>'
 slide("task", f"""
 {head('A binary classification problem.')}
-<div class="g">{task_html}</div>""",
-      "Aurélien", 45, "The task",
+<div class="stack gap48">
+  <div class="rise" style="--d:1;">{clip_task_svg()}</div>
+  <div class="g">
+    <div class="c4 stack gap8 f" data-f="1"><p class="lab">Label</p><p>Stressful if valence\u00a0≤\u00a04 and arousal\u00a0≥\u00a06, 24% of clips</p></div>
+    <div class="c4 stack gap8 f" data-f="1"><p class="lab">Features</p><p>284 measurements from X, or the raw signals for our networks</p></div>
+    <div class="c4 stack gap8 f" data-f="2"><p class="lab">Metric</p><p>ROC-AUC within each person, robust to imbalance and personal baselines</p></div>
+  </div>
+</div>""", "Aurélien", 45, "The task",
       "It is a binary classification problem, one prediction per ten-second clip. "
-      "The target comes from the ratings. A clip is stressful when valence is 4 or less and arousal 6 or more, which is 24 percent of clips. "
-      "[click] The features are 284 measurements from the four sensors, comparing the three seconds before the clip with each half of it. Nothing after ten seconds. Our networks read the raw signals instead. "
+      "The input X is what the four sensors record, from three seconds before the clip up to ten seconds, never after. "
+      "The target y comes from the rating given after the clip. "
+      "[click] A clip is stressful when valence is 4 or less and arousal 6 or more, which is 24 percent of clips. "
+      "From X we compute 284 measurements, or our networks read the raw signals. "
       "[click] The metric is ROC-AUC, computed within each person and then averaged. It needs no threshold, it handles the imbalance, and it removes each person's own baseline.")
 
-phase_icons = [("brain", 0, 1), ("heart", 1, 3), ("hand", 4, 10)]
+
 slide("cascade", f"""
 {head('Brain first, heart next, sweat last.')}
 {two('<div class="{c} stack gap24 rise" style="--d:1;">' + cascade_chart() + '<p class="cap">Stress vs calm, average change per second from the start of the clip. Dotted line: no difference.</p></div>',

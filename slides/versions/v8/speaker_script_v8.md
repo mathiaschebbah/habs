@@ -20,7 +20,7 @@ To learn what these signals mean, we first need people who can tell us how they 
 
 ## 5. The task (Aurélien, 45 s)
 
-It is a binary classification problem, one prediction per ten-second clip. The target comes from the ratings. A clip is stressful when valence is 4 or less and arousal 6 or more, which is 24 percent of clips. [click] The features are 284 measurements from the four sensors, comparing the three seconds before the clip with each half of it. Nothing after ten seconds. Our networks read the raw signals instead. [click] The metric is ROC-AUC, computed within each person and then averaged. It needs no threshold, it handles the imbalance, and it removes each person's own baseline.
+It is a binary classification problem, one prediction per ten-second clip. The input X is what the four sensors record, from three seconds before the clip up to ten seconds, never after. The target y comes from the rating given after the clip. [click] A clip is stressful when valence is 4 or less and arousal 6 or more, which is 24 percent of clips. From X we compute 284 measurements, or our networks read the raw signals. [click] The metric is ROC-AUC, computed within each person and then averaged. It needs no threshold, it handles the imbalance, and it removes each person's own baseline.
 
 ## 6. The body responds in order (Aurélien, 40 s)
 
