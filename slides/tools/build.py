@@ -334,15 +334,26 @@ def params_chart(W=SPAN[8], H=600):
     return svg(W, H, "".join(g), "AUC by number of trained parameters: our small networks between 2.9k and 100k parameters score 0.56 to 0.57; models with 0.8M to 20M parameters score 0.52 to 0.55")
 
 
-def split_grid(cols=16, rows=10, cell=40, gap=8):
-    g = []
-    for r in range(rows):
-        for c in range(cols):
-            test, train = r >= 7 and c >= 12, r < 7 and c < 12
-            col, op = (C["magenta"], 1) if test else (C["plum"], .82) if train else (C["hair"], 1)
-            g.append(f'<rect x="{c * (cell + gap)}" y="{r * (cell + gap)}" width="{cell}" height="{cell}" rx="8" fill="{col}" opacity="{op}"/>')
-    return svg(cols * (cell + gap) - gap, rows * (cell + gap) - gap, "".join(g),
-               "People by video themes: a training block and a test block that share no people and no themes")
+def testset_svg(W=SPAN[7], H=560):
+    """The split, to scale: 314 people x 84 video themes; one fifth of each is held out."""
+    x0, y0, gap = 168, 56, 8
+    S = D_SPLITS
+    wd = (W - x0 - gap) * 66 / 84
+    wt = W - x0 - gap - wd
+    hd = (H - y0 - 40 - gap) * 228 / 314
+    ht = H - y0 - 40 - gap - hd
+    xs, ys = [x0, x0 + wd + gap], [y0, y0 + hd + gap]
+    ws, hs = [wd, wt], [hd, ht]
+    blocks = {(0, 0): ("Development", S["dev"], C["plum"]), (1, 0): ("New people", S["test_new_person"], C["magenta"]),
+              (0, 1): ("New videos", S["test_new_video"], C["magenta"]), (1, 1): ("Both new", S["test_new_both"], C["pink"])}
+    g = [text(xs[0] + wd / 2, 24, "66 video themes", 20, C["grey"], "middle", 600), text(xs[1] + wt / 2, 24, "18 themes", 20, C["magenta"], "middle", 600),
+         text(x0 - 24, ys[0] + hd / 2 + 7, "228 people", 20, C["grey"], "end", 600), text(x0 - 24, ys[1] + ht / 2 + 7, "86 people", 20, C["magenta"], "end", 600)]
+    for (r, c), (name, sp, col) in blocks.items():
+        x, y, w, h = xs[c], ys[r], ws[c], hs[r]
+        g.append(f'<rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" rx="12" fill="{col}"/>')
+        g.append(text(x + 20, y + 40, name, 22, "#FFFFFF", "start", 600) + text(x + 20, y + 72, f'{sp["trials"]:,} clips', 20, "#FFE1EC"))
+    g.append(text(x0, H - 8, "Area to scale. Rows are people, columns are video themes.", 20, C["mute"]))
+    return svg(W, H, "".join(g), "Split of 314 people and 84 video themes: development 228 people by 66 themes; test on new people, new videos, and both new")
 
 
 def deep_dots(W=SPAN[7]):
@@ -426,6 +437,7 @@ def para(s, cls="", f=None, d=None, ink=False):
 
 stack_auc = D["stack"]
 ho = {h["split"]: h for h in D["holdout"]}
+D_SPLITS = json.loads((ROOT.parent / "results/generalization_clinical.json").read_text())["splits"]
 EMO = [("Fear", C["magenta"]), ("Disgust", C["plum"]), ("Anger", C["breath"]), ("Sadness", C["sweat"]),
        ("Joy", C["pink"]), ("Relaxation", C["mute"]), ("Neutral", C["chance"])]
 
@@ -636,18 +648,18 @@ slide("data", f"""
       "Four sensors: an EEG cap for the brain, ECG electrodes for the heart, a belt for breathing, and two electrodes on the fingers for sweat. "
       "[click] Each person watched dozens of clips, from 84 video themes, and rated how they felt after each one.")
 
-task_cols = [("rating", "Target", target_grid(), "A clip is stressful when valence is 4 or less and arousal 6 or more. That is 24% of clips."),
-             ("magnifier", "Features", window_svg(), "284 measurements from the four sensors, comparing the 3 s before the clip with each half. Our networks read the raw signals."),
-             ("person", "Metric", metric_svg(), "ROC-AUC within each person, then averaged. No threshold, robust to 24% positives and to each person’s own baseline.")]
+task_cols = [("rating", "Target", target_grid(), "Stressful if valence ≤\u00a04 and arousal ≥\u00a06. 24% of clips."),
+             ("magnifier", "Features", window_svg(), "284 measurements, the 3 s before vs each half of the clip. Or the raw signals."),
+             ("person", "Metric", metric_svg(), "ROC-AUC within each person. No threshold, robust to imbalance and personal baselines.")]
 task_html = ""
 for k, (ic, lab, g_, t) in enumerate(task_cols):
     anim = 'rise" style="--d:1;"' if k == 0 else f'f" data-f="{k}"'
     task_html += f'<div class="c4 stack gap24 {anim}><div class="row gap16 mid">{icon(ic, 64)}<p class="lab">{lab}</p></div>{g_}<p>{t}</p></div>'
 slide("task", f"""
-{head('One binary classification per 10-second clip.')}
+{head('A binary classification problem.')}
 <div class="g">{task_html}</div>""",
       "Aurélien", 45, "The task",
-      "Here is the machine learning problem, a binary classification of each ten-second clip. "
+      "It is a binary classification problem, one prediction per ten-second clip. "
       "The target comes from the ratings. A clip is stressful when valence is 4 or less and arousal 6 or more, which is 24 percent of clips. "
       "[click] The features are 284 measurements from the four sensors, comparing the three seconds before the clip with each half of it. Nothing after ten seconds. Our networks read the raw signals instead. "
       "[click] The metric is ROC-AUC, computed within each person and then averaged. It needs no threshold, it handles the imbalance, and it removes each person's own baseline.")
@@ -699,19 +711,6 @@ slide("jepa", f"""
       "[click] And this holds on 62 people the networks never saw, in two different networks. "
       "Single clips are noisy, but fear leaves one pattern that replicates. Mathias will now show whether a model can read stress in a new person.")
 
-guards = [("person", "People and video themes held out together"),
-          ("stopwatch", "A hard cut at 10 seconds, before the rating screen")]
-slide("protocol", f"""
-{head('We test on people and videos the model never saw.')}
-{two('<div class="{c} stack gap16 rise" style="--d:1;"><p class="cap">Rows: people. Columns: video themes.</p>' + split_grid()
-     + keys(("train", C['plum']), ("test", C['magenta']), ("never mixed", C['hair']), shape="sq") + '</div>',
-  '<div class="stack gap32">' + "".join(f'<div class="row gap24 mid f" data-f="{k + 1}">{icon(ic, 72)}<p style="color:var(--ink);">{t}</p></div>' for k, (ic, t) in enumerate(guards)) + '</div>'
-  + para("Shuffled labels give 0.51.", f=3))}""",
-      "Mathias", 30, "How we tested",
-      "Third step: can a model detect stress in someone new? HABS warned us that a model can look good just by recognizing the video. "
-      "[click] So people and video themes are held out together. "
-      "[click] We cut at ten seconds, before the rating screen. [click] With shuffled labels, the model scores 0.51.")
-
 slide("small", f"""
 {head('A tiny network beats models 4,000 times larger.')}
 <div class="g fill">
@@ -723,7 +722,7 @@ slide("small", f"""
   </div>
 </div>""",
       "Mathias", 35, "Small beats big",
-      "First lesson: smaller wins. On the left, our EEG network, with 2,913 parameters. On the right, a large EEG foundation model fine-tuned on our data, with 13 million. "
+      "Third step. Until the test set, every score comes from cross-validation, with people and video themes held out together. First lesson: smaller wins. On the left, our EEG network, with 2,913 parameters. On the right, a large EEG foundation model fine-tuned on our data, with 13 million. "
       "The tiny one scores higher, 0.57 against 0.55. "
       "[click] With only 228 people to learn from, a big model memorizes the people and the clips instead of the stress. "
       "Each time we trained more parameters on our data, the score went down.")
@@ -751,6 +750,19 @@ slide("fusion", f"""
       "Each gives a score, we put the scores on the same scale and take the plain average. No weight is learned. "
       "[click] That gives 0.61 in cross-validation, four points above the Ridge baseline. Seven people in ten improve.")
 
+slide("testset", f"""
+{head('The test set.')}
+{two('<div class="{c} stack rise" style="--d:1;">' + testset_svg() + '</div>',
+  para("HABS warned that a model can look good by recognizing the video. So we split both the people and the video themes.", "lead", d=2)
+  + para("Every model choice is made by cross-validation on the development block.", f=1, ink=True)
+  + para("Within-person AUC needs both classes in a person, so 78, 71 and 30 people are scored.", f=2))}""",
+      "Mathias", 35, "The test set",
+      "Before the scores, the test set. HABS warned us that a model can look good just by recognizing the video. "
+      "So we split both the people and the video themes. 228 people and 66 themes form the development set. "
+      "[click] Every model choice is made there, by cross-validation. The test set has three parts: 86 new people on known themes, "
+      "known people on 18 new themes, and a small corner where both are new. "
+      "[click] Within-person AUC needs both classes in a person, so 78, 71 and 30 people are scored.")
+
 cards = []
 for k, (h, lab, ics, verdict) in enumerate(zip(D["holdout"], ["New people", "New videos", "Both new"], [["person"], ["screen"], ["person", "screen"]],
                                                 ["Ridge baseline {:.2f}", "Ridge baseline {:.2f}", "Ridge baseline {:.2f}, no gain on 30 people"])):
@@ -764,7 +776,7 @@ slide("holdout", f"""
 {head('Results on the test set.')}
 <div class="g">{''.join(cards)}</div>""",
       "Mathias", 30, "Test set",
-      "Now the test set. [click] On new people, 0.59, against 0.56 for the Ridge baseline. "
+      "Here are the scores. [click] On new people, 0.59, against 0.56 for the Ridge baseline. "
       "[click] On new videos, 0.67, against 0.63. [click] On the small set where both are new, only thirty people, we see no gain. Ashley.", dark=True)
 
 slide("trend", f"""
