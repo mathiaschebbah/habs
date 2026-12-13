@@ -24,6 +24,8 @@ scripts/build_figures.py        # Regenerates Figs 1, 3, 4, 5 deterministically 
 src/habs_stress/                # Core zero-leakage splits, CV protocol, and feature helpers
 experiments/                    # 6 final experiment pipelines (tabular, raw GPU, 6-family stack, FT, JEPA)
 tests/test_reproduce.py         # Protocol, aggregate integrity, and figure reproduction tests
+slides/                         # Grand final deck (tools/build.py builds it from results/*.json)
+video/                          # 10-minute presentation video (Remotion)
 ```
 
 ## Reproduce figures, tests, and PDF
