@@ -24,27 +24,27 @@ It is a binary classification problem, one prediction per ten-second clip. The i
 
 ## 6. The body responds in order (Aurélien, 40 s)
 
-First step: what the body does. On average, it answers in a fixed order. In the first second, slow waves rise in the brain. Between one and three seconds, the heart slows and breathing gets shallower. Sweat comes last, from four to ten seconds. [click] A control tells us what this means. People who stayed calm during the same clips showed the same alpha drop, but no change in heart or sweat. So the heart and the skin follow what people feel, not just what they see. Ashley.
+First step: what the body does. Finding one. On average, it answers in a fixed order. In the first second, slow waves rise in the brain. Between one and three seconds, the heart slows and breathing gets shallower. Sweat comes last, from four to ten seconds. [click] A control tells us what this means. People who stayed calm during the same clips showed the same alpha drop, but no change in heart or sweat. So the heart and the skin follow what people feel, not just what they see. Ashley.
 
 ## 7. The heart (Ashley, 35 s)
 
-The heart surprised us. Under stress, each beat comes about five milliseconds later. The heart brakes, through the vagus nerve. [click] We checked twelve ECG measures, beat by beat, and nothing else moves. This fits an orienting reflex. The body freezes a little to pay attention. Sustained stress and acute pain usually speed the heart up.
+Finding two. The heart surprised us. Under stress, each beat comes about five milliseconds later. The heart brakes, through the vagus nerve. [click] We checked twelve ECG measures, beat by beat, and nothing else moves. This fits an orienting reflex. The body freezes a little to pay attention. Sustained stress and acute pain usually speed the heart up.
 
 ## 8. Types of stress (Ashley, 35 s)
 
-Second step: is there one stress, or several? On average, emotions differ. Fear moves every sensor. Disgust slows the heart without sweat. Anger raises brain waves and sweat. Sadness barely moves anything. [click] But on a single clip, these differences vanish. When we map thousands of clips by their body response, the emotions do not form islands. They mix.
+Second step: is there one stress, or several? Finding three. On average, emotions differ. Fear moves every sensor. Disgust slows the heart without sweat. Anger raises brain waves and sweat. Sadness barely moves anything. [click] But on a single clip, these differences vanish. When we map thousands of clips by their body response, the emotions do not form islands. They mix.
 
 ## 9. One signature (Ashley, 40 s)
 
-Each sensor alone cannot tell emotions apart. So we asked whether the links between organs can. We trained JEPA networks, which learn without labels to guess one organ's signal from the others. [click] In fear, and only in fear, the brain, the heart and breathing predict sweat better than in neutral clips. [click] And this holds on 62 people the networks never saw, in two different networks. Single clips are noisy, but fear leaves one pattern that replicates. Mathias will now show whether a model can read stress in a new person.
+Finding four. Each sensor alone cannot tell emotions apart. So we asked whether the links between organs can. We trained JEPA networks, which learn without labels to guess one organ's signal from the others. [click] In fear, and only in fear, the brain, the heart and breathing predict sweat better than in neutral clips. [click] And this holds on 62 people the networks never saw, in two different networks. Single clips are noisy, but fear leaves one pattern that replicates. Mathias will now show whether a model can read stress in a new person.
 
 ## 10. Small beats big (Mathias, 35 s)
 
-Third step, the models. Until the test set, every score comes from cross-validation, with people and video themes held out together. Learning one: smaller wins. On the left, our EEG network, MultiScaleEEGNet, 2,913 parameters trained from scratch on the raw EEG. On the right, REVE, a foundation model pretrained on 60,000 hours of EEG. We retrained its top four layers on our data, 13 million parameters. The tiny one scores higher, 0.57 against 0.55. [click] With only 228 people to learn from, a big model memorizes the people and the clips instead of the stress.
+Third step, the models. Until the test set, every score comes from cross-validation, with people and video themes held out together. Finding five: smaller wins. On the left, our EEG network, MultiScaleEEGNet, 2,913 parameters trained from scratch on the raw EEG. On the right, REVE, a foundation model pretrained on 60,000 hours of EEG. We retrained its top four layers on our data, 13 million parameters. The tiny one scores higher, 0.57 against 0.55. [click] With only 228 people to learn from, a big model memorizes the people and the clips instead of the stress.
 
 ## 11. Our network (Mathias, 40 s)
 
-Learning two: raw signals are enough. We built our own small network, CompactMMFBCSPNet, 24 thousand parameters, that reads all four signals at once, raw. Each signal gets a tiny branch. A gate then weighs the sensors. [click] In training, we switch sensors off at random, so that it does not lean on just one. [click] With no hand-made measurements at all, it matches the 284 measurements we built by hand.
+Finding six: raw signals are enough. We built our own small network, CompactMMFBCSPNet, 24 thousand parameters, that reads all four signals at once, raw. Each signal gets a tiny branch. A gate then weighs the sensors. [click] In training, we switch sensors off at random, so that it does not lean on just one. [click] With no hand-made measurements at all, it matches the 284 measurements we built by hand.
 
 ## 12. The final model (Mathias, 40 s)
 
@@ -56,11 +56,11 @@ Here is our test set. HABS warned that a model can look good just by recognizing
 
 ## 14. The result (Mathias, 30 s)
 
-Here is the result. On the 78 new people of the test set, the 6-family stack reaches an AUC of 0.59, against 0.56 for the Ridge baseline. [click] 50 of these 78 people get a better score than with the Ridge baseline. The other two test blocks are in backup. Ashley.
+Here is the result. On the 78 new people of the test set, the 6-family stack reaches an AUC of 0.59, against 0.56 for the Ridge baseline. [click] 50 of these 78 people get a better score than with the Ridge baseline. Ashley.
 
 ## 15. Signal to trend (Ashley, 25 s)
 
-Learning three. What does this mean for a monitor? One ten-second clip is still too noisy for an alarm. But combine ten clips, under two minutes, and even our Ridge baseline climbs from 0.57 to 0.68. [click] So a monitor should track a trend over a minute or two, not raise a ten-second alarm.
+Finding seven. What does this mean for a monitor? One ten-second clip is still too noisy for an alarm. But combine ten clips, under two minutes, and even our Ridge baseline climbs from 0.57 to 0.68. [click] So a monitor should track a trend over a minute or two, not raise a ten-second alarm.
 
 ## 16. Next (Ashley, 35 s)
 
@@ -72,7 +72,6 @@ To sum up. Our result: 0.59, the AUC of our 6-family stack on new people. Plus f
 
 ## Backup slides for questions
 
-- **Test set, all blocks**: Final model against the Ridge baseline on each test block. New people 0.587 vs 0.563, paired gain +0.025 [0.008, 0.041]. New videos 0.667 vs 0.632, gain +0.035 [0.006, 0.064]. Both new, 30 people, 0.554 vs 0.575, no gain.
 - **Is the label really stress?**: The label captures self-reported unpleasant, activated moments. 89 percent name a negative emotion first. It measures brief threat appraisal rather than sustained clinical stress.
 - **What does the model pick up?**: If asked whether we decode the person or the video: within the same clip, ranking viewers drops to 0.525, which suggests that part of what transfers is the shared response to the clip. The pre-clip score of 0.537 fits carryover between trials.
 - **All model scores**: All scores are within-person ROC-AUC on 208 eligible development participants, out of 314 adults, with unseen people and unseen themes and a strict 10-second window.

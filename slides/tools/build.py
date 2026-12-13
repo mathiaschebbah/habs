@@ -180,7 +180,6 @@ def mm_net_svg(W=SPAN[8], H=560):
         g.append(line(bx + bw + 8, yc + 4, ex - 8, yc + 4, C["hair"], 2))
         g.append(f'<rect x="{ex - 6}" y="{yc - 28:.0f}" width="12" height="64" rx="6" fill="{col}" opacity=".85"/>')
         g.append(f'<path class="d" style="--d:{k * .4:.1f}" d="M{ex + 14},{yc + 4:.0f} C{ex + 56},{yc + 4:.0f} {fx_ - 48},{fy_} {fx_},{fy_}" fill="none" stroke="{col}" stroke-width="2.5" opacity=".7"/>')
-    g.append(text(ex, top + 4 * lane + 8, "40 numbers each", 20, C["mute"], "middle"))
     g.append(dot(fx_, fy_, 12, C["magenta"]))
     g.append(text(fx_ + 20, fy_ - 56, "Gate: one weight", 20, C["grey"]) + text(fx_ + 20, fy_ - 30, "per sensor", 20, C["grey"]))
     g.append(line(fx_ + 12, fy_, 872, fy_, C["magenta"], 3) + dot(872, fy_, 6, C["magenta"]))
@@ -318,8 +317,7 @@ def params_chart(W=SPAN[8], H=600):
     g = []
     for v in (.55, .60):
         g.append(line(x0, fy(v), x1, fy(v), C["hair"]) + text(x0 - 16, fy(v) + 7, f"{v:.2f}", 20, C["mute"], "end"))
-    g.append(line(x0, fy(.5), x1, fy(.5), C["mute"], 1.5, "4 8") + text(x0 - 16, fy(.5) + 7, "0.50", 20, C["mute"], "end")
-             + text(x1, fy(.5) - 12, "chance", 20, C["mute"], "end"))
+    g.append(line(x0, fy(.5), x1, fy(.5), C["mute"], 1.5, "4 8") + text(x0 - 16, fy(.5) + 7, "0.50", 20, C["mute"], "end"))
     ridge = D["stack"]["ridge"][0]
     g.append(line(x0, fy(ridge), x1, fy(ridge), C["plum"], 1.5, "2 6", .7)
              + text(x1, fy(ridge) - 12, f"Ridge baseline, {ridge:.2f}", 20, C["plum"], "end"))
@@ -392,7 +390,7 @@ def monitoring_chart(W=SPAN[8], H=528, only_ours=False):
     g = []
     for v in [.55, .60, .65, .70]:
         g.append(line(x0, fy(v), x1, fy(v)) + text(x0 - 16, fy(v) + 7, f"{v:.2f}", 20, C["mute"], "end"))
-    g.append(line(x0, fy(.5), x1, fy(.5), C["mute"], 1.5, "4 8") + text(x0 - 16, fy(.5) + 7, "0.50", 20, C["mute"], "end") + text(x1, fy(.5) - 12, "chance", 20, C["mute"], "end"))
+    g.append(line(x0, fy(.5), x1, fy(.5), C["mute"], 1.5, "4 8") + text(x0 - 16, fy(.5) + 7, "0.50", 20, C["mute"], "end"))
     for s in [10, 40, 70, 100]:
         g.append(text(fx(s), H - 8, f"{s} s", 20, C["mute"], "middle"))
     ends = []
@@ -665,53 +663,53 @@ slide("task", f"""
 
 
 slide("cascade", f"""
-{head('Brain first, heart next, sweat last.')}
+{head('Finding 1. Brain first, heart next, sweat last.')}
 {two('<div class="{c} stack gap24 rise" style="--d:1;">' + cascade_chart() + '<p class="cap">Stress vs calm, average change per second from the start of the clip. Dotted line: no difference.</p></div>',
   '<div class="row gap24 rise" style="--d:2;">' + icon("brain", 88) + icon("heart", 88) + icon("hand", 88) + '</div>'
   + '<div class="stack gap24 f" data-f="1"><p class="lead">In people who stayed calm during the same clips, alpha still dropped, but heart and sweat did not move.</p>'
   '<p>So the heart and the skin follow what people feel, not just what they see.</p></div>', wide=True)}""",
       "Aurélien", 40, "The body responds in order",
-      "First step: what the body does. On average, it answers in a fixed order. In the first second, slow waves rise in the brain. "
+      "First step: what the body does. Finding one. On average, it answers in a fixed order. In the first second, slow waves rise in the brain. "
       "Between one and three seconds, the heart slows and breathing gets shallower. Sweat comes last, from four to ten seconds. "
       "[click] A control tells us what this means. People who stayed calm during the same clips showed the same alpha drop, "
       "but no change in heart or sweat. So the heart and the skin follow what people feel, not just what they see. Ashley.")
 
 slide("heart", f"""
-{head('Under stress, the heart brakes.')}
+{head('Finding 2. Under stress, the heart brakes.')}
 {two('<div class="{c} stack gap24 rise" style="--d:1;">' + ecg_strips() + '<p class="cap">Schematic. The delay is exaggerated so you can see it.</p></div>',
   '<div class="row gap24 rise" style="--d:2; align-items:center;">' + icon("heart", 104) + '<p class="n l m nw">+5 ms</p></div>'
   + para("Each beat comes about five milliseconds later. The vagus nerve slows the heart.", "lead", d=3)
   + para("We checked twelve ECG measures. Nothing else moves.", f=1, ink=True))}""",
       "Ashley", 35, "The heart",
-      "The heart surprised us. Under stress, each beat comes about five milliseconds later. The heart brakes, through the vagus nerve. "
+      "Finding two. The heart surprised us. Under stress, each beat comes about five milliseconds later. The heart brakes, through the vagus nerve. "
       "[click] We checked twelve ECG measures, beat by beat, and nothing else moves. "
       "This fits an orienting reflex. The body freezes a little to pay attention. Sustained stress and acute pain usually speed the heart up.")
 
 slide("emotions", f"""
-{head('Emotions differ on average, not clip by clip.')}
+{head('Finding 3. Emotions differ on average, not clip by clip.')}
 <div class="g fill">
   <div class="c6 stack gap24 rise" style="--d:1;"><p class="lab">On average, over thousands of clips</p>{fingerprint()}</div>
   <div class="c6 stack gap24 f" data-f="1"><p class="lab">Clip by clip</p>{cloud_svg()}{emo_keys()}<p class="cap" style="width:648px;">Each dot is one clip, colored by the emotion felt. Distinct emotions would form islands of color. They mix.</p></div>
 </div>""",
       "Ashley", 35, "Types of stress",
-      "Second step: is there one stress, or several? On average, emotions differ. Fear moves every sensor. Disgust slows the heart without sweat. "
+      "Second step: is there one stress, or several? Finding three. On average, emotions differ. Fear moves every sensor. Disgust slows the heart without sweat. "
       "Anger raises brain waves and sweat. Sadness barely moves anything. "
       "[click] But on a single clip, these differences vanish. When we map thousands of clips by their body response, the emotions do not form islands. They mix.")
 
 slide("jepa", f"""
-{head('In fear, the other organs predict sweat better.')}
+{head('Finding 4. In fear, other organs predict sweat better.')}
 {two('<div class="{c} rise" style="--d:1;">' + coupling() + '</div>',
   para("We trained networks, without labels, to guess one organ’s signal from the others.", "lead", d=2)
   + para("In fear, and only in fear, the brain, the heart and breathing predict sweat better.", f=1, ink=True)
   + '<div class="row gap16 mid f" data-f="2">' + icon("person", 72) + '<p>It holds on 62 people the networks never saw.</p></div>')}""",
       "Ashley", 40, "One signature",
-      "Each sensor alone cannot tell emotions apart. So we asked whether the links between organs can. We trained JEPA networks, which learn without labels to guess one organ's signal from the others. "
+      "Finding four. Each sensor alone cannot tell emotions apart. So we asked whether the links between organs can. We trained JEPA networks, which learn without labels to guess one organ's signal from the others. "
       "[click] In fear, and only in fear, the brain, the heart and breathing predict sweat better than in neutral clips. "
       "[click] And this holds on 62 people the networks never saw, in two different networks. "
       "Single clips are noisy, but fear leaves one pattern that replicates. Mathias will now show whether a model can read stress in a new person.")
 
 slide("small", f"""
-{head('Learning 1. Small networks beat large ones.')}
+{head('Finding 5. Small networks beat large fine-tuned ones.')}
 <div class="stack fill" style="justify-content:center; gap:80px;">
   {size_compare()}
   <div class="stack gap16 f" data-f="1" style="align-items:center; text-align:center;">
@@ -720,7 +718,7 @@ slide("small", f"""
   </div>
 </div>""",
       "Mathias", 35, "Small beats big",
-      "Third step, the models. Until the test set, every score comes from cross-validation, with people and video themes held out together. Learning one: smaller wins. On the left, our EEG network, MultiScaleEEGNet, 2,913 parameters trained from scratch on the raw EEG. "
+      "Third step, the models. Until the test set, every score comes from cross-validation, with people and video themes held out together. Finding five: smaller wins. On the left, our EEG network, MultiScaleEEGNet, 2,913 parameters trained from scratch on the raw EEG. "
       "On the right, REVE, a foundation model pretrained on 60,000 hours of EEG. We retrained its top four layers on our data, 13 million parameters. "
       "The tiny one scores higher, 0.57 against 0.55. "
       "[click] With only 228 people to learn from, a big model memorizes the people and the clips instead of the stress.")
@@ -733,13 +731,13 @@ for k, (ic, lab, t) in enumerate([
     anim = 'rise" style="--d:2;"' if k == 0 else f'f" data-f="{k}"'
     net_steps += f'<div class="stack gap8 {anim}><div class="row gap8 mid">{icon(ic, 40)}<p class="lab">{lab}</p></div><p>{t}</p></div>'
 slide("network", f"""
-{head('Learning 2. Raw signals match hand-made features.')}
+{head('Finding 6. Raw signals match hand-made features.')}
 <div class="g fill" style="align-items:center;">
   <div class="c8 rise" style="--d:1;">{mm_net_svg()}</div>
   <div class="c4 stack gap48">{net_steps}</div>
 </div>""",
       "Mathias", 40, "Our network",
-      "Learning two: raw signals are enough. We built our own small network, CompactMMFBCSPNet, 24 thousand parameters, that reads all four signals at once, raw. Each signal gets a tiny branch. "
+      "Finding six: raw signals are enough. We built our own small network, CompactMMFBCSPNet, 24 thousand parameters, that reads all four signals at once, raw. Each signal gets a tiny branch. "
       ""
       "A gate then weighs the sensors. [click] In training, we switch sensors off at random, so that it does not lean on just one. "
       "[click] With no hand-made measurements at all, it matches the 284 measurements we built by hand.")
@@ -785,16 +783,16 @@ slide("result", f"""
 </div>""",
       "Mathias", 30, "The result",
       "Here is the result. On the 78 new people of the test set, the 6-family stack reaches an AUC of 0.59, against 0.56 for the Ridge baseline. "
-      "[click] 50 of these 78 people get a better score than with the Ridge baseline. The other two test blocks are in backup. Ashley.", dark=True)
+      "[click] 50 of these 78 people get a better score than with the Ridge baseline. Ashley.", dark=True)
 
 slide("trend", f"""
-{head('Learning 3. Two minutes turn a signal into a trend.')}
+{head('Finding 7. Two minutes turn a signal into a trend.')}
 {two('<div class="{c} stack gap24 rise" style="--d:1;">' + monitoring_chart(only_ours=True) + '<p class="cap">Ridge baseline, AUC when several clips of the same state are combined (offline simulation)</p></div>',
   '<div class="rise" style="--d:2;">' + icon("stopwatch", 120) + '</div>'
   + para("One clip is too noisy for an alarm. Two minutes of clips are much more reliable.", d=3, ink=True)
   + para("A monitor should show a trend over a minute or two, not a second-by-second alarm.", "lead", f=1), wide=True)}""",
       "Ashley", 25, "Signal to trend",
-      "Learning three. What does this mean for a monitor? One ten-second clip is still too noisy for an alarm. "
+      "Finding seven. What does this mean for a monitor? One ten-second clip is still too noisy for an alarm. "
       "But combine ten clips, under two minutes, and even our Ridge baseline climbs from 0.57 to 0.68. "
       "[click] So a monitor should track a trend over a minute or two, not raise a ten-second alarm.")
 
@@ -840,22 +838,6 @@ def backup(sid, title, rows, notes):
 def nw(*parts):
     return ", ".join(f'<span class="nw">{p}</span>' for p in parts)
 
-
-cards = []
-for k, (h, lab, ics, verdict) in enumerate(zip(D["holdout"], ["New people", "New videos", "Both new"], [["person"], ["screen"], ["person", "screen"]],
-                                                ["Ridge baseline {:.2f}", "Ridge baseline {:.2f}", "Ridge baseline {:.2f}, no gain on 30 people"])):
-    win = h["delta_ci"][0] > 0
-    cards.append(f'''<div class="c4 stack gap24 f" data-f="{k + 1}">
-      <div class="row gap16">{''.join(icon(i, 88, light=True) for i in ics)}</div>
-      <p class="lab">{lab}</p>
-      <p class="n xl" style="{'' if win else 'color:#A88494;'}">{h["stack"][0]:.2f}</p>
-      <p class="cap">{verdict.format(h["ridge"][0])}</p></div>''')
-slide("b_test", f"""
-{head('Test set, all three blocks')}
-<div class="g">{''.join(cards)}</div>""",
-      "Any", 0, "Test set, all blocks",
-      "Final model against the Ridge baseline on each test block. New people 0.587 vs 0.563, paired gain +0.025 [0.008, 0.041]. "
-      "New videos 0.667 vs 0.632, gain +0.035 [0.006, 0.064]. Both new, 30 people, 0.554 vs 0.575, no gain.", dark=True, backup=True)
 
 backup("b_label", "Is the label really stress?", [
     ("Negative emotion first", "89% of stress trials name a negative emotion first, 97% within the top three."),
