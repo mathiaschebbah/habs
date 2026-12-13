@@ -206,7 +206,7 @@ def stack_svg(W=SPAN[7], H=552):
         g.append(dot(x_c, yc, 6, col))
     g.append(line(xm, ym, W - 136, ym, C["magenta"], 3) + dot(xm, ym, 12, C["magenta"]) + dot(W - 136, ym, 6, C["magenta"]))
     g.append(text((xm + W - 136) / 2, ym - 24, "average", 20, C["grey"], "middle"))
-    g.append(text(W - 112, ym + 14, f'{D["stack"]["auc"][0]:.2f}', 40, C["magenta"], "start", 400))
+    g.append(text(W - 120, ym + 7, "final model", 20, C["magenta"], "start", 600))
     return svg(W, H, "".join(g), "Six model families averaged into one score of 0.61")
 
 
@@ -578,7 +578,7 @@ slide("cover", f"""
 <div class="stack gap32" style="margin-top:208px; width:1056px;">
   <p class="cap rise">HABS Neuro-AI Hackathon 2026, grand final</p>
   <h1 class="rise" style="--d:1;">Detecting acute stress<br>from brain and body signals</h1>
-  <p class="lead rise" style="--d:2; width:832px;">The body responds to stress in a fixed order, and a tiny network picks it up in people it never saw.</p>
+  <p class="lead rise" style="--d:2; width:832px;">The body responds to stress in a fixed order, and our model picks it up in people it never saw.</p>
 </div>
 <div class="fill"></div>
 <div class="stack gap8 rise" style="--d:3;">{names()}<p class="cap">Team 12, mentored by Andrew Jeyathasan</p></div>""", "Aurélien", 10, "Title",
@@ -629,9 +629,9 @@ slide("task", f"""
 <div class="stack gap48">
   <div class="rise" style="--d:1;">{clip_task_svg()}</div>
   <div class="g">
-    <div class="c4 stack gap8 f" data-f="1"><p class="lab">Label</p><p>Stressful if valence\u00a0≤\u00a04 and arousal\u00a0≥\u00a06, 24% of clips</p></div>
-    <div class="c4 stack gap8 f" data-f="1"><p class="lab">Features</p><p>284 measurements from X, or the raw signals for our networks</p></div>
-    <div class="c4 stack gap8 f" data-f="2"><p class="lab">Metric</p><p>ROC-AUC within each person, robust to imbalance and personal baselines</p></div>
+    <div class="c4 stack gap8 f" data-f="1"><div class="row gap8 mid">{icon("tag", 40)}<p class="lab">Label</p></div><p>Stressful if valence\u00a0≤\u00a04 and arousal\u00a0≥\u00a06, 24% of clips</p></div>
+    <div class="c4 stack gap8 f" data-f="1"><div class="row gap8 mid">{icon("magnifier", 40)}<p class="lab">Features</p></div><p>284 measurements from X, or the raw signals for our networks</p></div>
+    <div class="c4 stack gap8 f" data-f="2"><div class="row gap8 mid">{icon("gauge", 40)}<p class="lab">Metric</p></div><p>ROC-AUC within each person, robust to imbalance and personal baselines</p></div>
   </div>
 </div>""", "Aurélien", 45, "The task",
       "It is a binary classification problem, one prediction per ten-second clip. "
@@ -689,7 +689,7 @@ slide("jepa", f"""
       "Single clips are noisy, but fear leaves one pattern that replicates. Mathias will now show whether a model can read stress in a new person.")
 
 slide("small", f"""
-{head('A tiny network beats models 4,000 times larger.')}
+{head('Learning 1. Small networks beat large ones.')}
 <div class="g fill">
   <div class="c8">{size_compare()}</div>
   <div class="c4 stack gap32">
@@ -699,33 +699,33 @@ slide("small", f"""
   </div>
 </div>""",
       "Mathias", 35, "Small beats big",
-      "Third step. Until the test set, every score comes from cross-validation, with people and video themes held out together. First lesson: smaller wins. On the left, our EEG network, with 2,913 parameters. On the right, a large EEG foundation model fine-tuned on our data, with 13 million. "
+      "Third step, the models. Until the test set, every score comes from cross-validation, with people and video themes held out together. Learning one: smaller wins. On the left, our EEG network, with 2,913 parameters. On the right, a large EEG foundation model fine-tuned on our data, with 13 million. "
       "The tiny one scores higher, 0.57 against 0.55. "
       "[click] With only 228 people to learn from, a big model memorizes the people and the clips instead of the stress. "
       "Each time we trained more parameters on our data, the score went down.")
 
 slide("network", f"""
-{head('Our network reads the four raw signals at once.')}
+{head('Learning 2. Raw signals match hand-made features.')}
 {two('<div class="{c} stack gap24 rise" style="--d:1;">' + mm_net_svg() + '<p class="cap">24 thousand parameters in total. Trained from scratch on the raw signals.</p></div>',
   para("It learns from the raw signals, with no hand-made measurements.", "lead", d=2)
   + para("In training, we switch sensors off at random, so that it does not lean on just one.", f=1)
-  + para("It matches the 284 measurements we built by hand.", f=2, ink=True), wide=True)}""",
+  + para("It matches the Ridge baseline built on 284 hand-made measurements.", f=2, ink=True), wide=True)}""",
       "Mathias", 40, "Our network",
-      "So we built our own small network that reads all four signals at once, raw. Each signal gets a tiny branch. "
-      "The EEG branch filters at three time scales and across channels. Heart, skin and breathing each get two small convolutions. "
+      "Learning two: raw signals are enough. We built our own small network that reads all four signals at once, raw. Each signal gets a tiny branch. "
+      ""
       "A gate then weighs the sensors. [click] In training, we switch sensors off at random, so that it does not lean on just one. "
       "[click] With no hand-made measurements at all, it matches the 284 measurements we built by hand.")
 
 slide("fusion", f"""
-{head('Averaging brain and body models gives our best score.')}
+{head('The final model averages brain and body models.')}
 {two('<div class="{c} stack rise" style="--d:1;">' + stack_svg() + '</div>',
-  para("Brain and body models make different errors. Their scores barely correlate, so the plain average gains 4 points.", "lead", d=2)
-  + num(f'{stack_auc["auc"][0]:.2f}', "Cross-validated AUC on unseen people. 7 people in 10 improve over the Ridge baseline.", "xl m", f=1))}""",
-      "Mathias", 40, "The average",
-      "Second lesson: brain and body see different things. Brain models and body models make different mistakes, so we average them. "
-      "Six families of models: body measurements, brain measurements, four frozen EEG foundation models, brain connectivity, small EEG networks and our own networks. "
+  para("Brain and body models make different errors. Their scores barely correlate.", "lead", d=2)
+  + para("So the final model is the plain average of six families. It beats each family alone.", f=1, ink=True))}""",
+      "Mathias", 40, "The final model",
+      "Our final model puts this together. Brain models and body models make different errors, so we average them. "
+      "Six families, from hand-built measurements to large pretrained brain models and our small networks. "
       "Each gives a score, we put the scores on the same scale and take the plain average. No weight is learned. "
-      "[click] That gives 0.61 in cross-validation, four points above the Ridge baseline. Seven people in ten improve.")
+      "[click] This plain average beats every family alone. It is the model we keep, and the one we now test.")
 
 slide("testset", f"""
 {head('The test set.')}
@@ -740,30 +740,30 @@ slide("testset", f"""
       "known people on 18 new themes, and a small corner where both are new. "
       "[click] Within-person AUC needs both classes in a person, so 78, 71 and 30 people are scored.")
 
-cards = []
-for k, (h, lab, ics, verdict) in enumerate(zip(D["holdout"], ["New people", "New videos", "Both new"], [["person"], ["screen"], ["person", "screen"]],
-                                                ["Ridge baseline {:.2f}", "Ridge baseline {:.2f}", "Ridge baseline {:.2f}, no gain on 30 people"])):
-    win = h["delta_ci"][0] > 0
-    cards.append(f'''<div class="c4 stack gap24 f" data-f="{k + 1}">
-      <div class="row gap16">{''.join(icon(i, 88, light=True) for i in ics)}</div>
-      <p class="lab">{lab}</p>
-      <p class="n xl" style="{'' if win else 'color:#A88494;'}">{h["stack"][0]:.2f}</p>
-      <p class="cap">{verdict.format(h["ridge"][0])}</p></div>''')
-slide("holdout", f"""
-{head('Results on the test set.')}
-<div class="g">{''.join(cards)}</div>""",
-      "Mathias", 30, "Test set",
-      "Here are the scores. [click] On new people, 0.59, against 0.56 for the Ridge baseline. "
-      "[click] On new videos, 0.67, against 0.63. [click] On the small set where both are new, only thirty people, we see no gain. Ashley.", dark=True)
+nh = ho["test_new_person"]
+slide("result", f"""
+{head('The final model reaches AUC 0.59 on new people.')}
+<div class="g fill">
+  <div class="c5 stack gap16 rise" style="--d:1;">{icon("person", 104, light=True)}<p class="n xl">{nh["stack"][0]:.2f}</p><p class="cap">AUC on the 86 new people of the test set</p></div>
+  <div class="c1"></div>
+  <div class="c6 stack gap32">
+    {para("Take a stressful and a calm clip from a new person. 59 times in 100, the final model scores the stressful one higher.", "lead", d=2)}
+    {para(f"The Ridge baseline scores {nh['ridge'][0]:.2f} on the same people.", f=1)}
+  </div>
+</div>""",
+      "Mathias", 30, "The result",
+      "Here is the result. On the 86 new people of the test set, our final model reaches an AUC of 0.59. "
+      "Take a stressful clip and a calm clip from a new person. 59 times in 100, the model scores the stressful one higher. "
+      "[click] The Ridge baseline scores 0.56 on the same people. The other two test blocks are in backup. Ashley.", dark=True)
 
 slide("trend", f"""
-{head('Ten seconds give a signal. Two minutes give a trend.')}
+{head('Learning 3. Two minutes turn a signal into a trend.')}
 {two('<div class="{c} stack gap24 rise" style="--d:1;">' + monitoring_chart(only_ours=True) + '<p class="cap">Ridge baseline, AUC when several clips of the same state are combined (offline simulation)</p></div>',
   '<div class="rise" style="--d:2;">' + icon("stopwatch", 120) + '</div>'
   + para("One clip is too noisy for an alarm. Two minutes of clips are much more reliable.", d=3, ink=True)
   + para("A monitor should show a trend over a minute or two, not a second-by-second alarm.", "lead", f=1), wide=True)}""",
       "Ashley", 25, "Signal to trend",
-      "What does this mean for a monitor? One ten-second clip is still too noisy for an alarm. "
+      "Learning three. What does this mean for a monitor? One ten-second clip is still too noisy for an alarm. "
       "But combine ten clips, under two minutes, and even our Ridge baseline climbs from 0.57 to 0.68. "
       "[click] So a monitor should track a trend over a minute or two, not raise a ten-second alarm.")
 
@@ -781,8 +781,8 @@ slide("pain", f"""
       "The brain reacts first, the heart brakes, sweat comes last, and in fear, brain, heart and breathing move with sweat. "
       "[click] Next, with clinicians, we test whether this profile separates distress from painful procedures in children.")
 
-recap = [("+5 ms", "The heart brakes under stress. Nothing else on the ECG moves."), ("2,913", "parameters trained from scratch beat 13 million fine-tuned."),
-         (f'{stack_auc["auc"][0]:.2f}', "AUC on people the model never saw, 0.59 on the test set."),
+recap = [(f'{ho["test_new_person"]["stack"][0]:.2f}', "AUC of the final model on new people, from the test set."),
+         ("+5 ms", "The heart brakes under stress. Nothing else on the ECG moves."), ("2,913", "parameters trained from scratch beat 13 million fine-tuned."),
          ("2 min", "turn a noisy ten-second signal into a usable trend.")]
 slide("close", f"""
 <h2 class="rise" style="margin-top:32px;">Ten seconds reveal a response, not yet an alarm.</h2>
@@ -794,8 +794,8 @@ slide("close", f"""
   <div class="stack gap8 rise" style="--d:5;">{names()}<p class="cap">Team 12, mentored by Andrew Jeyathasan. Code, aggregates and paper: github.com/mathiaschebbah/habs</p></div>
   <img class="rise" src="assets/img/qr.png" style="--d:6; width:192px; height:192px; background:#FCFAFA; border-radius:16px; padding:16px;" alt="QR code to the GitHub repository">
 </div>""", "Ashley", 25, "Thank you",
-      "To sum up in four numbers. Plus five milliseconds: the heart brakes, and nothing else on the ECG moves. "
-      "2,913 parameters beat thirteen million. 0.61 on people the model never saw, 0.59 on the test set. And two minutes to turn the signal into a trend. "
+      "To sum up. Our result: 0.59, the AUC of our final model on new people. "
+      "Plus five milliseconds: the heart brakes, and nothing else on the ECG moves. 2,913 parameters beat thirteen million. And two minutes to turn the signal into a trend. "
       "Ten seconds reveal a response, not yet an alarm. Our code and paper are public. Thank you.", dark=True)
 
 
@@ -809,6 +809,22 @@ def backup(sid, title, rows, notes):
 def nw(*parts):
     return ", ".join(f'<span class="nw">{p}</span>' for p in parts)
 
+
+cards = []
+for k, (h, lab, ics, verdict) in enumerate(zip(D["holdout"], ["New people", "New videos", "Both new"], [["person"], ["screen"], ["person", "screen"]],
+                                                ["Ridge baseline {:.2f}", "Ridge baseline {:.2f}", "Ridge baseline {:.2f}, no gain on 30 people"])):
+    win = h["delta_ci"][0] > 0
+    cards.append(f'''<div class="c4 stack gap24 f" data-f="{k + 1}">
+      <div class="row gap16">{''.join(icon(i, 88, light=True) for i in ics)}</div>
+      <p class="lab">{lab}</p>
+      <p class="n xl" style="{'' if win else 'color:#A88494;'}">{h["stack"][0]:.2f}</p>
+      <p class="cap">{verdict.format(h["ridge"][0])}</p></div>''')
+slide("b_test", f"""
+{head('Test set, all three blocks')}
+<div class="g">{''.join(cards)}</div>""",
+      "Any", 0, "Test set, all blocks",
+      "Final model against the Ridge baseline on each test block. New people 0.587 vs 0.563, paired gain +0.025 [0.008, 0.041]. "
+      "New videos 0.667 vs 0.632, gain +0.035 [0.006, 0.064]. Both new, 30 people, 0.554 vs 0.575, no gain.", dark=True, backup=True)
 
 backup("b_label", "Is the label really stress?", [
     ("Negative emotion first", "89% of stress trials name a negative emotion first, 97% within the top three."),
