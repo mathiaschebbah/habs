@@ -282,7 +282,7 @@ export const S16: React.FC = () => {
           <Img src={staticFile('img/qr.png')} style={{width: 150, height: 150}} />
           <div style={{fontFamily: mono, fontSize: 34, color: C.brain}}>github.com/mathiaschebbah/habs</div>
         </div></Rise>
-        <Rise at={repo + 10}><div style={{fontFamily: sans, fontSize: 24, color: C.dim, marginTop: 14}}>code · verified aggregates · paper and supplement</div></Rise>
+        <Rise at={repo + 10}><div style={{fontFamily: sans, fontSize: 24, color: C.dim, marginTop: 14}}>code · verified aggregates · paper</div></Rise>
         <Rise at={repo + 30}><div style={{fontFamily: mono, fontSize: 20, color: C.dim, marginTop: 70, lineHeight: 1.8, letterSpacing: 1}}>
           Université Paris-Saclay × HABS Neuro-AI Hackathon 2026 · data: HABS multimodal EEG emotion dataset<br />
           narration, music and sound effects generated with ElevenLabs · illustrative images generated with AI · charts from our results</div></Rise>

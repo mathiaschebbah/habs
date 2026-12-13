@@ -4,10 +4,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 R = ROOT.parent / "results"
-A = json.loads((R / "aurelien_audit.json").read_text())
+A = json.loads((R / "tabular_benchmark.json").read_text())
 P = json.loads((R / "physiology.json").read_text())
-C = json.loads((R / "study11/finite_curves.json").read_text())["audited_decoding"]["signals"]
-M = json.loads((R / "generalization_clinical.json").read_text())["module10e_clinical_monitoring"]
+C = json.loads((R / "chronology.json").read_text())["audited_decoding"]["signals"]
+M = json.loads((R / "monitoring_curves.json").read_text())["module10e_clinical_monitoring"]
 r3 = lambda v: round(float(v), 4)
 
 out = {"cascade": {k: {"d": [r3(x) for x in C[k]["d"]], "low": [r3(x) for x in C[k]["low"]],

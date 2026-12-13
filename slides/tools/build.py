@@ -11,8 +11,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 D = json.loads((ROOT.parent / "video/src/data.json").read_text())
-HC = json.loads((ROOT.parent / "results/study12_hillclimb.json").read_text())
-FT = json.loads((ROOT.parent / "results/study12_gpu_ft_dapt.json").read_text())
+HC = json.loads((ROOT.parent / "results/deep_multimodal_stack.json").read_text())
+FT = json.loads((ROOT.parent / "results/foundation_finetuning.json").read_text())
 C = dict(plum="#701034", magenta="#E0336F", brain="#E0336F", heart="#701034", breath="#C98A1B", sweat="#1F8A84",
          ink="#1E0E14", grey="#6E6166", mute="#8E8187", hair="#EBE1E5", tint="#F7F1F3", pink="#F06A98", chance="#B7AAB0",
          breath_txt="#9A6A12")
@@ -437,7 +437,7 @@ def para(s, cls="", f=None, d=None, ink=False):
 
 stack_auc = D["stack"]
 ho = {h["split"]: h for h in D["holdout"]}
-D_SPLITS = json.loads((ROOT.parent / "results/generalization_clinical.json").read_text())["splits"]
+D_SPLITS = json.loads((ROOT.parent / "results/monitoring_curves.json").read_text())["splits"]
 EMO = [("Fear", C["magenta"]), ("Disgust", C["plum"]), ("Anger", C["breath"]), ("Sadness", C["sweat"]),
        ("Joy", C["pink"]), ("Relaxation", C["mute"]), ("Neutral", C["chance"])]
 
