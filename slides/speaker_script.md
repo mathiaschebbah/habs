@@ -20,11 +20,11 @@ To learn what these signals mean, we first need people who can tell us how they 
 
 ## 5. The body responds in order (Aurélien, 40 s)
 
-First step: what the body does. On average, it answers in a fixed order. In the first second, slow waves rise in the brain. Between one and three seconds, the heart slows and breathing gets shallower. Sweat comes last, from four to ten seconds. [click] A control tells us what this means. People who stayed calm during the same clips showed the same attention waves, but no change in heart or sweat. So the heart and the skin follow what people feel, not just what they see.
+First step: what the body does. On average, it answers in a fixed order. In the first second, slow waves rise in the brain. Between one and three seconds, the heart slows and breathing gets shallower. Sweat comes last, from four to ten seconds. [click] A control tells us what this means. People who stayed calm during the same clips showed the same alpha drop, but no change in heart or sweat. So the heart and the skin follow what people feel, not just what they see.
 
 ## 6. The heart (Aurélien, 35 s)
 
-The heart surprised us. Under stress, each beat comes about five milliseconds later. The heart brakes, through the vagus nerve. [click] We checked twelve ECG measures, beat by beat, and nothing else moves. This is an orienting reflex: the body freezes a little to pay attention. Sustained stress or pain would speed the heart up instead. Ashley will now look at emotions.
+The heart surprised us. Under stress, each beat comes about five milliseconds later. The heart brakes, through the vagus nerve. [click] We checked twelve ECG measures, beat by beat, and nothing else moves. This fits an orienting reflex. The body freezes a little to pay attention. Sustained stress and acute pain usually speed the heart up. Ashley will now look at emotions.
 
 ## 7. Types of stress (Ashley, 35 s)
 
@@ -44,19 +44,19 @@ First lesson: smaller wins. On the left, our EEG network, with 2,913 parameters.
 
 ## 11. Our network (Mathias, 40 s)
 
-So we built our own small network that reads all four signals at once, raw. Each signal gets a tiny branch. The EEG branch filters at three time scales and across channels. Heart, skin and breathing each get two small convolutions. A gate then weighs the sensors. [click] In training, we switch sensors off at random, so it cannot lean on just one. [click] With no hand-made measurements at all, it matches the 284 measurements we built by hand.
+So we built our own small network that reads all four signals at once, raw. Each signal gets a tiny branch. The EEG branch filters at three time scales and across channels. Heart, skin and breathing each get two small convolutions. A gate then weighs the sensors. [click] In training, we switch sensors off at random, so that it does not lean on just one. [click] With no hand-made measurements at all, it matches the 284 measurements we built by hand.
 
 ## 12. The average (Mathias, 40 s)
 
-Second lesson: brain and body see different things. Brain models and body models make different mistakes, so we average them. Six families of models: body measurements, brain measurements, four frozen EEG foundation models, brain geometry, small EEG networks and our own networks. Each gives a score, we put the scores on the same scale and take the plain average. Nothing is tuned. [click] That gives 0.61 in cross-validation, four points above the Ridge baseline. Seven people in ten improve.
+Second lesson: brain and body see different things. Brain models and body models make different mistakes, so we average them. Six families of models: body measurements, brain measurements, four frozen EEG foundation models, brain connectivity, small EEG networks and our own networks. Each gives a score, we put the scores on the same scale and take the plain average. No weight is learned. [click] That gives 0.61 in cross-validation, four points above the Ridge baseline. Seven people in ten improve.
 
 ## 13. Test set (Mathias, 30 s)
 
-Now the test set. [click] On new people, 0.59, against 0.56 for the Ridge baseline. [click] On new videos, 0.67, against 0.63. [click] On the small set where both are new, only thirty people, we see no gain, and we say so. Ashley.
+Now the test set. [click] On new people, 0.59, against 0.56 for the Ridge baseline. [click] On new videos, 0.67, against 0.63. [click] On the small set where both are new, only thirty people, we see no gain. Ashley.
 
 ## 14. Signal to trend (Ashley, 25 s)
 
-What does this mean for a monitor? One ten-second clip is still too noisy for an alarm. But combine ten clips, under two minutes, and even our Ridge baseline climbs from 0.57 to 0.68. [click] So the product is a trend over a minute or two, not a second-by-second alarm.
+What does this mean for a monitor? One ten-second clip is still too noisy for an alarm. But combine ten clips, under two minutes, and even our Ridge baseline climbs from 0.57 to 0.68. [click] So a monitor should track a trend over a minute or two, not raise a ten-second alarm.
 
 ## 15. Next (Ashley, 35 s)
 
@@ -69,7 +69,7 @@ To sum up in four numbers. Plus five milliseconds: the heart brakes, and nothing
 ## Backup slides for questions
 
 - **Is the label really stress?**: The label captures self-reported unpleasant, activated moments. 89 percent name a negative emotion first. It measures brief threat appraisal rather than sustained clinical stress.
-- **What does the model pick up?**: If asked whether we decode the person or the video: within the same clip, ranking viewers drops to 0.525, so much of what transfers is the shared response to the clip. The pre-clip score of 0.537 fits carryover between trials.
+- **What does the model pick up?**: If asked whether we decode the person or the video: within the same clip, ranking viewers drops to 0.525, which suggests that part of what transfers is the shared response to the clip. The pre-clip score of 0.537 fits carryover between trials.
 - **All model scores**: All scores are within-person ROC-AUC on 208 eligible development participants, out of 314 adults, with unseen people and unseen themes and a strict 10-second window.
 - **ECG details**: Twelve beat-level ECG measures. Only the RR interval and heart rate change. The four QT measures follow heart rate and go back to about zero after correction.
 - **Model size**: Score against trainable parameters. Our small networks reach 0.56 to 0.57. Frozen foundation models with large body encoders, and fine-tuned ones from 13 to 20 million parameters, score 0.52 to 0.555.

@@ -346,7 +346,7 @@ def split_grid(cols=16, rows=10, cell=40, gap=8):
 
 
 def deep_dots(W=SPAN[7]):
-    short = {"REVE fine-tuned + raw body encoders · 13.3M": "REVE fine-tuned, 13.3M", "REVE cross-modal JEPA + fine-tuning": "REVE JEPA, fine-tuned",
+    short = {"REVE fine-tuned + raw body encoders · 13.3M": "REVE + body, fine-tuned, 13.3M", "REVE cross-modal JEPA + fine-tuning": "REVE JEPA, fine-tuned",
              "EEGPT fine-tuned · 12.8M": "EEGPT fine-tuned, 12.8M", "Multi-scale EEGNet · 2.9k params": "EEGNet, 2.9k parameters",
              "4 frozen EEG foundation models": "4 frozen foundation models", "100% raw-signal GPU ensemble": "Raw-signal ensemble"}
     rows = [(short.get(r["name"], r["name"]), r["v"], r["kind"]) for r in D["deep"]] + [("Average of 6 families", D["stack"]["auc"], "stack")]
@@ -532,7 +532,7 @@ slide("cover", f"""
 <div class="stack gap32" style="margin-top:208px; width:1056px;">
   <p class="cap rise">HABS Neuro-AI Hackathon 2026, grand final</p>
   <h1 class="rise" style="--d:1;">Detecting acute stress<br>from brain and body signals</h1>
-  <p class="lead rise" style="--d:2; width:832px;">314 adults, four sensors, and models tested only on people they never saw.</p>
+  <p class="lead rise" style="--d:2; width:832px;">The body responds to stress in a fixed order, and a tiny network picks it up in people it never saw.</p>
 </div>
 <div class="fill"></div>
 <div class="stack gap8 rise" style="--d:3;">{names()}<p class="cap">Team 12, mentored by Andrew Jeyathasan</p></div>""", "Aurélien", 10, "Title",
@@ -583,12 +583,12 @@ slide("cascade", f"""
 {head('Brain first, heart next, sweat last.')}
 {two('<div class="{c} stack gap24 rise" style="--d:1;">' + cascade_chart() + '<p class="cap">Stress vs calm, average change per second from the start of the clip. Dotted line: no difference.</p></div>',
   '<div class="row gap24 rise" style="--d:2;">' + icon("brain", 88) + icon("heart", 88) + icon("hand", 88) + '</div>'
-  + '<div class="stack gap24 f" data-f="1"><p class="lead">People who stayed calm during the same clips: their attention waves moved, their heart and sweat did not.</p>'
+  + '<div class="stack gap24 f" data-f="1"><p class="lead">In people who stayed calm during the same clips, alpha still dropped, but heart and sweat did not move.</p>'
   '<p>So the heart and the skin follow what people feel, not just what they see.</p></div>', wide=True)}""",
       "Aurélien", 40, "The body responds in order",
       "First step: what the body does. On average, it answers in a fixed order. In the first second, slow waves rise in the brain. "
       "Between one and three seconds, the heart slows and breathing gets shallower. Sweat comes last, from four to ten seconds. "
-      "[click] A control tells us what this means. People who stayed calm during the same clips showed the same attention waves, "
+      "[click] A control tells us what this means. People who stayed calm during the same clips showed the same alpha drop, "
       "but no change in heart or sweat. So the heart and the skin follow what people feel, not just what they see.")
 
 slide("heart", f"""
@@ -600,7 +600,7 @@ slide("heart", f"""
       "Aurélien", 35, "The heart",
       "The heart surprised us. Under stress, each beat comes about five milliseconds later. The heart brakes, through the vagus nerve. "
       "[click] We checked twelve ECG measures, beat by beat, and nothing else moves. "
-      "This is an orienting reflex: the body freezes a little to pay attention. Sustained stress or pain would speed the heart up instead. "
+      "This fits an orienting reflex. The body freezes a little to pay attention. Sustained stress and acute pain usually speed the heart up. "
       "Ashley will now look at emotions.")
 
 slide("emotions", f"""
@@ -659,12 +659,12 @@ slide("network", f"""
 {head('Our network reads the four raw signals at once.')}
 {two('<div class="{c} stack gap24 rise" style="--d:1;">' + mm_net_svg() + '<p class="cap">24 thousand parameters in total. Trained from scratch on the raw signals.</p></div>',
   para("It learns from the raw signals, with no hand-made measurements.", "lead", d=2)
-  + para("In training, we switch sensors off at random, so it cannot lean on just one.", f=1)
+  + para("In training, we switch sensors off at random, so that it does not lean on just one.", f=1)
   + para("It matches the 284 measurements we built by hand.", f=2, ink=True), wide=True)}""",
       "Mathias", 40, "Our network",
       "So we built our own small network that reads all four signals at once, raw. Each signal gets a tiny branch. "
       "The EEG branch filters at three time scales and across channels. Heart, skin and breathing each get two small convolutions. "
-      "A gate then weighs the sensors. [click] In training, we switch sensors off at random, so it cannot lean on just one. "
+      "A gate then weighs the sensors. [click] In training, we switch sensors off at random, so that it does not lean on just one. "
       "[click] With no hand-made measurements at all, it matches the 284 measurements we built by hand.")
 
 slide("fusion", f"""
@@ -674,8 +674,8 @@ slide("fusion", f"""
   + num(f'{stack_auc["auc"][0]:.2f}', "Cross-validated AUC on unseen people. 7 people in 10 improve over the Ridge baseline.", "xl m", f=1))}""",
       "Mathias", 40, "The average",
       "Second lesson: brain and body see different things. Brain models and body models make different mistakes, so we average them. "
-      "Six families of models: body measurements, brain measurements, four frozen EEG foundation models, brain geometry, small EEG networks and our own networks. "
-      "Each gives a score, we put the scores on the same scale and take the plain average. Nothing is tuned. "
+      "Six families of models: body measurements, brain measurements, four frozen EEG foundation models, brain connectivity, small EEG networks and our own networks. "
+      "Each gives a score, we put the scores on the same scale and take the plain average. No weight is learned. "
       "[click] That gives 0.61 in cross-validation, four points above the Ridge baseline. Seven people in ten improve.")
 
 cards = []
@@ -692,7 +692,7 @@ slide("holdout", f"""
 <div class="g">{''.join(cards)}</div>""",
       "Mathias", 30, "Test set",
       "Now the test set. [click] On new people, 0.59, against 0.56 for the Ridge baseline. "
-      "[click] On new videos, 0.67, against 0.63. [click] On the small set where both are new, only thirty people, we see no gain, and we say so. Ashley.", dark=True)
+      "[click] On new videos, 0.67, against 0.63. [click] On the small set where both are new, only thirty people, we see no gain. Ashley.", dark=True)
 
 slide("trend", f"""
 {head('Ten seconds give a signal. Two minutes give a trend.')}
@@ -703,7 +703,7 @@ slide("trend", f"""
       "Ashley", 25, "Signal to trend",
       "What does this mean for a monitor? One ten-second clip is still too noisy for an alarm. "
       "But combine ten clips, under two minutes, and even our Ridge baseline climbs from 0.57 to 0.68. "
-      "[click] So the product is a trend over a minute or two, not a second-by-second alarm.")
+      "[click] So a monitor should track a trend over a minute or two, not raise a ten-second alarm.")
 
 slide("pain", f"""
 {head('Next: tell pain apart from distress in children.')}
@@ -719,7 +719,7 @@ slide("pain", f"""
       "The brain reacts first, the heart brakes, sweat comes last, and in fear, brain, heart and breathing move with sweat. "
       "[click] Next, with clinicians, we test whether this profile separates distress from painful procedures in children.")
 
-recap = [("+5 ms", "The heart brakes under stress. Nothing else on the ECG moves."), ("2,913", "parameters beat 13 million. Small models win."),
+recap = [("+5 ms", "The heart brakes under stress. Nothing else on the ECG moves."), ("2,913", "parameters trained from scratch beat 13 million fine-tuned."),
          (f'{stack_auc["auc"][0]:.2f}', "AUC on people the model never saw, 0.59 on the test set."),
          ("2 min", "turn a noisy ten-second signal into a usable trend.")]
 slide("close", f"""
@@ -749,17 +749,17 @@ def nw(*parts):
 
 
 backup("b_label", "Is the label really stress?", [
-    ("Negative emotion first", "89% of labeled trials, 97% within the top three."),
+    ("Negative emotion first", "89% of stress trials name a negative emotion first, 97% within the top three."),
     ("What it measures", "Brief threat appraisal. The heart slows (orienting reflex), while sustained stress or pain speeds it up."),
     ("Stricter thresholds", "Valence ≤ 2, arousal ≥ 8: sweat and delta effects about double, heart slowing shrinks."),
     ("Ground truth", "Self-report, which HABS recommended as the starting point.")],
     "The label captures self-reported unpleasant, activated moments. 89 percent name a negative emotion first. It measures brief threat appraisal rather than sustained clinical stress.")
 backup("b_leak", "What does the model pick up?", [
-    ("Same video, different viewers", "AUC 0.525 [0.511, 0.540]: much of the signal is the shared response to the clip."),
+    ("Same video, different viewers", "Ranking viewers of the same clip gives 0.525 [0.511, 0.540], well below the within-person score."),
     ("Before the clip", "Pretrained models on the 3 s before onset: 0.537, consistent with carryover from the previous trial."),
     ("Shuffled labels", "Full average: 0.512 [0.498, 0.526]."),
     ("Leaks we closed", "Per-person centering on all trials, a bidirectional encoder, seen video themes, post-clip seconds.")],
-    "If asked whether we decode the person or the video: within the same clip, ranking viewers drops to 0.525, so much of what transfers is the shared response to the clip. The pre-clip score of 0.537 fits carryover between trials.")
+    "If asked whether we decode the person or the video: within the same clip, ranking viewers drops to 0.525, which suggests that part of what transfers is the shared response to the clip. The pre-clip score of 0.537 fits carryover between trials.")
 slide("b_models", f"""
 {head('All model scores')}
 {two('<div class="{c} stack rise">' + deep_dots() + '</div>',
@@ -776,11 +776,11 @@ slide("b_ecg", f"""
 slide("b_params", f"""
 {head('Score against model size')}
 {two('<div class="{c} stack rise">' + params_chart() + '</div>',
-  '<p>Our networks, in magenta, have 3 to 100 thousand parameters. Foundation models have 0.8 to 20 million and score lower.</p>', wide=True)}""", "Any", 0, "Model size",
+  '<p>Our networks, in magenta, train 3 to 100 thousand parameters. Training 0.8 to 20 million parameters on our data scores lower.</p>', wide=True)}""", "Any", 0, "Model size",
       "Score against trainable parameters. Our small networks reach 0.56 to 0.57. Frozen foundation models with large body encoders, and fine-tuned ones from 13 to 20 million parameters, score 0.52 to 0.555.", backup=True)
 slide("b_jepa", f"""
 {head('Coupling into sweat, by emotion')}
-{two('<div class="{c} stack rise">' + jepa_chart() + '</div>',
+{two('<div class="{c} stack gap24 rise">' + jepa_chart() + keys(("PhysioJEPA", C["plum"]), ("REVE multimodal JEPA", C["magenta"]), shape="mk") + '</div>',
   '<p>Gain in how well brain, heart and breathing predict sweat, compared with neutral clips. 62 held-out people, 95% intervals.</p>')}""", "Any", 0, "JEPA details",
       "PhysioJEPA plus 0.046, interval 0.015 to 0.081. REVE multimodal JEPA plus 0.050, interval 0.012 to 0.090. The other emotions are near zero.", backup=True)
 backup("b_net", "Inside our four-signal network", [

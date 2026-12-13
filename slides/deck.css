@@ -115,3 +115,4 @@ html.presenter #presenter { display: block; padding: 32px; font: 22px/1.5 Inter,
 
 /* v8: legend glyph matching chart markers */
 .mk { display: inline-block; width: 18px; height: 18px; border-radius: 50%; flex: none; }
+.key .mk { margin-right: 16px; }
