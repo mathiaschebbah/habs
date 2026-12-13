@@ -526,6 +526,64 @@ def size_compare():
     return '<div class="g" style="grid-template-columns:repeat(8, var(--col));">' + "".join(out) + "</div>"
 
 
+def target_grid(W=SPAN[4], H=416):
+    """The label: 9x9 valence-arousal ratings, stressful corner (valence <= 4, arousal >= 6)."""
+    cell, x0, y0 = 36, 120, 32
+    g = [f'<rect x="{x0 - 18}" y="{y0}" width="{4 * cell}" height="{4 * cell}" rx="10" fill="{C["magenta"]}" opacity=".08"/>']
+    for i in range(9):          # valence 1..9, left to right
+        for j in range(9):      # arousal 9..1, top to bottom
+            hit = i <= 3 and j <= 3
+            g.append(dot(x0 + i * cell, y0 + 18 + j * cell, 6, C["magenta"] if hit else C["chance"]))
+    yb = y0 + 9 * cell + 20
+    g.append(text(x0 - 6, yb, "unpleasant", 20, C["mute"]) + text(x0 + 8 * cell + 6, yb, "pleasant", 20, C["mute"], "end"))
+    g.append(text(x0 + 4 * cell, yb + 30, "Valence, 1 to 9", 20, C["grey"], "middle", 600))
+    g.append(text(x0 - 28, y0 + 26, "activated", 20, C["mute"], "end") + text(x0 - 28, y0 + 8 * cell + 26, "calm", 20, C["mute"], "end"))
+    g.append(f'<text x="16" y="{y0 + 4.5 * cell}" font-size="20" font-weight="600" fill="{C["grey"]}" text-anchor="middle" transform="rotate(-90 16 {y0 + 4.5 * cell})">Arousal, 1 to 9</text>')
+    g.append(text(x0 - 18, y0 - 12, "stressful", 20, C["magenta"], "start", 600))
+    return svg(W, H, "".join(g), "Valence and arousal ratings from 1 to 9; the stressful clips are the corner with valence 4 or less and arousal 6 or more")
+
+
+def window_svg(W=SPAN[4], H=416):
+    """The features: the 3 s before the clip compared with each half of it; nothing after 10 s."""
+    fx = lambda t: 8 + (t + 3) / 15 * (W - 16)
+    top, lane = 48, 64
+    zones = [(-3, 0, "before", C["chance"]), (0, 5, "first half", C["pink"]), (5, 10, "second half", C["magenta"])]
+    g = []
+    for a, b, lab, col in zones:
+        g.append(f'<rect x="{fx(a) + 2:.1f}" y="{top}" width="{fx(b) - fx(a) - 4:.1f}" height="{4 * lane}" rx="8" fill="{col}" opacity=".10"/>')
+        g.append(text((fx(a) + fx(b)) / 2, top - 16, lab, 20, C["grey"], "middle", 600))
+    for k, (kind, _, col, _) in enumerate(SENSORS):
+        yc = top + k * lane + lane / 2
+        amp = 18 if kind == "ecg" else 14
+        g.append(mini(kind, fx(-3) + 4, yc, fx(10) - fx(-3) - 8, amp, col, k + 3, n=150, period=14))
+        g.append(f'<g opacity=".25">{mini(kind, fx(10) + 4, yc, fx(12) - fx(10) - 8, amp, col, k + 9, n=24, period=14)}</g>')
+    g.append(line(fx(10), top - 8, fx(10), top + 4 * lane + 8, C["ink"], 2, "6 6"))
+    yb = top + 4 * lane + 40
+    for t in (-3, 0, 5, 10):
+        g.append(text(fx(t), yb, f"{t} s".replace("-", "−"), 20, C["mute"], "start" if t == -3 else "middle"))
+    g.append(text(fx(11.2), yb, "cut", 20, C["ink"], "middle", 600))
+    return svg(W, H, "".join(g), "Features compare the 3 seconds before the clip with the first and second halves of the clip; samples after 10 seconds are cut")
+
+
+def metric_svg(W=SPAN[4], H=416):
+    """The metric: AUC is computed inside each person, so each person's own baseline drops out."""
+    x0, x1 = 128, W - 16
+    rows = [("Person 1", -.18, [.05, .12, .2, .3, .42, .55], [.5, .7]),
+            ("Person 2", .12, [.05, .15, .22, .33, .4, .6], [.45, .72]),
+            ("Person 3", -.02, [.08, .18, .25, .38, .5, .58], [.32, .66])]
+    g = []
+    for k, (name, off, calm, stress) in enumerate(rows):
+        y = 56 + k * 96
+        g.append(text(0, y + 7, name, 20, C["grey"]) + line(x0, y, x1, y, C["hair"], 2))
+        xs = lambda v: x0 + (v + off + .2) / 1.3 * (x1 - x0)
+        g += [dot(xs(v), y, 8, C["chance"]) for v in calm] + [dot(xs(v), y, 9, C["magenta"]) for v in stress]
+    yb = 56 + 3 * 96 - 8
+    g.append(line(x0, yb, x1 - 12, yb, C["mute"], 2) + f'<path d="M{x1},{yb} l-14,-7 l0,14 z" fill="{C["mute"]}"/>')
+    g.append(text(x1, yb + 36, "model score", 20, C["mute"], "end"))
+    g.append(dot(x0 + 8, yb + 28, 7, C["magenta"]) + text(x0 + 24, yb + 35, "stressful", 20, C["magenta"], "start", 600))
+    return svg(W, H, "".join(g), "Three people with different score baselines; within each person, stressful clips rank above calm ones")
+
+
 # ---------- slides ----------
 slide("cover", f"""
 <div style="position:absolute; left:1248px; top:368px;">{traces(512, 80, [C['pink'], '#FFFFFF', '#F2B66B', '#5CC8BE'])}</div>
@@ -572,11 +630,27 @@ slide("data", f"""
 {head('314 adults watched short videos, wired to four sensors.')}
 {two('<div class="{c} stack rise" style="--d:1;"><img class="art" src="assets/img/line_participant_crop.png" style="width:880px; height:560px; object-position:center;" alt="Participant with an EEG cap, chest belt and finger electrodes watching a screen"></div>',
   '<div class="stack gap24">' + "".join(f'<div class="row gap16 rise" style="--d:{k + 2}; align-items:flex-start;"><span style="padding-top:10px;">{mark("dot", c)}</span><div class="stack"><p style="color:var(--ink); font-weight:500;">{a}</p><p class="cap">{b}</p></div></div>' for k, (c, a, b) in enumerate(sensors)) + '</div>'
-  + '<div class="stack gap8 f" data-f="1"><p class="lead">After each 10-second clip, people rated it. Clearly unpleasant and clearly activating counts as stressful.</p><p class="cap">About one clip in four</p></div>')}""",
-      "Aurélien", 35, "Data",
+  + para("Dozens of 10-second clips each, from 84 video themes. After each clip, they rated how they felt.", "lead", f=1))}""",
+      "Aurélien", 30, "Data",
       "To learn what these signals mean, we first need people who can tell us how they feel. HABS recorded 314 healthy adults watching ten-second videos, almost 23,000 clips in total. "
       "Four sensors: an EEG cap for the brain, ECG electrodes for the heart, a belt for breathing, and two electrodes on the fingers for sweat. "
-      "[click] After each clip, people rated how unpleasant and how activated they felt. We call a clip stressful when it is clearly both. That is about one clip in four.")
+      "[click] Each person watched dozens of clips, from 84 video themes, and rated how they felt after each one.")
+
+task_cols = [("rating", "Target", target_grid(), "A clip is stressful when valence is 4 or less and arousal 6 or more. That is 24% of clips."),
+             ("magnifier", "Features", window_svg(), "284 measurements from the four sensors, comparing the 3 s before the clip with each half. Our networks read the raw signals."),
+             ("person", "Metric", metric_svg(), "ROC-AUC within each person, then averaged. No threshold, robust to 24% positives and to each person’s own baseline.")]
+task_html = ""
+for k, (ic, lab, g_, t) in enumerate(task_cols):
+    anim = 'rise" style="--d:1;"' if k == 0 else f'f" data-f="{k}"'
+    task_html += f'<div class="c4 stack gap24 {anim}><div class="row gap16 mid">{icon(ic, 64)}<p class="lab">{lab}</p></div>{g_}<p>{t}</p></div>'
+slide("task", f"""
+{head('One binary classification per 10-second clip.')}
+<div class="g">{task_html}</div>""",
+      "Aurélien", 45, "The task",
+      "Here is the machine learning problem, a binary classification of each ten-second clip. "
+      "The target comes from the ratings. A clip is stressful when valence is 4 or less and arousal 6 or more, which is 24 percent of clips. "
+      "[click] The features are 284 measurements from the four sensors, comparing the three seconds before the clip with each half of it. Nothing after ten seconds. Our networks read the raw signals instead. "
+      "[click] The metric is ROC-AUC, computed within each person and then averaged. It needs no threshold, it handles the imbalance, and it removes each person's own baseline.")
 
 phase_icons = [("brain", 0, 1), ("heart", 1, 3), ("hand", 4, 10)]
 slide("cascade", f"""
@@ -589,7 +663,7 @@ slide("cascade", f"""
       "First step: what the body does. On average, it answers in a fixed order. In the first second, slow waves rise in the brain. "
       "Between one and three seconds, the heart slows and breathing gets shallower. Sweat comes last, from four to ten seconds. "
       "[click] A control tells us what this means. People who stayed calm during the same clips showed the same alpha drop, "
-      "but no change in heart or sweat. So the heart and the skin follow what people feel, not just what they see.")
+      "but no change in heart or sweat. So the heart and the skin follow what people feel, not just what they see. Ashley.")
 
 slide("heart", f"""
 {head('Under stress, the heart brakes.')}
@@ -597,11 +671,10 @@ slide("heart", f"""
   '<div class="row gap24 rise" style="--d:2; align-items:center;">' + icon("heart", 104) + '<p class="n l m nw">+5 ms</p></div>'
   + para("Each beat comes about five milliseconds later. The vagus nerve slows the heart.", "lead", d=3)
   + para("We checked twelve ECG measures. Nothing else moves.", f=1, ink=True))}""",
-      "Aurélien", 35, "The heart",
+      "Ashley", 35, "The heart",
       "The heart surprised us. Under stress, each beat comes about five milliseconds later. The heart brakes, through the vagus nerve. "
       "[click] We checked twelve ECG measures, beat by beat, and nothing else moves. "
-      "This fits an orienting reflex. The body freezes a little to pay attention. Sustained stress and acute pain usually speed the heart up. "
-      "Ashley will now look at emotions.")
+      "This fits an orienting reflex. The body freezes a little to pay attention. Sustained stress and acute pain usually speed the heart up.")
 
 slide("emotions", f"""
 {head('Emotions differ on average, not clip by clip.')}
@@ -633,11 +706,11 @@ slide("protocol", f"""
 {two('<div class="{c} stack gap16 rise" style="--d:1;"><p class="cap">Rows: people. Columns: video themes.</p>' + split_grid()
      + keys(("train", C['plum']), ("test", C['magenta']), ("never mixed", C['hair']), shape="sq") + '</div>',
   '<div class="stack gap32">' + "".join(f'<div class="row gap24 mid f" data-f="{k + 1}">{icon(ic, 72)}<p style="color:var(--ink);">{t}</p></div>' for k, (ic, t) in enumerate(guards)) + '</div>'
-  + para("We report ROC-AUC within each person. Shuffled labels give 0.51.", f=3))}""",
+  + para("Shuffled labels give 0.51.", f=3))}""",
       "Mathias", 30, "How we tested",
       "Third step: can a model detect stress in someone new? HABS warned us that a model can look good just by recognizing the video. "
       "[click] So people and video themes are held out together. "
-      "[click] We cut at ten seconds, before the rating screen. [click] We report ROC-AUC within each person. With shuffled labels, the model scores 0.51.")
+      "[click] We cut at ten seconds, before the rating screen. [click] With shuffled labels, the model scores 0.51.")
 
 slide("small", f"""
 {head('A tiny network beats models 4,000 times larger.')}
