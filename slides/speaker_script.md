@@ -60,7 +60,7 @@ Here is our test set. HABS warned that a model can look good just by recognizing
 
 ## 15. The result (Mathias, 40 s)
 
-Here is the result. On the 78 new people of the test set, the 6-family stack reaches an AUC of 0.59, against 0.56 for the Ridge baseline. [click] 50 of these 78 people get a better score than with the Ridge baseline. [click] On new videos, the stack reaches 0.67 against 0.63. On both new, only 30 people, there is no gain, 0.55 against 0.57. Ashley.
+Here is the result. On the 78 new people of the test set, the 6-family stack reaches an AUC of 0.59, against 0.56 for the Ridge baseline. [click] 50 of these 78 people get a better score than with the Ridge baseline. [click] On new videos, 71 people, the stack reaches 0.67 against 0.63. On both new, only 30 people, there is no gain, 0.55 against 0.57. Ashley.
 
 ## 16. Signal to trend (Ashley, 25 s)
 

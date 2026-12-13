@@ -350,6 +350,9 @@ def testset_svg(W=SPAN[8], H=600):
     ht = H - y0 - 40 - gap - hd
     xs, ys = [x0, x0 + wd + gap], [y0, y0 + hd + gap]
     ws, hs = [wd, wt], [hd, ht]
+    ns = {"Development": TB["main_models_284"]["ridge_va_nested_no_pca"]["metrics"]["within_person_auc"]["n"],
+          "New people": ho["test_new_person"]["n"], "New videos": ho["test_new_video"]["n"], "Both new": ho["test_new_both"]["n"]}
+    assert list(ns.values()) == [208, 78, 71, 30], ns
     blocks = {(0, 0): ("Development", S["dev"], C["plum"]), (1, 0): ("New people", S["test_new_person"], C["magenta"]),
               (0, 1): ("New videos", S["test_new_video"], C["magenta"]), (1, 1): ("Both new", S["test_new_both"], C["pink"])}
     g = [text(xs[0] + wd / 2, 24, "66 video themes", 20, C["grey"], "middle", 600), text(xs[1] + wt / 2, 24, "18 themes", 20, C["magenta"], "middle", 600),
@@ -357,7 +360,8 @@ def testset_svg(W=SPAN[8], H=600):
     for (r, c), (name, sp, col) in blocks.items():
         x, y, w, h = xs[c], ys[r], ws[c], hs[r]
         g.append(f'<rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" rx="12" fill="{col}"/>')
-        g.append(text(x + 20, y + 40, name, 22, "#FFFFFF", "start", 600) + text(x + 20, y + 84, f'{sp["trials"] / total:.0%}', 36, "#FFE1EC", "start", 300))
+        g.append(text(x + 20, y + 40, name, 22, "#FFFFFF", "start", 600) + text(x + 20, y + 84, f'{sp["trials"] / total:.0%}', 36, "#FFE1EC", "start", 300)
+                 + text(x + 20, y + 116, f"n = {ns[name]}", 20, "#FFE1EC", "start", 400))
     g.append(text(x0 + (W - x0) / 2, H - 8, f"Share of the {total:,} clips", 20, C["mute"], "middle"))
     return svg(W, H, "".join(g), "Split of 314 people and 84 video themes: development 228 people by 66 themes; test on new people, new videos, and both new")
 
@@ -700,7 +704,7 @@ slide("cascade", f"""
 
 slide("heart", f"""
 {head('Finding 2. Under stress, the heart brakes harder.')}
-{two('<div class="{c} stack gap24 rise" style="--d:1;">' + ecg_strips() + '<p class="cap">Schematic. The delay is exaggerated so you can see it.</p></div>',
+{two('<div class="{c} stack gap24 rise" style="--d:1;">' + ecg_strips() + '</div>',
   '<div class="row gap24 rise" style="--d:2; align-items:center;">' + icon("heart", 104) + '<p class="n l m nw">+5 ms</p></div>'
   + para("Each beat comes about five milliseconds later than in calm clips. The vagus nerve slows the heart.", "lead", d=3)
   + para("We checked twelve ECG measures. Nothing else moves.", f=1, ink=True))}""",
@@ -807,7 +811,7 @@ slide("fusion", f"""
 
 slide("testset", f"""
 {head('The test set.')}
-<div class="row fill mid" style="justify-content:center;"><div class="rise" style="--d:1;">{testset_svg()}</div></div>""",
+<div class="row fill mid" style="justify-content:center;"><div class="stack gap16 rise" style="--d:1;">{testset_svg()}<p class="cap" style="text-align:center;">n is the number of people scored, those with at least three stress clips and three other clips.</p></div></div>""",
       "Mathias", 25, "The test set",
       "Here is our test set. HABS warned that a model can look good just by recognizing the video, so we hold out both people and video themes. "
       "The development block, 55 percent of the clips, is for training and every model choice. "
@@ -820,17 +824,22 @@ assert abs(lw["within_person_auc"]["mean"] - nh["stack"][0]) < 1e-3
 n_new = lw["within_person_auc"]["n"]
 n_up = round(lw["paired_gains"]["ridge_va_284"]["frac_improved"] * n_new)
 assert (n_new, n_up) == (78, 50), (n_new, n_up)
+_cells = lambda r, cls, f: "".join(f'<p class="{cls}{" f" if f else ""}"' + (f' data-f="{f}"' if f else "") + f' style="{st}">{v}</p>' for v, st in zip(r, ("", "text-align:right;", "text-align:right;", "text-align:right;")))
+res_rows = (_cells(("Test block", "n", "Stack", "Ridge"), "cap", None)
+            + _cells(("New people", nh["n"], f'{nh["stack"][0]:.2f}', f'{nh["ridge"][0]:.2f}'), "lead", None)
+            + "".join(_cells((name, h["n"], f'{h["stack"][0]:.2f}', f'{h["ridge"][0]:.2f}'), "", 2) for name, h in (("New videos", nv), ("Both new", nb))))
+assert nh["n"] == n_new
 slide("result", f"""
 {head('The results.')}
 <div class="g fill" style="align-items:center;">
-  <div class="c5 stack gap24 rise" style="--d:1;"><p class="n xl nw" style="font-size:160px; font-weight:600; margin-left:-4px;"><span class="m" style="font-size:96px; font-weight:500; letter-spacing:-.02em;">AUC&nbsp;</span>{nh["stack"][0]:.2f}</p><p class="lead">On the {n_new} new people of the test set</p><p class="cap" style="margin-top:8px;">Ridge baseline {nh["ridge"][0]:.2f}</p>
-    <div class="stack gap8 f" data-f="2" style="margin-top:32px;"><p class="cap">New videos {nv["stack"][0]:.2f}, Ridge {nv["ridge"][0]:.2f}</p><p class="cap">Both new {nb["stack"][0]:.2f}, Ridge {nb["ridge"][0]:.2f}, only {nb["n"]} people</p></div></div>
+  <div class="c5 stack gap24 rise" style="--d:1;"><p class="n xl nw" style="font-size:160px; font-weight:600; margin-left:-4px;"><span class="m" style="font-size:96px; font-weight:500; letter-spacing:-.02em;">AUC&nbsp;</span>{nh["stack"][0]:.2f}</p><p class="lead">6-family stack, new people, n = {n_new}</p>
+    <div style="display:grid; grid-template-columns:repeat(4, auto); justify-content:start; column-gap:40px; row-gap:8px; margin-top:24px;">{res_rows}</div></div>
   <div class="c7 stack gap24 f" data-f="1">{people_svg(n_new, n_up)}<p class="cap"><span class="m">{n_up} of the {n_new}</span> new people score higher than with the Ridge baseline.</p></div>
 </div>""",
       "Mathias", 40, "The result",
       "Here is the result. On the 78 new people of the test set, the 6-family stack reaches an AUC of 0.59, against 0.56 for the Ridge baseline. "
       "[click] 50 of these 78 people get a better score than with the Ridge baseline. "
-      "[click] On new videos, the stack reaches 0.67 against 0.63. On both new, only 30 people, there is no gain, 0.55 against 0.57. Ashley.", dark=True)
+      "[click] On new videos, 71 people, the stack reaches 0.67 against 0.63. On both new, only 30 people, there is no gain, 0.55 against 0.57. Ashley.", dark=True)
 
 slide("trend", f"""
 {head('Finding 8. Two minutes turn a signal into a trend.')}
