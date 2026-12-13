@@ -52,7 +52,7 @@ Our final model is the 6-family stack. It averages 29 models: hand-built body an
 
 ## 13. The test set (Mathias, 35 s)
 
-Before the scores, the test set. HABS warned us that a model can look good just by recognizing the video. So we split both the people and the video themes. 228 people and 66 themes form the development set. [click] Every model choice is made there, by cross-validation. The test set has three parts: 86 new people on known themes, known people on 18 new themes, and a small corner where both are new. [click] Within-person AUC needs both classes in a person, so 78, 71 and 30 people are scored.
+Before the scores, the test set. Before any training, we set aside 86 people and 18 video themes. HABS warned that a model can look good just by recognizing the video, so we hold out both. [click] The development block is for training and every model choice. New people is our main test. New videos checks that the model does not just recognize the clip. Both new is the hardest case. [click] AUC is computed within each person, so 78, 71 and 30 people are scored.
 
 ## 14. The result (Mathias, 30 s)
 

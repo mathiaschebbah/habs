@@ -585,7 +585,6 @@ slide("cover", f"""
 <div class="stack gap32" style="margin-top:208px; width:1056px;">
   <p class="cap rise">HABS Neuro-AI Hackathon 2026, grand final</p>
   <h1 class="rise" style="--d:1;">Detecting acute stress<br>from brain and body signals</h1>
-  <p class="lead rise" style="--d:2; width:832px;">What does stress look like in ten seconds?</p>
 </div>
 <div class="fill"></div>
 <div class="stack gap8 rise" style="--d:3;">{names()}<p class="cap">Team 12, mentored by Andrew Jeyathasan</p></div>""", "Aurélien", 10, "Title",
@@ -739,18 +738,24 @@ slide("fusion", f"""
       "[click] All are trained on the development block, 228 people. [click] Each model's score is standardized, then the 29 scores are averaged with equal weights. No weight is learned. "
       "[click] We picked this rule among six by cross-validation, then froze it and tested it once.")
 
+blocks = [(C["plum"], "Development", "training and every model choice, by cross-validation"),
+          (C["magenta"], "New people", "the main test, people the model never saw"),
+          (C["magenta"], "New videos", "checks that it does not just recognize the clip"),
+          (C["pink"], "Both new", "the hardest case, only 30 people")]
+legend = "".join(f'<div class="row gap16" style="align-items:flex-start;"><span class="mk" style="background:{col}; margin-top:8px;"></span>'
+                 f'<p><span style="color:var(--ink); font-weight:500;">{name}</span>, {t}</p></div>' for col, name, t in blocks)
 slide("testset", f"""
 {head('The test set.')}
 {two('<div class="{c} stack rise" style="--d:1;">' + testset_svg() + '</div>',
-  para("HABS warned that a model can look good by recognizing the video. So we split both the people and the video themes.", "lead", d=2)
-  + para("Every model choice is made by cross-validation on the development block.", f=1, ink=True)
-  + para("Within-person AUC needs both classes in a person, so 78, 71 and 30 people are scored.", f=2))}""",
+  para("Before any training, we set aside 86 people and 18 video themes.", "lead", d=2)
+  + f'<div class="stack gap16 f" data-f="1">{legend}</div>'
+  + para("AUC is computed within each person, so only people with both stressful and calm clips count, 78, 71 and 30.", "cap", f=2))}""",
       "Mathias", 35, "The test set",
-      "Before the scores, the test set. HABS warned us that a model can look good just by recognizing the video. "
-      "So we split both the people and the video themes. 228 people and 66 themes form the development set. "
-      "[click] Every model choice is made there, by cross-validation. The test set has three parts: 86 new people on known themes, "
-      "known people on 18 new themes, and a small corner where both are new. "
-      "[click] Within-person AUC needs both classes in a person, so 78, 71 and 30 people are scored.")
+      "Before the scores, the test set. Before any training, we set aside 86 people and 18 video themes. "
+      "HABS warned that a model can look good just by recognizing the video, so we hold out both. "
+      "[click] The development block is for training and every model choice. New people is our main test. "
+      "New videos checks that the model does not just recognize the clip. Both new is the hardest case. "
+      "[click] AUC is computed within each person, so 78, 71 and 30 people are scored.")
 
 nh = ho["test_new_person"]
 lw = HC["master_final_stack"]["locked_holdout_verification"]["splits"]["test_new_person"]["locked_winner"]
