@@ -40,27 +40,27 @@ Each sensor alone cannot tell emotions apart. So we asked whether the links betw
 
 ## 10. Small beats big (Mathias, 35 s)
 
-Third step. Until the test set, every score comes from cross-validation, with people and video themes held out together. First lesson: smaller wins. On the left, our EEG network, with 2,913 parameters. On the right, a large EEG foundation model fine-tuned on our data, with 13 million. The tiny one scores higher, 0.57 against 0.55. [click] With only 228 people to learn from, a big model memorizes the people and the clips instead of the stress. Each time we trained more parameters on our data, the score went down.
+Third step, the models. Until the test set, every score comes from cross-validation, with people and video themes held out together. Learning one: smaller wins. On the left, our EEG network, with 2,913 parameters. On the right, a large EEG foundation model fine-tuned on our data, with 13 million. The tiny one scores higher, 0.57 against 0.55. [click] With only 228 people to learn from, a big model memorizes the people and the clips instead of the stress. Each time we trained more parameters on our data, the score went down.
 
 ## 11. Our network (Mathias, 40 s)
 
-So we built our own small network that reads all four signals at once, raw. Each signal gets a tiny branch. The EEG branch filters at three time scales and across channels. Heart, skin and breathing each get two small convolutions. A gate then weighs the sensors. [click] In training, we switch sensors off at random, so that it does not lean on just one. [click] With no hand-made measurements at all, it matches the 284 measurements we built by hand.
+Learning two: raw signals are enough. We built our own small network that reads all four signals at once, raw. Each signal gets a tiny branch. A gate then weighs the sensors. [click] In training, we switch sensors off at random, so that it does not lean on just one. [click] With no hand-made measurements at all, it matches the 284 measurements we built by hand.
 
-## 12. The average (Mathias, 40 s)
+## 12. The final model (Mathias, 40 s)
 
-Second lesson: brain and body see different things. Brain models and body models make different mistakes, so we average them. Six families of models: body measurements, brain measurements, four frozen EEG foundation models, brain connectivity, small EEG networks and our own networks. Each gives a score, we put the scores on the same scale and take the plain average. No weight is learned. [click] That gives 0.61 in cross-validation, four points above the Ridge baseline. Seven people in ten improve.
+Our final model puts this together. Brain models and body models make different errors, so we average them. Six families, from hand-built measurements to large pretrained brain models and our small networks. Each gives a score, we put the scores on the same scale and take the plain average. No weight is learned. [click] This plain average beats every family alone. It is the model we keep, and the one we now test.
 
 ## 13. The test set (Mathias, 35 s)
 
 Before the scores, the test set. HABS warned us that a model can look good just by recognizing the video. So we split both the people and the video themes. 228 people and 66 themes form the development set. [click] Every model choice is made there, by cross-validation. The test set has three parts: 86 new people on known themes, known people on 18 new themes, and a small corner where both are new. [click] Within-person AUC needs both classes in a person, so 78, 71 and 30 people are scored.
 
-## 14. Test set (Mathias, 30 s)
+## 14. The result (Mathias, 30 s)
 
-Here are the scores. [click] On new people, 0.59, against 0.56 for the Ridge baseline. [click] On new videos, 0.67, against 0.63. [click] On the small set where both are new, only thirty people, we see no gain. Ashley.
+Here is the result. On the 86 new people of the test set, our final model reaches an AUC of 0.59. Take a stressful clip and a calm clip from a new person. 59 times in 100, the model scores the stressful one higher. [click] The Ridge baseline scores 0.56 on the same people. The other two test blocks are in backup. Ashley.
 
 ## 15. Signal to trend (Ashley, 25 s)
 
-What does this mean for a monitor? One ten-second clip is still too noisy for an alarm. But combine ten clips, under two minutes, and even our Ridge baseline climbs from 0.57 to 0.68. [click] So a monitor should track a trend over a minute or two, not raise a ten-second alarm.
+Learning three. What does this mean for a monitor? One ten-second clip is still too noisy for an alarm. But combine ten clips, under two minutes, and even our Ridge baseline climbs from 0.57 to 0.68. [click] So a monitor should track a trend over a minute or two, not raise a ten-second alarm.
 
 ## 16. Next (Ashley, 35 s)
 
@@ -68,10 +68,11 @@ This brings us back to the patients who cannot speak. [click] In a young child, 
 
 ## 17. Thank you (Ashley, 25 s)
 
-To sum up in four numbers. Plus five milliseconds: the heart brakes, and nothing else on the ECG moves. 2,913 parameters beat thirteen million. 0.61 on people the model never saw, 0.59 on the test set. And two minutes to turn the signal into a trend. Ten seconds reveal a response, not yet an alarm. Our code and paper are public. Thank you.
+To sum up. Our result: 0.59, the AUC of our final model on new people. Plus five milliseconds: the heart brakes, and nothing else on the ECG moves. 2,913 parameters beat thirteen million. And two minutes to turn the signal into a trend. Ten seconds reveal a response, not yet an alarm. Our code and paper are public. Thank you.
 
 ## Backup slides for questions
 
+- **Test set, all blocks**: Final model against the Ridge baseline on each test block. New people 0.587 vs 0.563, paired gain +0.025 [0.008, 0.041]. New videos 0.667 vs 0.632, gain +0.035 [0.006, 0.064]. Both new, 30 people, 0.554 vs 0.575, no gain.
 - **Is the label really stress?**: The label captures self-reported unpleasant, activated moments. 89 percent name a negative emotion first. It measures brief threat appraisal rather than sustained clinical stress.
 - **What does the model pick up?**: If asked whether we decode the person or the video: within the same clip, ranking viewers drops to 0.525, which suggests that part of what transfers is the shared response to the clip. The pre-clip score of 0.537 fits carryover between trials.
 - **All model scores**: All scores are within-person ROC-AUC on 208 eligible development participants, out of 314 adults, with unseen people and unseen themes and a strict 10-second window.
