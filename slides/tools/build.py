@@ -533,18 +533,32 @@ def net_drawing(layers, W, H, col, node_r, lw, op):
 
 
 def size_compare():
+    """Two rows, small network against fine-tuned foundation model: drawing, name, size, score."""
     big = [("Our EEG network, MultiScaleEEGNet10s", "Trained from scratch on the raw EEG. Filters at two time scales, then across the 62 channels.",
-            "2,913", "parameters", .5727, C["magenta"], net_drawing([4, 3, 1], 160, 160, C["magenta"], 9, 2, .8)),
+            "2,913", .5727, C["magenta"], net_drawing([4, 3, 1], 144, 144, C["magenta"], 9, 2, .8)),
            ("REVE, an EEG foundation model", "Pretrained on 60,000 hours of EEG from 25,000 people. We retrained its top 4 of 22 layers.",
-            "13 million", "parameters retrained", .5549, C["grey"], net_drawing([12, 14, 14, 14, 12, 1], 320, 160, C["mute"], 4, .5, .35))]
+            "13 million", .5549, C["grey"], net_drawing([12, 14, 14, 14, 12, 1], 240, 144, C["mute"], 4, .5, .35))]
     out = []
-    for k, (name, desc, n, unit, v, col, drawing) in enumerate(big):
-        out.append(f'<div class="c4 stack gap24 rise" style="--d:{k + 1}; align-items:flex-start;">'
-                   f'<div style="height:160px; display:flex; align-items:center;">{drawing}</div>'
-                   f'<div class="stack gap8"><p class="lab" style="color:{col};">{name}</p><p class="cap">{desc}</p></div>'
-                   f'<div class="stack gap8"><p class="n l nw" style="color:{col};">{n}</p><p class="cap">{unit}</p></div>'
-                   f'<p style="color:var(--ink);">Score <b style="color:{col};">{v:.2f}</b></p></div>')
-    return '<div class="g" style="grid-template-columns:repeat(8, var(--col));">' + "".join(out) + "</div>"
+    for k, (name, desc, n, v, col, drawing) in enumerate(big):
+        out.append(f'<div class="g rise" style="--d:{k + 1}; align-items:center;">'
+                   f'<div class="c2" style="height:144px; display:flex; align-items:center;">{drawing}</div>'
+                   f'<div class="c5 stack gap8" style="padding-left:32px;"><p class="lab" style="color:{col};">{name}</p><p class="cap">{desc}</p></div>'
+                   f'<div class="c3 stack gap8"><p class="n s nw" style="color:{col};">{n}</p><p class="cap">parameters trained</p></div>'
+                   f'<div class="c2 stack gap8"><p class="n s" style="color:{col};">{v:.2f}</p><p class="cap">AUC</p></div></div>')
+    return '<div class="stack gap48">' + "".join(out) + "</div>"
+
+
+def people_svg(n, k, W=SPAN[7], cols=13):
+    """n small people, the first k highlighted: the people who score higher with the stack than with Ridge."""
+    sx, sy = W / cols, 80
+    rows = math.ceil(n / cols)
+    g = []
+    for i in range(n):
+        x, y = (i % cols) * sx + sx / 2, (i // cols) * sy + 20
+        col = C["magenta"] if i < k else "rgba(255,255,255,.22)"
+        g.append(f'<circle cx="{x:.1f}" cy="{y + 9}" r="9" fill="{col}"/>'
+                 f'<path d="M{x - 16:.1f},{y + 52} C{x - 16:.1f},{y + 30} {x + 16:.1f},{y + 30} {x + 16:.1f},{y + 52} Z" fill="{col}"/>')
+    return svg(W, rows * sy, "".join(g), f"{n} people, {k} of them highlighted")
 
 
 def clip_task_svg(W=SPAN[12], H=432):
@@ -698,11 +712,11 @@ slide("jepa", f"""
 
 slide("small", f"""
 {head('Learning 1. Small networks beat large ones.')}
-<div class="g fill">
-  <div class="c8">{size_compare()}</div>
-  <div class="c4 stack gap32">
-    {para("With only 228 people to learn from, a big model memorizes the people and the clips instead of the stress.", "lead", f=1)}
-    {para("Training more parameters on our data lowered the score every time.", "cap", f=1)}
+<div class="stack fill" style="justify-content:center; gap:80px;">
+  {size_compare()}
+  <div class="stack gap16 f" data-f="1" style="align-items:center; text-align:center;">
+    <p class="lead" style="max-width:1056px;">With only 228 people to learn from, a big model memorizes the people and the clips instead of the stress.</p>
+    <p class="cap">Training more parameters on our data lowered the score every time.</p>
   </div>
 </div>""",
       "Mathias", 35, "Small beats big",
@@ -711,21 +725,28 @@ slide("small", f"""
       "The tiny one scores higher, 0.57 against 0.55. "
       "[click] With only 228 people to learn from, a big model memorizes the people and the clips instead of the stress.")
 
+net_steps = ""
+for k, (ic, lab, t) in enumerate([
+        ("network", "CompactMMFBCSPNet", "24 thousand parameters, trained from scratch on the four raw signals. No hand-made measurements."),
+        ("switch", "Sensor dropout", "In training, we switch sensors off at random, so that it does not lean on just one."),
+        ("gauge", "Score", "AUC 0.56, the same as the Ridge baseline on 284 hand-made measurements.")]):
+    anim = 'rise" style="--d:2;"' if k == 0 else f'f" data-f="{k}"'
+    net_steps += f'<div class="stack gap8 {anim}><div class="row gap8 mid">{icon(ic, 40)}<p class="lab">{lab}</p></div><p>{t}</p></div>'
 slide("network", f"""
 {head('Learning 2. Raw signals match hand-made features.')}
-{two('<div class="{c} stack gap24 rise" style="--d:1;">' + mm_net_svg() + '<p class="cap">24 thousand parameters in total. Trained from scratch on the raw signals.</p></div>',
-  para("It learns from the raw signals, with no hand-made measurements.", "lead", d=2)
-  + para("In training, we switch sensors off at random, so that it does not lean on just one.", f=1)
-  + para("It matches the Ridge baseline built on 284 hand-made measurements.", f=2, ink=True), wide=True)}""",
+<div class="g fill" style="align-items:center;">
+  <div class="c8 rise" style="--d:1;">{mm_net_svg()}</div>
+  <div class="c4 stack gap48">{net_steps}</div>
+</div>""",
       "Mathias", 40, "Our network",
-      "Learning two: raw signals are enough. We built our own small network that reads all four signals at once, raw. Each signal gets a tiny branch. "
+      "Learning two: raw signals are enough. We built our own small network, CompactMMFBCSPNet, 24 thousand parameters, that reads all four signals at once, raw. Each signal gets a tiny branch. "
       ""
       "A gate then weighs the sensors. [click] In training, we switch sensors off at random, so that it does not lean on just one. "
       "[click] With no hand-made measurements at all, it matches the 284 measurements we built by hand.")
 
 steps = [("database", "Trained on", "The development block, 228 people, 66 themes, 12,693 clips. Hyperparameters set by cross-validation."),
          ("balance", "Combined", "Each model's score is standardized, then the 29 scores are averaged. No weight is learned."),
-         ("lock", "Locked", "Chosen among six combination rules by cross-validation, then frozen and tested once.")]
+         ("lock", "Frozen before the test", "Six ways to combine were compared in cross-validation and the best kept. Nothing changed after that, and the test set was scored once.")]
 steps_html = ""
 for k, (ic, lab, t) in enumerate(steps):
     steps_html += f'<div class="stack gap8 f" data-f="{k + 1}"><div class="row gap8 mid">{icon(ic, 40)}<p class="lab">{lab}</p></div><p>{t}</p></div>'
@@ -752,20 +773,19 @@ slide("testset", f"""
 nh = ho["test_new_person"]
 lw = HC["master_final_stack"]["locked_holdout_verification"]["splits"]["test_new_person"]["locked_winner"]
 assert abs(lw["within_person_auc"]["mean"] - nh["stack"][0]) < 1e-3
+n_new = lw["within_person_auc"]["n"]
+n_up = round(lw["paired_gains"]["ridge_va_284"]["frac_improved"] * n_new)
+assert (n_new, n_up) == (78, 50), (n_new, n_up)
 slide("result", f"""
 {head('The 6-family stack reaches AUC 0.59 on new people.')}
-<div class="g fill">
-  <div class="c5 stack gap16 rise" style="--d:1;">{icon("person", 104, light=True)}<p class="n xl">{nh["stack"][0]:.2f}</p><p class="cap">AUC on the new people of the test set, {lw["within_person_auc"]["n"]} people scored</p></div>
+<div class="g fill" style="align-items:center;">
+  <div class="c4 stack gap16 rise" style="--d:1;"><p class="n xl">{nh["stack"][0]:.2f}</p><p class="cap">AUC on the {n_new} new people of the test set</p><p class="cap" style="margin-top:16px;">Ridge baseline {nh["ridge"][0]:.2f}</p></div>
   <div class="c1"></div>
-  <div class="c6 stack gap32">
-    {para("Take a stressful and a calm clip from a new person. 59 times in 100, the stack scores the stressful one higher.", "lead", d=2)}
-    {para(f"The Ridge baseline scores {nh['ridge'][0]:.2f} on the same people. <span class='nw'>{lw['paired_gains']['ridge_va_284']['frac_improved']:.0%} of people improve.</span>", f=1)}
-  </div>
+  <div class="c7 stack gap24 f" data-f="1">{people_svg(n_new, n_up)}<p class="cap"><span class="m">{n_up} of the {n_new}</span> new people score higher than with the Ridge baseline.</p></div>
 </div>""",
       "Mathias", 30, "The result",
-      "Here is the result. On the new people of the test set, the 6-family stack reaches an AUC of 0.59. "
-      "Take a stressful clip and a calm clip from a new person. 59 times in 100, it scores the stressful one higher. "
-      "[click] The Ridge baseline scores 0.56 on the same people, and 64 percent of people improve. The other two test blocks are in backup. Ashley.", dark=True)
+      "Here is the result. On the 78 new people of the test set, the 6-family stack reaches an AUC of 0.59, against 0.56 for the Ridge baseline. "
+      "[click] 50 of these 78 people get a better score than with the Ridge baseline. The other two test blocks are in backup. Ashley.", dark=True)
 
 slide("trend", f"""
 {head('Learning 3. Two minutes turn a signal into a trend.')}

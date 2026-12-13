@@ -44,7 +44,7 @@ Third step, the models. Until the test set, every score comes from cross-validat
 
 ## 11. Our network (Mathias, 40 s)
 
-Learning two: raw signals are enough. We built our own small network that reads all four signals at once, raw. Each signal gets a tiny branch. A gate then weighs the sensors. [click] In training, we switch sensors off at random, so that it does not lean on just one. [click] With no hand-made measurements at all, it matches the 284 measurements we built by hand.
+Learning two: raw signals are enough. We built our own small network, CompactMMFBCSPNet, 24 thousand parameters, that reads all four signals at once, raw. Each signal gets a tiny branch. A gate then weighs the sensors. [click] In training, we switch sensors off at random, so that it does not lean on just one. [click] With no hand-made measurements at all, it matches the 284 measurements we built by hand.
 
 ## 12. The final model (Mathias, 40 s)
 
@@ -56,7 +56,7 @@ Here is our test set. HABS warned that a model can look good just by recognizing
 
 ## 14. The result (Mathias, 30 s)
 
-Here is the result. On the new people of the test set, the 6-family stack reaches an AUC of 0.59. Take a stressful clip and a calm clip from a new person. 59 times in 100, it scores the stressful one higher. [click] The Ridge baseline scores 0.56 on the same people, and 64 percent of people improve. The other two test blocks are in backup. Ashley.
+Here is the result. On the 78 new people of the test set, the 6-family stack reaches an AUC of 0.59, against 0.56 for the Ridge baseline. [click] 50 of these 78 people get a better score than with the Ridge baseline. The other two test blocks are in backup. Ashley.
 
 ## 15. Signal to trend (Ashley, 25 s)
 
